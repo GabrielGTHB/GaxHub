@@ -1,14 +1,18 @@
 {
- "v": 24,
- "win": "12d07c0e6e87eaf770a196b77fe2a724ac2330321019738e483b8e699fc5c5bf",
- "apk": "59daa847bb2b623f7fda0a3b1b5042c8d16dbdeeec131e409f9438b376ed83c9",
- "native_min": 1,
+ "v": 25,
+ "win": "1f3972fa225f53b88ba853c36d42ff457be4bc6071a867a73fe4e0a1c1fda4c1",
+ "apk": "411a94635c6a23289aed4eb441a81877a12249d4d4f29f4cdeca0392a393fc55",
+ "native_min": 8,
  "notes": [
-  "Arreglado el error \u00abConnection unexpectedly closed\u00bb al conectar con el MikroTik: si el puerto es el web (80/443) o el API-SSL, la PC prueba sola el 8728 y el 8729 y guarda el que funcione.",
-  "Los errores de conexi\u00f3n ahora explican qu\u00e9 revisar: puerto, servicio \u00abapi\u00bb en IP > Services, \u00abAvailable From\u00bb, usuario o clave."
+  "Conectar el MikroTik ahora es autom\u00e1tico: un asistente te pide la IP, tu usuario y clave de siempre, y Gax activa el servicio y crea su propio usuario. Ya no hay que entrar a Winbox.",
+  "Si algo falla, el asistente te da un comando para copiar y pegar con los pasos explicados, y un bot\u00f3n \u00abYa lo hice\u00bb para terminar.",
+  "Interfaz renovada (botones, ventanas y tarjetas m\u00e1s suaves) y nueva animaci\u00f3n de entrada \u00abAurora\u00bb.",
+  "El sonido de la entrada ahora suena desde el primer momento."
  ],
  "notes_apk": [
-  "Arreglado el error al conectar con el MikroTik: si pones el puerto 8728/8729 (el de la PC), el celular usa solo el 80, y el puerto 443 ahora conecta por https.",
-  "Los errores de conexi\u00f3n ahora dicen qu\u00e9 revisar (IP, red o VPN, servicio \u00abwww\u00bb, RouterOS 7.1 o mayor, permisos) y ya no se queda esperando sin respuesta."
+  "Conectar el MikroTik ahora es autom\u00e1tico: un asistente pide la IP, tu usuario y clave de Winbox, activa el servicio y crea el usuario de Gax por ti. Si falla, te da un comando para pegar con los pasos.",
+  "Corregida la franja celeste que aparec\u00eda abajo al abrir la app.",
+  "Interfaz renovada y nueva animaci\u00f3n de entrada \u00abAurora\u00bb.",
+  "El sonido de la entrada suena al abrir; si el celular lo bloquea, aparece \u00abToca para entrar con sonido\u00bb."
  ]
 }

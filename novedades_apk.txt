@@ -1,3 +1,4 @@
-# Novedades que ve SOLO el celular (APK). La PC usa novedades/vN.txt.
-Arreglado el error al conectar con el MikroTik: si pones el puerto 8728/8729 (el de la PC), el celular usa solo el 80, y el puerto 443 ahora conecta por https.
-Los errores de conexión ahora dicen qué revisar (IP, red o VPN, servicio «www», RouterOS 7.1 o mayor, permisos) y ya no se queda esperando sin respuesta.
+Conectar el MikroTik ahora es automático: un asistente pide la IP, tu usuario y clave de Winbox, activa el servicio y crea el usuario de Gax por ti. Si falla, te da un comando para pegar con los pasos.
+Corregida la franja celeste que aparecía abajo al abrir la app.
+Interfaz renovada y nueva animación de entrada «Aurora».
+El sonido de la entrada suena al abrir; si el celular lo bloquea, aparece «Toca para entrar con sonido».

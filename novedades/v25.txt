@@ -1,0 +1,4 @@
+Conectar el MikroTik ahora es automático: un asistente te pide la IP, tu usuario y clave de siempre, y Gax activa el servicio y crea su propio usuario. Ya no hay que entrar a Winbox.
+Si algo falla, el asistente te da un comando para copiar y pegar con los pasos explicados, y un botón «Ya lo hice» para terminar.
+Interfaz renovada (botones, ventanas y tarjetas más suaves) y nueva animación de entrada «Aurora».
+El sonido de la entrada ahora suena desde el primer momento.

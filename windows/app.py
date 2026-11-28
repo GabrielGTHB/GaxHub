@@ -465,7 +465,7 @@ MAX_UPD = 3 * 1024 * 1024
 MAX_EXE = 300 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 7
+NATIVE_V = 8
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -1036,6 +1036,64 @@ class Api:
             "sync": bool(c.get("sync", True)), "repo": str(c.get("repo") or ""),
         }
 
+    def setup_router(self, d):
+        """Asistente: con el usuario de Winbox crea el usuario «gax», activa el API y guarda las claves nuevas."""
+        d = d or {}
+        c = dict(load_cfg())
+        c["host"] = str(d.get("host") or c["host"]).strip()
+        c["user"] = str(d.get("user") or "admin").strip()
+        c["pass"] = str(d.get("pass") or "")
+        gp = str(d.get("gpass") or "")
+        if not re.match(r"^[A-Za-z0-9]{8,32}$", gp):
+            return {"ok": False, "msg": "Clave generada invalida"}
+        try:
+            api = connect(c)
+        except Exception as e:
+            return {"ok": False, "msg": why(e)}
+        try:
+            try:
+                for it in list(api.path("ip", "service")):
+                    if it.get("name") == "www" and it.get("disabled") in (True, "true", "yes"):
+                        api.path("ip", "service").update(**{".id": it[".id"], "disabled": False})
+            except Exception:
+                pass  # solo sirve para el celular; no es critico
+            grp = api.path("user", "group")
+            gname = "gax"
+            if not any(g.get("name") == "gax" for g in list(grp)):
+                for pol in ("read,write,api,rest-api,policy,test", "read,write,api,policy,test"):
+                    try:
+                        grp.add(name="gax", policy=pol)
+                        break
+                    except Exception:
+                        continue
+                else:
+                    gname = "full"
+            us = api.path("user")
+            ex = [u for u in list(us) if u.get("name") == "gax"]
+            if ex:
+                us.update(**{".id": ex[0][".id"], "password": gp, "group": gname})
+            else:
+                us.add(name="gax", password=gp, group=gname)
+        except Exception as e:
+            return {"ok": False, "msg": "Conecte, pero ese usuario no puede crear usuarios (debe ser del grupo full): " + why(e)}
+        finally:
+            try:
+                api.close()
+            except Exception:
+                pass
+        c["user"], c["pass"] = "gax", gp
+        try:
+            connect(c).close()
+        except Exception as e:
+            return {"ok": False, "msg": why(e)}
+        nc = load_cfg()
+        nc.update({"host": c["host"], "port": c["port"], "user": "gax", "pass": gp})
+        save_cfg(nc)
+        with _lock:
+            drop_conn()
+        SYNC.rev = None
+        return {"ok": True, "msg": "Listo"}
+
     def put_config(self, d):
         d = d or {}
         c = load_cfg()
@@ -1252,7 +1310,9 @@ class Api:
 
 def main():
     # permite que los sonidos suenen sin un clic previo (entrada y pasar el mouse)
-    os.environ.setdefault("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required")
+    _wa = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+    if "autoplay-policy" not in _wa:
+        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (_wa + " --autoplay-policy=no-user-gesture-required").strip()
     index = os.path.join(RES, "static", "index.html")
     if not os.path.exists(index):
         index = os.path.join(RES, "index.html")

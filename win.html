@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=24;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=25;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -484,6 +484,7 @@ if(u==='api/update/apply')return typeof a.apply_update==='function'?a.apply_upda
 if(u==='api/update'){const rp=body&&typeof body.repo==='string'?body.repo:null,md=body&&body.mode||null;return a.check_update(rp,md).catch(()=>a.check_update(rp))}
 if(u==='api/ready')return a.ui_ready();
 if(u==='api/fail')return a.ui_fail();
+if(u==='api/setup')return typeof a.setup_router==='function'?a.setup_router(body):{ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/config')return m==='PUT'?a.put_config(body):a.get_config();
 throw new Error('ruta desconocida');
 }).then(wrap);
@@ -495,16 +496,16 @@ const NT=[['nieve','#f5f7fb','#ffffff','#edf1f8','#1b2333','#667089','#dbe1ee','
 const TH=['auto','light','nieve','menta','lavanda','sepia','dark','oled','midnight','bosque','atardecer','dracula','oceano','nord','carbon','cereza'],DK=['dark','oled','midnight','bosque','atardecer','dracula','oceano','nord','carbon','cereza'];
 (function(){const L='--ok:#15803d;--okb:#dcf5e4;--wn:#a16207;--wnb:#fdefc6;--bd:#b91c1c;--bdb:#fbe0e0',D='--ok:#6ee7a0;--okb:#11301f;--wn:#fbbf24;--wnb:#33280c;--bd:#fca5a5;--bdb:#3a1818';
 const st=document.createElement('style');st.textContent=NT.map(x=>':root[data-theme="'+x[0]+'"]{color-scheme:'+(x[9]?'dark':'light')+';--bg:'+x[1]+';--s:'+x[2]+';--s2:'+x[3]+';--t:'+x[4]+';--m:'+x[5]+';--b:'+x[6]+';--a:'+x[7]+';--at:'+x[8]+';'+(x[9]?D:L)+'}').join('');document.head.appendChild(st)})();
-const DEFP={theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'ondas',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:true,vol:.55,pack:'cristal',btn:null,sort:'nombre',dir:1,astyle:'clasico'};
+const DEFP={theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'aurora',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:true,vol:.55,pack:'cristal',btn:null,sort:'nombre',dir:1,astyle:'clasico'};
 let P=Object.assign({},DEFP);
 try{const s=JSON.parse(localStorage.getItem('panelisp.prefs2')||'{}');Object.assign(P,s);if(s.snd===false&&s.sndIntro===undefined){P.sndIntro=P.sndUi=P.hov=false}}catch(e){}
 if(!/^#[0-9a-f]{6}$/i.test(P.accent||''))P.accent='';
 P.name=String(P.name==null?'Gax':P.name).slice(0,20);
-if(['ondas','zoom','cortina','persianas','desenfoque','giro','latido','none'].indexOf(P.intro)<0)P.intro='ondas';
+if(['aurora','ondas','zoom','cortina','persianas','desenfoque','giro','latido','none'].indexOf(P.intro)<0)P.intro='aurora';
 if(['clasico', 'suave', 'deslizar', 'zoom', 'rebote', 'cascada', 'giro3d', 'desenfoque', 'elastico', 'neon'].indexOf(P.astyle)<0)P.astyle='clasico';
 if(TH.indexOf(P.theme)<0)P.theme='auto';
 P.zoom=Math.min(1.25,Math.max(.85,+P.zoom||1));P.vol=Math.min(1,Math.max(0,+P.vol));if(isNaN(P.vol))P.vol=.4;
-function fixP(){P.btn=P.btn&&typeof P.btn==='object'?P.btn:{};['pay','back','cut'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(P.btn[k]||''))delete P.btn[k]});if(['cristal','sutil','retro','gota','teclas'].indexOf(P.pack)<0)P.pack='cristal';if(['bienvenida','campanas','ascenso','pulso','arcade','brisa','latido'].indexOf(P.sndIntroType)<0)P.sndIntroType='bienvenida'}fixP();if(P.v!==16){P.hov=true;P.v=16;if(P.sndIntroType==='campanas')P.sndIntroType='bienvenida';savePrefs()}
+function fixP(){P.btn=P.btn&&typeof P.btn==='object'?P.btn:{};['pay','back','cut'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(P.btn[k]||''))delete P.btn[k]});if(['cristal','sutil','retro','gota','teclas'].indexOf(P.pack)<0)P.pack='cristal';if(['bienvenida','campanas','ascenso','pulso','arcade','brisa','latido'].indexOf(P.sndIntroType)<0)P.sndIntroType='bienvenida'}fixP();if(P.v!==17){P.hov=true;P.v=17;if(P.intro!=='none')P.intro='aurora';if(P.sndIntroType==='campanas')P.sndIntroType='bienvenida';savePrefs()}
 function savePrefs(){try{localStorage.setItem('panelisp.prefs2',JSON.stringify(P))}catch(e){}}
 const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
 const mixc=(c,t)=>'#'+hx(c).map(v=>Math.round(v+(255-v)*t).toString(16).padStart(2,'0')).join('');
@@ -624,8 +625,27 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="foot"><button onclick="$('fd').close()">Cancelar</button><button class="pri" onclick="saveForm()">Guardar cliente</button></div>
 </dialog>
 
+<dialog id="wz"><h2>Conectar tu MikroTik</h2>
+<div class="wzs" id="wz1"><p class="wzp">Gax lo prepara solo: <b>activa el servicio y crea su propio usuario</b>. No necesitas abrir Winbox ni tocar configuraciones.</p>
+<div class="wzf"><label for="wz-h">IP de tu MikroTik</label><input id="wz-h" value="192.168.88.1" inputmode="decimal" autocomplete="off"><small>La misma que escribes en Winbox. Si no la cambiaste, es 192.168.88.1</small></div>
+<div class="wzf"><label for="wz-u">Usuario</label><input id="wz-u" value="admin" autocomplete="off" autocapitalize="off"></div>
+<div class="wzf"><label for="wz-p">Clave</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía). Solo se usa esta vez y no se guarda.</small></div>
+<p class="note bad" id="wz-e"></p>
+<div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Conectar automáticamente</button></div></div>
+<div class="wzs" id="wz2" hidden><div class="wzsp"></div><p class="wzp" id="wz-s" style="text-align:center">Conectando…</p></div>
+<div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br>Creó su propio usuario «gax» en tu MikroTik. Tu clave de admin no se guardó.</p>
+<div class="foot"><button class="pri" type="button" onclick="$('wz').close();location.reload()">Empezar</button></div></div>
+<div class="wzs" id="wz4" hidden><p class="wzp bad" id="wz-err"></p>
+<p class="wzp"><b>No pasa nada, se arregla en 30 segundos:</b></p>
+<ol class="wzn"><li>Abre <b>Winbox</b> y entra a tu MikroTik como siempre.</li><li>Toca <b>New Terminal</b> (menú de la izquierda).</li><li>Pega esto y presiona <b>Enter</b>:</li></ol>
+<textarea id="wz-cmd" readonly onclick="this.select()"></textarea>
+<button class="sm" type="button" id="wz-cp" onclick="wzCopy()">Copiar comando</button>
+<p class="note">Después vuelve aquí y toca «Ya lo hice».</p><p class="note bad" id="wz-e2"></p>
+<div class="foot"><button type="button" onclick="wzShow(1)">Atrás</button><button class="pri" type="button" onclick="wzDone()">Ya lo hice</button></div></div>
+</dialog>
 <dialog id="sd">
 <h2>Ajustes</h2>
+<button class="pri wzb" type="button" onclick="$('sd').close();wzOpen()">Conectar automáticamente (recomendado)</button>
 <div class="g">
 <div><label for="c-host">IP del MikroTik</label><input id="c-host"></div>
 <div><label for="c-port">Puerto API</label><input id="c-port" type="number"></div>
@@ -682,7 +702,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="opt"><label for="p-anim">Animaciones</label><label class="tg"><input id="p-anim" type="checkbox"><span></span></label></div>
 <div class="opt"><label>Estilo</label><div class="rg"><div class="seg" data-k="astyle"><button data-v="clasico">Clásico</button><button data-v="suave">Suave</button><button data-v="deslizar">Deslizar</button><button data-v="zoom">Zoom</button><button data-v="rebote">Rebote</button><button data-v="cascada">Cascada</button><button data-v="giro3d">Giro 3D</button><button data-v="desenfoque">Desenfoque</button><button data-v="elastico">Elástico</button><button data-v="neon">Neón</button></div><button class="sm" id="p-aprev" type="button">Ver</button></div></div>
 <div class="sec">Al abrir</div>
-<div class="opt"><label>Efecto</label><div class="rg"><div class="seg" data-k="intro"><button data-v="ondas">Ondas</button><button data-v="zoom">Zoom</button><button data-v="cortina">Cortina</button><button data-v="persianas">Persianas</button><button data-v="desenfoque">Desenfoque</button><button data-v="giro">Giro</button><button data-v="latido">Latido</button><button data-v="none">Ninguno</button></div><button class="sm" id="p-prev">Ver</button></div></div>
+<div class="opt"><label>Efecto</label><div class="rg"><div class="seg" data-k="intro"><button data-v="aurora">Aurora</button><button data-v="ondas">Ondas</button><button data-v="zoom">Zoom</button><button data-v="cortina">Cortina</button><button data-v="persianas">Persianas</button><button data-v="desenfoque">Desenfoque</button><button data-v="giro">Giro</button><button data-v="latido">Latido</button><button data-v="none">Ninguno</button></div><button class="sm" id="p-prev">Ver</button></div></div>
 <div class="opt"><label for="p-isnd">Sonido</label><select id="p-isnd"><option value="bienvenida">Bienvenida</option><option value="campanas">Campanas</option><option value="ascenso">Ascenso</option><option value="pulso">Pulso</option><option value="arcade">Arcade</option><option value="brisa">Brisa</option><option value="latido">Latido</option><option value="none">Sin sonido</option></select></div>
 <div class="sec">Sonidos</div>
 <div class="opt"><label for="p-sndu">Interfaz</label><label class="tg"><input id="p-sndu" type="checkbox"><span></span></label></div>
@@ -894,7 +914,7 @@ e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no ca
 $('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
 fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync()}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
-function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured)openCfg()}).catch(()=>{})}
+function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured)wzOpen()}).catch(()=>{})}
 /* ===== orden ===== */
 function syncSortUI(){$('so').value=sortBy;$('dirl').textContent=LBLDIR[sortBy][sortDir===1?0:1];$('dir').classList.toggle('desc',sortDir===-1);
 document.querySelectorAll('.hb').forEach(b=>{const on=b.dataset.s===sortBy;b.classList.toggle('on',on);b.classList.toggle('desc',on&&sortDir===-1)})}
@@ -1034,17 +1054,22 @@ g.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.t;b.o
 const introHTML=$('intro').outerHTML;
 let introActive=document.documentElement.classList.contains('intro'),introQ=[];
 function afterIntro(f){if(introActive)introQ.push(f);else f()}
-function runIntro(done,boot){const h=document.documentElement,el=$('intro');let over=false,played=false,kd,tm,wt;
+function runIntro(done,boot){const h=document.documentElement,el=$('intro');let over=false,played=false,tm,waiting=false;
 const MIN=1500;
 const a=P.sndIntro?actxGet():null;buildName();
-/* el sonido solo arranca junto con la animacion; si el audio estaba bloqueado nunca suena tarde */
 const play=()=>{if(played||over||!P.sndIntro)return;played=true;sfx('intro')};
-if(a){const pl=()=>{if(a.state==='running')play()};a.resume().then(pl).catch(()=>{});pl()}
 const end=()=>{if(over)return;over=true;clearTimeout(tm);el.classList.remove('wait');el.classList.add('out');
 if(boot){introActive=false;startEnter();introQ.splice(0).forEach(f=>f())}
 setTimeout(()=>{el.remove();h.classList.remove('intro');if(done)done()},560)};
-/* la entrada dura 1,5 s y se cierra sola, sin pedir ningun toque */
-tm=setTimeout(end,MIN)}
+const sched=ms=>{clearTimeout(tm);tm=setTimeout(end,ms)};
+const pl=()=>{if(a&&a.state==='running'){play();return true}return false};
+if(a&&!pl()){
+/* audio bloqueado por el sistema: se intenta de nuevo y, si hace falta, la entrada espera un toque para sonar */
+a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(1300)}}).catch(()=>{});
+const g=()=>{if(over||played)return;a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(1300)}}).catch(()=>{})};
+['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,g,{capture:true,passive:true}));
+tm=setTimeout(()=>{if(played||over){end();return}waiting=true;const hi=el.querySelector('.ihint');if(hi)hi.textContent='Toca para entrar con sonido';el.classList.add('wait');sched(2600)},MIN)}
+else tm=setTimeout(end,MIN)}
 function playIntro(done){const h=document.documentElement;if(!$('intro'))document.body.insertAdjacentHTML('afterbegin',introHTML);h.dataset.intro=P.intro;h.classList.add('intro');runIntro(done,false)}
 /* ===== nombre del panel ===== */
 const appName=()=>(P.name||'').trim()||'Gax';
@@ -1291,6 +1316,54 @@ const warn='Cliente restaurado en el panel. Si su queue ya se había borrado del
 if(items.length){showUndo('Deshecho: '+u.t+(gone?' · revisa la queue del cliente restaurado':''),true);run('Deshacer: '+u.t+(gone?' (cliente restaurado)':''),items)}
 else if(gone){showUndo('Deshecho: '+u.t,true);showCmd('Deshacer: '+u.t,warn)}
 else showUndo('Deshecho: '+u.t,true)}
+</script>
+<style id="v25">
+/* v25: interfaz renovada */
+:root{--r:18px;--rb:12px;--rp:14px}
+html{background:var(--bg);min-height:100%}
+body{min-height:100dvh}
+button{border-radius:12px;font-weight:650}
+input,select,textarea{border-radius:12px}
+input:not([type=checkbox]):not([type=range]),select{min-height:42px}
+.logo{background:var(--a);background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 55%,#38bdf8));box-shadow:0 10px 22px -10px var(--a)}
+button.pri{box-shadow:0 8px 18px -10px var(--a)}
+button.pri:not(.fab):active,.qb:active,.sm:active{transform:scale(.96)}
+h1{letter-spacing:-.03em}
+.stats>*{border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+dialog{border:1px solid var(--b);border-radius:24px;box-shadow:0 34px 90px -24px rgba(0,0,0,.55)}
+dialog::backdrop{background:rgba(8,14,20,.5)}
+@media (max-width:700px){dialog{border-radius:26px 26px 0 0}dialog::before{content:"";display:block;width:38px;height:4px;border-radius:4px;background:var(--b);margin:-6px auto 10px}}
+html.intro[data-intro=aurora] #intro .ic::before{content:"";position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;background:conic-gradient(from 0deg,transparent,var(--a),transparent 38%,var(--a),transparent 78%);opacity:.16;filter:blur(50px);will-change:transform;animation:aurSp 7s linear infinite}
+html[data-intro=aurora] .ring{display:none}
+html[data-intro=aurora] .ilogo{animation:aurLogo .9s cubic-bezier(.2,1.25,.3,1) both}
+html[data-intro=aurora] .it span{display:inline-block;animation:aurLet .6s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.35s + var(--i)*70ms)}
+@keyframes aurSp{to{transform:rotate(360deg)}}
+@keyframes aurLogo{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes aurLet{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#wz{max-width:440px}
+.wzs{display:grid;gap:12px}.wzs[hidden]{display:none}
+.wzp{margin:0;line-height:1.5}
+.wzf{display:grid;gap:4px}.wzf label{font-weight:700;font-size:13.5px}.wzf small{color:var(--m);font-size:12.5px}
+.wzn{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.45}
+#wz-cmd{width:100%;min-height:104px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--t);background:var(--s2);border:1px solid var(--b);padding:10px 12px;resize:none}
+.wzsp{width:42px;height:42px;margin:18px auto 4px;border-radius:50%;border:4px solid var(--b);border-top-color:var(--a);animation:wzs 0.8s linear infinite}
+@keyframes wzs{to{transform:rotate(360deg)}}
+.wzok{width:60px;height:60px;margin:10px auto 0;border-radius:50%;display:grid;place-items:center;background:var(--okb);color:var(--ok);font-size:32px;font-weight:800;animation:aurLogo .6s cubic-bezier(.2,1.4,.3,1) both}
+.wzb{width:100%;margin-bottom:12px}
+</style>
+<script>
+/* ===== v25: asistente de conexion automatica ===== */
+let WZP='';
+function wzShow(n){for(let i=1;i<=4;i++)$('wz'+i).hidden=i!==n}
+function wzPass(){const s='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<12;i++)a[i]=Math.random()*256;let p='';a.forEach(b=>{p+=s[b%s.length]});return p}
+function wzCmd(pw){return ':do {/user group add name=gax policy=read,write,api,rest-api,policy,test} on-error={:do {/user group add name=gax policy=read,write,api,policy,test} on-error={}}; :do {/user add name=gax group=gax password="'+pw+'"} on-error={/user set [find name=gax] group=gax password="'+pw+'"}; /ip service set api disabled=no; /ip service set www disabled=no'}
+function wzOpen(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&c.configured&&c.host)$('wz-h').value=c.host}).catch(()=>{});$('wz-e').textContent='';wzShow(1);if(!$('wz').open)$('wz').showModal()}
+function wzFail(m){$('wz-err').textContent=m;$('wz-cmd').value=wzCmd(WZP);$('wz-e2').textContent='';$('wz-cp').textContent='Copiar comando';wzShow(4)}
+function wzGo(){const h=$('wz-h').value.trim();if(!h){$('wz-e').textContent='Escribe la IP de tu MikroTik.';return}
+WZP=wzPass();wzShow(2);$('wz-s').textContent='Conectando y preparando tu MikroTik…';
+fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value,gpass:WZP})}).then(r=>r.json()).then(d=>{if(d&&d.ok){sfx('ok');wzShow(3)}else wzFail((d&&d.msg)||'No se pudo conectar.')}).catch(()=>wzFail('No se pudo conectar con tu MikroTik.'))}
+function wzCopy(){const t=$('wz-cmd'),b=$('wz-cp'),ok=()=>{b.textContent='¡Copiado!'};t.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(()=>{try{document.execCommand('copy')&&ok()}catch(e){}});else try{document.execCommand('copy')&&ok()}catch(e){}}
+function wzDone(){$('wz-e2').textContent='Probando conexión…';fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:$('wz-h').value.trim(),user:'gax',pass:WZP})}).then(r=>r.json()).then(d=>{if(d.ok){sfx('ok');wzShow(3)}else $('wz-e2').textContent=d.msg||'Todavía no conecta. Revisa que el comando se haya pegado completo.'}).catch(()=>{$('wz-e2').textContent='No se pudo probar.'})}
 </script>
 </body>
 </html>
