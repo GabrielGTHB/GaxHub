@@ -34,6 +34,17 @@ jobs:
           python -m PyInstaller --onefile --noconsole --name Gax --icon icon.ico --add-data "static;static" app.py
           Pop-Location
           Copy-Item windows/dist/Gax.exe Gax.exe
+      - name: Conservar el APK (si no hay uno nuevo en apk/, reutiliza el de la release anterior)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force apk | Out-Null
+          if (-not (Get-ChildItem apk -Filter *.apk)) {
+            gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir apk
+          }
+          if (-not (Get-ChildItem apk -Filter *.apk)) { Write-Warning "No hay ningun APK: ponlo en la carpeta apk/ y vuelve a publicar." }
+          $global:LASTEXITCODE = 0
       - name: Publicar release (Gax.exe y APK de la carpeta apk/)
         uses: softprops/action-gh-release@v2
         with:

@@ -1,4 +1,1 @@
-Conectar el MikroTik ahora es automático: un asistente pide la IP, tu usuario y clave de Winbox, activa el servicio y crea el usuario de Gax por ti. Si falla, te da un comando para pegar con los pasos.
-Corregida la franja celeste que aparecía abajo al abrir la app.
-Interfaz renovada y nueva animación de entrada «Aurora».
-El sonido de la entrada suena al abrir; si el celular lo bloquea, aparece «Toca para entrar con sonido».
+Al abrir Gax ya no hay que tocar nada para entrar: la animación de entrada se cierra sola.

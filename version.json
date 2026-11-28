@@ -1,18 +1,12 @@
 {
- "v": 25,
- "win": "1f3972fa225f53b88ba853c36d42ff457be4bc6071a867a73fe4e0a1c1fda4c1",
- "apk": "411a94635c6a23289aed4eb441a81877a12249d4d4f29f4cdeca0392a393fc55",
+ "v": 26,
+ "win": "e2363a7f010706c1b9102d6e80f9e3db7792967edd03132dfa18b6e3044d36fe",
+ "apk": "0a6251e8e8cfe507875485aca7d36e6e6cbe2870ffa7771569dc4b44b9a07003",
  "native_min": 8,
  "notes": [
-  "Conectar el MikroTik ahora es autom\u00e1tico: un asistente te pide la IP, tu usuario y clave de siempre, y Gax activa el servicio y crea su propio usuario. Ya no hay que entrar a Winbox.",
-  "Si algo falla, el asistente te da un comando para copiar y pegar con los pasos explicados, y un bot\u00f3n \u00abYa lo hice\u00bb para terminar.",
-  "Interfaz renovada (botones, ventanas y tarjetas m\u00e1s suaves) y nueva animaci\u00f3n de entrada \u00abAurora\u00bb.",
-  "El sonido de la entrada ahora suena desde el primer momento."
+  "Al abrir Gax ya no hay que tocar nada para entrar: la animaci\u00f3n de entrada se cierra sola."
  ],
  "notes_apk": [
-  "Conectar el MikroTik ahora es autom\u00e1tico: un asistente pide la IP, tu usuario y clave de Winbox, activa el servicio y crea el usuario de Gax por ti. Si falla, te da un comando para pegar con los pasos.",
-  "Corregida la franja celeste que aparec\u00eda abajo al abrir la app.",
-  "Interfaz renovada y nueva animaci\u00f3n de entrada \u00abAurora\u00bb.",
-  "El sonido de la entrada suena al abrir; si el celular lo bloquea, aparece \u00abToca para entrar con sonido\u00bb."
+  "Al abrir Gax ya no hay que tocar nada para entrar: la animaci\u00f3n de entrada se cierra sola."
  ]
 }

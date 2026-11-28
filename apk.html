@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=25;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=26;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -1259,7 +1259,7 @@ if(a&&!pl()){
 a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(1300)}}).catch(()=>{});
 const g=()=>{if(over||played)return;a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(1300)}}).catch(()=>{})};
 ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,g,{capture:true,passive:true}));
-tm=setTimeout(()=>{if(played||over){end();return}waiting=true;const hi=el.querySelector('.ihint');if(hi)hi.textContent='Toca para entrar con sonido';el.classList.add('wait');sched(2600)},MIN)}
+tm=setTimeout(end,MIN)}
 else tm=setTimeout(end,MIN)}
 function playIntro(done){const h=document.documentElement;if(!$('intro'))document.body.insertAdjacentHTML('afterbegin',introHTML);h.dataset.intro=P.intro;h.classList.add('intro');runIntro(done,false)}
 /* ===== nombre del panel ===== */
