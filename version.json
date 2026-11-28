@@ -1,12 +1,16 @@
 {
- "v": 26,
- "win": "e2363a7f010706c1b9102d6e80f9e3db7792967edd03132dfa18b6e3044d36fe",
- "apk": "0a6251e8e8cfe507875485aca7d36e6e6cbe2870ffa7771569dc4b44b9a07003",
+ "v": 30,
+ "win": "9847a5702cf43d3447b87a0264de5a8a00f3683868e834642c7f74fe59033b2f",
+ "apk": "8de6473903b756f54318458d190400f0c09d315b9c137920419521f57ce15fdf",
  "native_min": 8,
  "notes": [
-  "Al abrir Gax ya no hay que tocar nada para entrar: la animaci\u00f3n de entrada se cierra sola."
+  "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",
+  "Personalizar con t\u00edtulos m\u00e1s claros y botones \u00abProbar\u00bb para la animaci\u00f3n y el sonido.",
+  "Nueva bienvenida de 3 pantallas la primera vez que abres Gax."
  ],
  "notes_apk": [
-  "Al abrir Gax ya no hay que tocar nada para entrar: la animaci\u00f3n de entrada se cierra sola."
+  "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",
+  "Personalizar con t\u00edtulos m\u00e1s claros y botones \u00abProbar\u00bb para la animaci\u00f3n y el sonido.",
+  "Nueva bienvenida de 3 pantallas la primera vez que abres Gax."
  ]
 }

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=26;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=30;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -496,7 +496,7 @@ const NT=[['nieve','#f5f7fb','#ffffff','#edf1f8','#1b2333','#667089','#dbe1ee','
 const TH=['auto','light','nieve','menta','lavanda','sepia','dark','oled','midnight','bosque','atardecer','dracula','oceano','nord','carbon','cereza'],DK=['dark','oled','midnight','bosque','atardecer','dracula','oceano','nord','carbon','cereza'];
 (function(){const L='--ok:#15803d;--okb:#dcf5e4;--wn:#a16207;--wnb:#fdefc6;--bd:#b91c1c;--bdb:#fbe0e0',D='--ok:#6ee7a0;--okb:#11301f;--wn:#fbbf24;--wnb:#33280c;--bd:#fca5a5;--bdb:#3a1818';
 const st=document.createElement('style');st.textContent=NT.map(x=>':root[data-theme="'+x[0]+'"]{color-scheme:'+(x[9]?'dark':'light')+';--bg:'+x[1]+';--s:'+x[2]+';--s2:'+x[3]+';--t:'+x[4]+';--m:'+x[5]+';--b:'+x[6]+';--a:'+x[7]+';--at:'+x[8]+';'+(x[9]?D:L)+'}').join('');document.head.appendChild(st)})();
-const DEFP={theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'aurora',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:true,vol:.55,pack:'cristal',btn:null,sort:'nombre',dir:1,astyle:'clasico'};
+const DEFP={wel:false,theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'aurora',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:true,vol:.55,pack:'cristal',btn:null,sort:'nombre',dir:1,astyle:'clasico'};
 let P=Object.assign({},DEFP);
 try{const s=JSON.parse(localStorage.getItem('panelisp.prefs2')||'{}');Object.assign(P,s);if(s.snd===false&&s.sndIntro===undefined){P.sndIntro=P.sndUi=P.hov=false}}catch(e){}
 if(!/^#[0-9a-f]{6}$/i.test(P.accent||''))P.accent='';
@@ -568,33 +568,44 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="wrap">
 <header>
 <div class="brand"><div class="logo"><svg viewBox="0 0 512 512"><g fill="none" stroke="var(--at)" stroke-width="40" stroke-linecap="round"><path d="M100 210a230 230 0 0 1 312 0"/><path d="M160 278a145 145 0 0 1 192 0"/></g><circle cx="256" cy="352" r="30" fill="var(--at)"/></svg></div>
-<div><h1 id="appname">Gax</h1><p class="sub"><span class="sn"><b id="s0">0</b> clientes</span><span class="sn"><b id="s2">0</b> vencidos</span><span class="sn"><b id="s3">0</b> cortados</span><span class="sn">por cobrar <b id="s4">0</b></span><span class="syn" id="syn" hidden></span></p></div></div>
+<div><h1 id="appname">Gax</h1><p class="sub"><span id="subl">Tus clientes</span><span class="syn" id="syn" hidden></span></p></div></div>
+<nav class="gx-tabs" aria-label="Secciones"><button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg>Clientes</button><button onclick="gxGo('sum')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen del mes</button><button onclick="gxGo('arp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg>Red (ARP)</button></nav>
 <div class="btns"><button class="pri" onclick="openForm()">＋ Nuevo cliente</button><button class="arpb" onclick="openArp()" title="ARP del MikroTik" aria-label="ARP del MikroTik">ARP</button><button class="more" onclick="openMore(this)" aria-label="Más opciones" title="Más"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>
 </header>
-<div class="tools">
-<input id="q" type="search" placeholder="Buscar cliente, IP, teléfono o queue" oninput="renderSoon()">
-<select id="gsel" onchange="setGrp(this.value)" aria-label="Grupo"></select>
+<section class="gx-sum" aria-label="Resumen">
+<button class="gx-k ok" data-f="activo" aria-pressed="false" onclick="gxF('activo')"><span class="kl">Activos</span><b class="kv" id="k-a">0</b><span class="ks">con el pago al día</span></button>
+<button class="gx-k pv" data-f="porvencer" aria-pressed="false" onclick="gxF('porvencer')"><span class="kl">Por vencer</span><b class="kv" id="k-p">0</b><span class="ks">en 3 días o menos</span></button>
+<button class="gx-k bd" data-f="cortado" aria-pressed="false" onclick="gxF('cortado')"><span class="kl">Cortados</span><b class="kv" id="k-c">0</b><span class="ks">sin servicio</span></button>
+<button class="gx-k de" data-f="deuda" aria-pressed="false" onclick="gxF('deuda')"><span class="kl">Deuda</span><b class="kv pr" id="k-d">$0</b><span class="ks" id="k-ds">Todos al día</span></button>
+</section>
+<label class="gx-search" id="gxfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre, IP o teléfono" oninput="renderSoon()" autocomplete="off" enterkeyhint="search" aria-label="Buscar cliente"></label>
+<div class="gx-bar"><div class="pills" id="pills" role="group" aria-label="Filtrar clientes"></div>
+<div class="gx-opts"><select id="gsel" onchange="setGrp(this.value)" aria-label="Grupo"></select>
 <select id="so" onchange="setSort(this.value)" aria-label="Ordenar por">
 <option value="nombre">Ordenar: nombre</option><option value="ip">Ordenar: IP</option><option value="estado">Ordenar: estado</option><option value="pago">Ordenar: fecha de pago</option><option value="precio">Ordenar: precio</option><option value="plan">Ordenar: velocidad</option><option value="uso">Ordenar: consumo total</option><option value="ahora">Ordenar: consumo ahora</option><option value="grupo">Ordenar: grupo</option>
 </select>
 <button id="dir" class="dir" onclick="toggleDir()" title="Invertir el orden" aria-label="Invertir el orden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span id="dirl"></span></button>
-</div>
-<div class="line">
-<div class="pills" id="pills"></div>
-<div class="qs"><button class="qb" data-k="pay" onclick="bulk('pay')" title="Elige quién pagó. Avisa si ya estaba pagado.">Registrar pagos</button><button class="qb" data-k="back" onclick="bulk('back')" title="Devuelve su plan a los clientes cortados.">Reactivar</button><button class="qb" data-k="cut" onclick="bulk('cut')" title="Suspende a los que no han pagado.">Cortar vencidos</button></div>
-</div>
-<div class="grid">
+</div></div>
+<div class="gx-qs"><button class="qb" data-k="pay" onclick="bulk('pay')" title="Elige quién pagó. Avisa si ya estaba pagado.">Registrar pagos</button><button class="qb" data-k="back" onclick="bulk('back')" title="Devuelve su plan a los clientes cortados.">Reactivar</button><button class="qb" data-k="cut" onclick="bulk('cut')" title="Suspende a los que no han pagado.">Cortar vencidos</button></div>
+<div class="grid" id="gxlist" aria-busy="true">
 <div class="head"><button class="hb" data-s="nombre" onclick="setSort('nombre',true)">Cliente<span class="ar"></span></button><button class="hb" data-s="plan" onclick="setSort('plan',true)">Plan<span class="ar"></span></button><button class="hb" id="usehd" data-s="uso" onclick="setSort('uso',true)" title="Velocidad actual y total desde que se reinició el contador de la queue">Consumo<span class="ar"></span></button><button class="hb" data-s="pago" onclick="setSort('pago',true)">Pago<span class="ar"></span></button><span></span></div>
-<div id="rows"></div>
+<div id="rows"><p class="gx-ld" role="status">Cargando tus clientes…</p><div class="gx-sk"></div><div class="gx-sk"></div><div class="gx-sk"></div></div>
 <div id="tot" class="tot" hidden></div>
 <div id="empty" class="empty" hidden></div>
 </div>
 </div>
 
 <div id="mm" class="menu" hidden>
-<button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(importQ)">Importar del MikroTik</button><button onclick="mmGo(sendAllRouter)">Enviar clientes al MikroTik</button><button id="hipb" onclick="mmGo(openHide)">Privacidad</button><button onclick="mmGo(openPrefs)">Personalizar</button><button onclick="mmGo(openSum)">Resumen del mes</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openCfg)">Ajustes</button>
+<button onclick="mmGo(()=>bulk('pay'))">Registrar pagos de varios</button><button onclick="mmGo(()=>bulk('back'))">Reactivar cortados</button><button onclick="mmGo(()=>bulk('cut'))">Cortar vencidos</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(importQ)">Importar del MikroTik</button><button onclick="mmGo(sendAllRouter)">Enviar clientes al MikroTik</button><button id="hipb" onclick="mmGo(openHide)">Privacidad</button><button onclick="mmGo(openPrefs)">Personalizar</button><button onclick="mmGo(openSum)">Resumen del mes</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openCfg)">Ajustes</button>
 </div>
-<button class="fab pri" onclick="openForm()" aria-label="Nuevo cliente">＋</button>
+<nav class="gx-bn" id="gxbn" aria-label="Navegación">
+<button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
+<button onclick="gxGo('sum')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resumen</span></button>
+<button class="gx-plus" onclick="openForm()" aria-label="Agregar cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button onclick="gxGo('arp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg><span>Red</span></button>
+<button onclick="openMoreB(this)" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span>Más</span></button>
+</nav>
+<div id="rm" class="menu" hidden></div>
 <div class="nav" id="nav">
 <button id="nUp" aria-label="Ir arriba" title="Ir arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 <button id="nDn" aria-label="Ir abajo" title="Ir abajo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -608,21 +619,31 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="foot"><button onclick="$('bd').close()">Cancelar</button><button id="bgo" onclick="bdGo()"></button></div></dialog>
 <dialog id="gd"><h2>Grupos de clientes</h2><div id="gl"></div><p class="note">Un grupo sirve para separar zonas o torres. Se asigna en Editar cliente y se filtra arriba de la lista.</p><div class="foot"><button class="pri" onclick="$('gd').close()">Listo</button></div></dialog>
 <dialog id="ad"><h2 id="at"></h2><p id="am" style="margin:0"></p><div class="foot"><button onclick="$('ad').close()">Cancelar</button><button id="ay" onclick="$('ad').returnValue='y';$('ad').close()"></button></div></dialog>
-<dialog id="fd">
+<dialog id="fd" aria-labelledby="ft">
+<div class="sh-grab" aria-hidden="true"><i></i></div>
+<button type="button" class="sh-x" onclick="document.getElementById('fd').close()" aria-label="Cerrar formulario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="sh-body" id="fd-b" tabindex="-1">
 <h2 id="ft">Nuevo cliente</h2>
+<p class="fd-lead" id="fd-lead">Llena estos datos y toca «Guardar». Lo demás es opcional.</p>
 <div class="g">
-<div class="full"><label for="f-name">Nombre</label><input id="f-name"></div>
-<div><label for="f-phone">Teléfono</label><input id="f-phone" inputmode="tel"></div>
-<div><label for="f-ip">IP del cliente</label><input id="f-ip" placeholder="172.25.6.10"></div>
-<div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue"></div>
-<div class="full"><label for="f-group">Grupo</label><select id="f-group" style="width:100%" onchange="grpNew()"></select><input id="f-gnew" hidden placeholder="Nombre del nuevo grupo" maxlength="30" style="margin-top:6px"></div>
-<div><label for="f-down">Bajada (Mbps)</label><input id="f-down" type="number" min="0" step="any"></div>
-<div><label for="f-up">Subida (Mbps)</label><input id="f-up" type="number" min="0" step="any"></div>
-<div><label for="f-price">Precio mensual</label><input id="f-price" type="number" min="0" step="0.01"></div>
-<div><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date"></div>
+<div class="full"><label for="f-name">Nombre del cliente</label><input id="f-name" autocomplete="off" placeholder="Ej. Juan Pérez" aria-describedby="e-name"><small class="fe" id="e-name"></small></div>
+<div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue" autocomplete="off" aria-describedby="h-queue e-queue"><small class="fh" id="h-queue">Escríbelo igual que aparece en Winbox.</small><small class="fe" id="e-queue"></small></div>
+<div><label for="f-down">Bajada (Mbps)</label><input id="f-down" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-down"><small class="fe" id="e-down"></small></div>
+<div><label for="f-up">Subida (Mbps)</label><input id="f-up" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-up"><small class="fe" id="e-up"></small></div>
+<div class="full"><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date" aria-describedby="h-paid e-paid"><small class="fh" id="h-paid">El último día que ya tiene pagado. Si es nuevo, déjalo como está.</small><small class="fe" id="e-paid"></small></div>
 </div>
-<p id="ferr" class="note bad" hidden></p>
-<div class="foot"><button onclick="$('fd').close()">Cancelar</button><button class="pri" onclick="saveForm()">Guardar cliente</button></div>
+<details id="fd-more">
+<summary><span>Más datos <em>precio, teléfono, IP y grupo</em></span></summary>
+<div class="g">
+<div class="full"><label for="f-price">Precio mensual</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="h-price e-price"><small class="fh" id="h-price">Es el monto que Gax te sugiere al cobrar.</small><small class="fe" id="e-price"></small></div>
+<div class="full"><label for="f-phone">Teléfono</label><input id="f-phone" inputmode="tel" autocomplete="off"></div>
+<div class="full"><label for="f-ip">IP del cliente</label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="h-ip e-ip"><small class="fh" id="h-ip">Hace falta solo si Gax debe crearlo en el MikroTik.</small><small class="fe" id="e-ip"></small></div>
+<div class="full"><label for="f-group">Grupo</label><select id="f-group" style="width:100%" onchange="grpNew()"></select><input id="f-gnew" hidden placeholder="Nombre del nuevo grupo" maxlength="30" style="margin-top:6px"></div>
+</div>
+</details>
+<p id="ferr" class="fe ferr" role="alert" hidden></p>
+</div>
+<div class="foot sh-foot"><button type="button" onclick="document.getElementById('fd').close()">Cancelar</button><button type="button" class="pri" onclick="gxSaveForm()">Guardar cliente</button></div>
 </dialog>
 
 <dialog id="wz"><h2>Conectar tu MikroTik</h2>
@@ -643,17 +664,29 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <p class="note">Después vuelve aquí y toca «Ya lo hice».</p><p class="note bad" id="wz-e2"></p>
 <div class="foot"><button type="button" onclick="wzShow(1)">Atrás</button><button class="pri" type="button" onclick="wzDone()">Ya lo hice</button></div></div>
 </dialog>
+<dialog id="wel">
+<div class="wl on"><div class="em">👋</div><h2>Bienvenido a Gax</h2><p>Aquí llevas tus clientes de internet: quién pagó, quién debe y a quién cortar o activar, todo en un solo lugar.</p></div>
+<div class="wl"><div class="em">🔌</div><h2>Conecta tu MikroTik</h2><p>Gax lo hace solo. Solo necesitas la IP, tu usuario y tu clave de Winbox. No tienes que abrir Winbox.</p></div>
+<div class="wl"><div class="em">➕</div><h2>Agrega tu primer cliente</h2><p>Cuando termines de conectar, toca el botón <b>+</b> y escribe el nombre y el plan. ¡Listo!</p></div>
+<div class="wd"><i class="on"></i><i></i><i></i></div>
+<div class="foot"><button type="button" onclick="welEnd()">Saltar</button><button class="pri" type="button" id="wel-n" onclick="welNext()">Siguiente</button></div>
+</dialog>
 <dialog id="sd">
 <h2>Ajustes</h2>
-<button class="pri wzb" type="button" onclick="$('sd').close();wzOpen()">Conectar automáticamente (recomendado)</button>
+<div class="cst" id="cst"><i></i><span id="cst-t">Revisando…</span><button class="sm" type="button" onclick="$('sd').close();wzOpen()">Volver a conectar</button></div>
 <div class="g">
+<div class="full gsec">Conexión<small>Los datos con los que Gax entra a tu MikroTik. Si no sabes cuáles son, usa «Volver a conectar».</small></div>
 <div><label for="c-host">IP del MikroTik</label><input id="c-host"></div>
 <div><label for="c-port">Puerto API</label><input id="c-port" type="number"></div>
 <div><label for="c-user">Usuario del MikroTik</label><input id="c-user"></div>
 <div><label for="c-pass">Clave del MikroTik</label><input id="c-pass" type="password"></div>
+<div class="full gsec">Sincronización<small>Para que la PC y el celular vean los mismos clientes.</small></div>
 <div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar clientes con el MikroTik</label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
+<div class="full gsec">Actualizaciones<small>Gax se actualiza solo desde tu GitHub.</small></div>
 <div class="full"><label for="c-repo">Actualizaciones automáticas (usuario/repositorio de GitHub)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar ahora</button></div>
+<div class="full gsec">Copias de seguridad<small>Tus clientes y pagos se guardan en el MikroTik. Para una copia en archivo, usa «Exportar» en el menú.</small></div>
+<div class="full gsec">Acerca de<small id="abt"></small></div>
 </div>
 <p class="note">Con esto la PC y el celular comparten los mismos clientes y pagos: la lista se guarda en el MikroTik (scripts que empiezan con «gax-») y se actualiza sola. El usuario del MikroTik necesita permiso write; si da error de permisos, agrégale también policy.</p>
 <p class="note" id="cmsg"></p>
@@ -693,24 +726,24 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="sec">Apariencia</div>
 <div class="opt"><label for="p-name">Nombre</label><input id="p-name" maxlength="20" placeholder="Gax" autocomplete="off"></div>
 <div class="opt"><label for="p-theme">Tema</label><select id="p-theme"><option value="auto">Automático (según el sistema)</option><optgroup label="Claros"><option value="light">Claro</option><option value="nieve">Nieve</option><option value="menta">Menta</option><option value="lavanda">Lavanda</option><option value="sepia">Sepia</option></optgroup><optgroup label="Oscuros"><option value="dark">Oscuro</option><option value="oled">OLED</option><option value="midnight">Medianoche</option><option value="bosque">Bosque</option><option value="atardecer">Atardecer</option><option value="dracula">Dracula</option><option value="oceano">Océano</option><option value="nord">Nord</option><option value="carbon">Carbón</option><option value="cereza">Cereza</option></optgroup></select></div>
-<div class="opt"><label>Color</label><div class="sws" id="sws"></div></div>
+<div class="opt"><label>Color de acento</label><div class="sws" id="sws"></div></div>
 <div class="opt"><label>Botones</label><div id="bcs"></div></div>
 <div class="opt"><label>Densidad</label><div class="seg" data-k="density"><button data-v="compact">Compacta</button><button data-v="normal">Normal</button><button data-v="comfy">Amplia</button></div></div>
 <div class="opt"><label>Esquinas</label><div class="seg" data-k="round"><button data-v="sharp">Rectas</button><button data-v="normal">Normales</button><button data-v="round">Redondas</button></div></div>
-<div class="opt"><label for="p-zoom">Tamaño</label><div class="rg"><input id="p-zoom" type="range" min=".85" max="1.25" step=".05"><output id="p-zoomv"></output></div></div>
-<div class="sec">Animaciones</div>
+<div class="opt"><label for="p-zoom">Tamaño de letra</label><div class="rg"><input id="p-zoom" type="range" min=".85" max="1.25" step=".05"><output id="p-zoomv"></output></div></div>
+<div class="sec">Animaciones de la app</div>
 <div class="opt"><label for="p-anim">Animaciones</label><label class="tg"><input id="p-anim" type="checkbox"><span></span></label></div>
-<div class="opt"><label>Estilo</label><div class="rg"><div class="seg" data-k="astyle"><button data-v="clasico">Clásico</button><button data-v="suave">Suave</button><button data-v="deslizar">Deslizar</button><button data-v="zoom">Zoom</button><button data-v="rebote">Rebote</button><button data-v="cascada">Cascada</button><button data-v="giro3d">Giro 3D</button><button data-v="desenfoque">Desenfoque</button><button data-v="elastico">Elástico</button><button data-v="neon">Neón</button></div><button class="sm" id="p-aprev" type="button">Ver</button></div></div>
-<div class="sec">Al abrir</div>
-<div class="opt"><label>Efecto</label><div class="rg"><div class="seg" data-k="intro"><button data-v="aurora">Aurora</button><button data-v="ondas">Ondas</button><button data-v="zoom">Zoom</button><button data-v="cortina">Cortina</button><button data-v="persianas">Persianas</button><button data-v="desenfoque">Desenfoque</button><button data-v="giro">Giro</button><button data-v="latido">Latido</button><button data-v="none">Ninguno</button></div><button class="sm" id="p-prev">Ver</button></div></div>
-<div class="opt"><label for="p-isnd">Sonido</label><select id="p-isnd"><option value="bienvenida">Bienvenida</option><option value="campanas">Campanas</option><option value="ascenso">Ascenso</option><option value="pulso">Pulso</option><option value="arcade">Arcade</option><option value="brisa">Brisa</option><option value="latido">Latido</option><option value="none">Sin sonido</option></select></div>
-<div class="sec">Sonidos</div>
+<div class="opt"><label>Estilo</label><div class="rg"><div class="seg" data-k="astyle"><button data-v="clasico">Clásico</button><button data-v="suave">Suave</button><button data-v="deslizar">Deslizar</button><button data-v="zoom">Zoom</button><button data-v="rebote">Rebote</button><button data-v="cascada">Cascada</button><button data-v="giro3d">Giro 3D</button><button data-v="desenfoque">Desenfoque</button><button data-v="elastico">Elástico</button><button data-v="neon">Neón</button></div><button class="sm" id="p-aprev" type="button">Probar</button></div></div>
+<div class="sec">Animación y sonido de entrada</div>
+<div class="opt"><label>Efecto</label><div class="rg"><div class="seg" data-k="intro"><button data-v="aurora">Aurora</button><button data-v="ondas">Ondas</button><button data-v="zoom">Zoom</button><button data-v="cortina">Cortina</button><button data-v="persianas">Persianas</button><button data-v="desenfoque">Desenfoque</button><button data-v="giro">Giro</button><button data-v="latido">Latido</button><button data-v="none">Ninguno</button></div><button class="sm" id="p-prev">Probar</button></div></div>
+<div class="opt"><label for="p-isnd">Sonido de entrada</label><select id="p-isnd"><option value="bienvenida">Bienvenida</option><option value="campanas">Campanas</option><option value="ascenso">Ascenso</option><option value="pulso">Pulso</option><option value="arcade">Arcade</option><option value="brisa">Brisa</option><option value="latido">Latido</option><option value="none">Sin sonido</option></select></div>
+<div class="sec">Sonidos de la app</div>
 <div class="opt"><label for="p-sndu">Interfaz</label><label class="tg"><input id="p-sndu" type="checkbox"><span></span></label></div>
 <div class="opt"><label for="p-hov">Al pasar el mouse</label><label class="tg"><input id="p-hov" type="checkbox"><span></span></label></div>
 <div class="opt"><label for="p-pack">Estilo</label><select id="p-pack"><option value="cristal">Cristal</option><option value="sutil">Sutil</option><option value="retro">Retro</option><option value="gota">Gota</option><option value="teclas">Teclas</option></select></div>
 <div class="opt"><label for="p-vol">Volumen</label><div class="rg"><input id="p-vol" type="range" min="0" max="1" step=".05"><output id="p-volv"></output></div></div>
 </div>
-<p class="note">Se guarda solo en este dispositivo. El efecto de entrada necesita las animaciones activadas.</p>
+<p class="note">Los cambios se ven al instante y se guardan solo en este dispositivo. «Probar» muestra la animación con su sonido. El efecto de entrada necesita las animaciones activadas.</p>
 <div class="foot"><button onclick="resetPrefs()">Restablecer</button><button class="pri" onclick="$('pd').close()">Listo</button></div>
 </dialog>
 
@@ -771,17 +804,19 @@ const useTot=c=>{const u=USE[(c.queue||'').toLowerCase()];return u?u.bd+u.bu:-1}
 const useNow=c=>{const u=USE[(c.queue||'').toLowerCase()];return u?u.rd+u.ru:-1};
 const ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const ICD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+const SOON=3,ICM='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+const fOk=c=>{const s=status(c);return filt==='todos'||(filt==='porvencer'?s==='activo'&&dias(c.paid)<=SOON:filt==='deuda'?s!=='activo':s===filt)};
 function row(c,mx,i){
-const s=status(c),has=c.down>0&&c.up>0,d=dias(c.paid);
-const when=d===0?'vence hoy':d>0?`vence en ${d} día${d>1?'s':''}`:`venció hace ${-d} día${d<-1?'s':''}`;
-const act=c.cut?`<button class="sm r-back" onclick="toggleCut(${c.id})">Reactivar</button>`:`<button class="sm r-cut" onclick="toggleCut(${c.id})">Cortar</button>`;
+const s=status(c),d=dias(c.paid),pr=+c.price||0,has=c.down>0&&c.up>0,soon=s==='activo'&&d<=SOON,st=soon?'porvencer':s;
+const ago=`venció hace ${-d} día${d<-1?'s':''}`;
+const info=s==='activo'?(d===0?'<b>Vence hoy</b>':d===1?'<b>Vence mañana</b>':soon?`<b>Vence en ${d} días</b>`:`Vence el <b>${fmtDate(c.paid)}</b>`):
+(d<0?`${pr?'Debe <b class="pr">$'+esc(money(pr))+'</b> · ':'<b>'}${pr?ago:'Venció hace '+(-d)+' día'+(d<-1?'s':'')+'</b>'}`:`<b>Cortado</b> · pagado hasta el ${fmtDate(c.paid)}`);
 const sub=[c.ip?`<span class="ip" data-ip="${esc(c.ip)}">${esc(c.ip)}</span>`:'',c.queue?`<span class="qn">${esc(c.queue)}</span>`:'',c.phone?`<span class="ph">${esc(c.phone)}</span>`:''].filter(Boolean).join('<i class="dot"></i>');
 const q=esc((c.queue||'').toLowerCase());
-return `<div class="row ${s}" data-id="${c.id}" data-i="${i}" data-sig="${s}|${c.paid}|${c.cut?1:0}"><div class="who" onclick="openHist(${c.id})"><span class="av" style="--h:${hue(c.name)}">${esc(ini(c.name))}</span><div class="wm"><div class="nm">${esc(c.name)}${s!=='activo'?`<span class="chip ${s}">${LBL[s]}</span>`:''}${c.group?`<span class="gtag" style="--h:${hue(c.group)}">${esc(c.group)}</span>`:''}</div><div class="sl">${sub||'<span>Sin IP ni queue</span>'}</div></div></div>
-<div>${has?`<div class="pl">${c.down}<small>↓</small> ${c.up}<small>↑</small> <small>Mbps</small></div><div class="bar2"><i style="width:${Math.max(6,Math.min(100,c.down/mx*100))}%"></i></div>`:'<span class="wn2">Sin plan</span>'}</div>
-<div class="use" data-q="${q}">${useHtml((c.queue||'').toLowerCase())}</div>
-<div><div class="pr">${esc(c.price||0)}</div><div class="mu wh ${s}" title="${fmtDate(c.paid)}">${when}</div></div>
-<div class="acts">${act}<button class="sm r-pay" title="Registrar pago" onclick="pay(${c.id})">Pago</button><button class="ib" title="Editar" aria-label="Editar" onclick="openForm(${c.id})">${ICE}</button><button class="ib bad" title="Borrar" aria-label="Borrar" onclick="del(${c.id})">${ICD}</button></div></div>`}
+const plan=has?`${c.down}<small>↓</small> ${c.up}<small>↑</small> Mbps${pr?` · <span class="pr">$${esc(money(pr))}</span>/mes`:''}`:'<span class="wn2">Sin plan</span>';
+return `<div class="row cl ${s} ${st}" data-id="${c.id}" data-i="${i}" data-sig="${s}|${c.paid}|${c.cut?1:0}"><div class="who" onclick="openHist(${c.id})"><span class="av" style="--h:${hue(c.name)}">${esc(ini(c.name))}</span><div class="wm"><div class="nm">${esc(c.name)}${c.group?`<span class="gtag" style="--h:${hue(c.group)}">${esc(c.group)}</span>`:''}</div><div class="sl">${sub||'<span>Sin IP ni queue</span>'}</div></div></div>
+<span class="chip cl-chip ${st}">${soon?'Por vencer':LBL[s]}</span><div class="cl-info">${info}</div><div class="cl-plan">${plan}<span class="use" data-q="${q}">${useHtml((c.queue||'').toLowerCase())}</span></div>
+<div class="acts"><button class="cl-pay ${s==='activo'&&!soon?'soft':'go'}" title="Registrar el pago del mes" onclick="pay(${c.id})">Cobrar</button><button class="gx-mb" aria-label="Más acciones de ${esc(c.name)}" title="Más acciones" onclick="openRowMenu(${c.id},this)">${ICM}</button></div></div>`}
 let firstRender=true,revealNext=false,rio=null;
 let _rt=0,_bt=0,_pr=null,_prT=0;
 function renderSoon(){clearTimeout(_rt);_rt=setTimeout(()=>render(true),140)}
@@ -815,19 +850,22 @@ setTimeout(()=>document.querySelectorAll('.row.pre').forEach(r=>r.classList.remo
 const money=v=>v.toLocaleString('es');
 function render(quiet){
 fillGsel();$('gsel').hidden=!GR().length;const prev=(firstRender||quiet)?{}:snap(),dl=firstRender?150:0;
-const t=$('q').value.toLowerCase(),n={activo:0,vencido:0,cortado:0};let debt=0;
-const S=clients.filter(inGrp);S.forEach(c=>{const s=status(c);n[s]++;if(s!=='activo')debt+=+c.price||0});
-const vals={0:S.length,2:n.vencido,3:n.cortado,4:debt};
-Object.keys(vals).forEach((k,j)=>setNum($('s'+k),vals[k],k==='4'?money:String,firstRender?dl+j*70+120:0));
-$('pills').innerHTML=[['todos','Todos',S.length],['activo','Al día',n.activo],['vencido','Vencidos',n.vencido],['cortado','Cortados',n.cortado]].map(x=>`<button class="pill${filt===x[0]?' on':''}" onclick="setF('${x[0]}')">${x[1]}<i>${x[2]}</i></button>`).join('');
-const list=clients.filter(c=>inGrp(c)&&(filt==='todos'||status(c)===filt)&&(!t||(c.name+' '+c.phone+' '+c.queue+' '+(c.ip||'')).toLowerCase().includes(t))).sort(cmp);
+const t=$('q').value.toLowerCase(),n={activo:0,vencido:0,cortado:0};let debt=0,soon=0;
+const S=clients.filter(inGrp);S.forEach(c=>{const s=status(c);n[s]++;if(s!=='activo')debt+=+c.price||0;else if(dias(c.paid)<=SOON)soon++});
+const vals=[['k-a',n.activo,String],['k-p',soon,String],['k-c',n.cortado,String],['k-d',debt,v=>'$'+money(v)]];
+vals.forEach((x,j)=>setNum($(x[0]),x[1],x[2],firstRender?dl+j*70+120:0));
+$('k-ds').textContent=(n.vencido+n.cortado)?((n.vencido+n.cortado)+' sin pagar'):'Todos al día';
+document.querySelectorAll('.gx-k').forEach(b=>{const on=b.dataset.f===filt;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+$('subl').textContent=clients.length+' cliente'+(clients.length===1?'':'s');document.body.classList.toggle('gx-none',!clients.length);
+$('pills').innerHTML=[['todos','Todos',S.length],['activo','Activos',n.activo],['porvencer','Por vencer',soon],['vencido','Vencidos',n.vencido],['cortado','Cortados',n.cortado]].concat(filt==='deuda'?[['deuda','Con deuda',n.vencido+n.cortado]]:[]).map(x=>`<button class="pill${filt===x[0]?' on':''}" onclick="setF('${x[0]}')">${x[1]}<i>${x[2]}</i></button>`).join('');
+const list=clients.filter(c=>inGrp(c)&&fOk(c)&&(!t||(c.name+' '+c.phone+' '+c.queue+' '+(c.ip||'')).toLowerCase().includes(t))).sort(cmp);
 const mx=Math.max(1,...clients.map(c=>+c.down||0));
 paintRows(list,mx);
-$('empty').hidden=list.length>0;
+gxEmpty(list.length);
 {const T=$('tot'),sum=list.reduce((s,c)=>s+(+c.price||0),0);T.hidden=!list.length;T.innerHTML=`<span>Pago total · ${list.length} cliente${list.length===1?'':'s'}${list.length!==clients.length?' (filtrado)':''}</span><b>$${money(sum)}</b>`}
-$('empty').textContent=clients.length?'No hay clientes con ese filtro o búsqueda.':'Aún no hay clientes. Usa «Importar del MikroTik» en el menú ⋯ para traer los que ya tienes, o agrega uno con Nuevo cliente.';
+
 if(!quiet){if(firstRender&&introActive)afterIntro(()=>animRows({},40));else animRows(prev,dl);if(firstRender||revealNext)reveal()}
-revealNext=false;firstRender=false;if(window.navUpd)navUpd()}
+revealNext=false;firstRender=false;$('gxlist').setAttribute('aria-busy','false');if(window.navUpd)navUpd()}
 function showCmd(title,text){$('ct').textContent=title;$('cmd').textContent=text;$('cd').showModal()}
 function ask(t,m,ok,danger){return new Promise(r=>{$('at').textContent=t;$('am').textContent=m;const y=$('ay');y.textContent=ok||'Aceptar';y.className=danger?'r-cut':'pri';const d=$('ad');d.returnValue='';d.onclose=()=>r(d.returnValue==='y');d.showModal()})}
 function run(title,items,undo){return fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(items)}).then(r=>r.json()).then(d=>{const bad=d.results.filter(x=>!x.ok);
@@ -879,7 +917,20 @@ async function delGrp(i){const o=GR()[i];if(!await ask('Quitar el grupo «'+o+'�
 function fillGF(g){const s=$('f-group');s.innerHTML='<option value="">Sin grupo</option>'+GR().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+'<option value="__new">＋ Nuevo grupo…</option>';s.value=g;if(s.value!==g){s.insertBefore(new Option(g,g),s.lastChild);s.value=g}$('f-gnew').hidden=true;$('f-gnew').value=''}
 function grpNew(){const n=$('f-gnew');n.hidden=$('f-group').value!=='__new';if(!n.hidden)n.focus()}
 function grpVal(){const v=$('f-group').value;return v==='__new'?$('f-gnew').value.trim().slice(0,30):v}
-function openMore(b){const m=$('mm');m.hidden=!m.hidden;const r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
+function gxF(f){setF(filt===f?'todos':f);if(matchMedia('(max-width:700px)').matches){const r=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:Math.max(0,$('gxfind').getBoundingClientRect().top+scrollY-72),behavior:r?'auto':'smooth'})}}
+function gxGo(t){$('mm').hidden=true;$('rm').hidden=true;if(t==='sum')openSum();else if(t==='arp')openArp();else{const r=matchMedia('(prefers-reduced-motion:reduce)').matches;if(filt!=='todos')setF('todos');scrollTo({top:0,behavior:r?'auto':'smooth'})}}
+function gxClear(){$('q').value='';filt='todos';revealNext=true;render()}
+function gxEmpty(n){const e=$('empty');e.hidden=n>0;if(n>0)return;
+e.innerHTML=clients.length?'<div class="gx-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><b>No encontramos clientes</b><p>Prueba con otro nombre o quita el filtro para ver a todos.</p><div class="gx-ea"><button class="pri" onclick="gxClear()">Ver todos los clientes</button></div></div>':'<div class="gx-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><b>Aún no tienes clientes</b><p>Toca <b style="display:inline">＋</b> para agregar el primero, o trae los que ya tienes en tu MikroTik.</p><div class="gx-ea"><button class="pri" onclick="openForm()">＋ Agregar cliente</button><button onclick="importQ()">Traer del MikroTik</button></div></div>'}
+function openRowMenu(id,b){const c=get(id),m=$('rm');if(!c)return;if(!m.hidden&&m.dataset.id==String(id)){m.hidden=true;return}$('mm').hidden=true;m.dataset.id=id;
+m.innerHTML=`<button onclick="rmGo(()=>openHist(${id}))">Ver ficha y pagos</button><button onclick="rmGo(()=>openForm(${id}))">Editar datos</button><button onclick="rmGo(()=>toggleCut(${id}))">${c.cut?'Reactivar servicio':'Cortar servicio'}</button><button class="bad" onclick="rmGo(()=>del(${id}))">Borrar cliente</button>`;
+m.hidden=false;const r=b.getBoundingClientRect(),h=m.offsetHeight||190;m.style.right=Math.max(8,innerWidth-r.right)+'px';
+if(r.bottom+h+12>innerHeight){m.style.top='auto';m.style.bottom=(innerHeight-r.top+6)+'px'}else{m.style.bottom='auto';m.style.top=(r.bottom+6)+'px'}}
+function rmGo(f){$('rm').hidden=true;f()}
+function openMoreB(b){const m=$('mm');if(!m.hidden){m.hidden=true;return}$('rm').hidden=true;m.hidden=false;const r=b.getBoundingClientRect();m.style.top='auto';m.style.bottom=(innerHeight-r.top+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
+document.addEventListener('click',e=>{if(!e.target.closest('#rm')&&!e.target.closest('.gx-mb'))$('rm').hidden=true});
+addEventListener('scroll',()=>{$('rm').hidden=true},{passive:true});
+function openMore(b){const m=$('mm');m.hidden=!m.hidden;$('rm').hidden=true;const r=b.getBoundingClientRect();m.style.bottom='auto';m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
 function mmGo(f){$('mm').hidden=true;f()}
 document.addEventListener('click',e=>{if(!e.target.closest('#mm')&&!e.target.closest('[onclick^="openMore"]'))$('mm').hidden=true});
 function del(id){const c=get(id);if(!c)return;const q=String(c.queue||'').trim(),shared=!!q&&clients.some(x=>x.id!==id&&String(x.queue||'').trim()===q);
@@ -914,7 +965,7 @@ e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no ca
 $('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
 fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync()}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
-function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured)wzOpen()}).catch(()=>{})}
+function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
 /* ===== orden ===== */
 function syncSortUI(){$('so').value=sortBy;$('dirl').textContent=LBLDIR[sortBy][sortDir===1?0:1];$('dir').classList.toggle('desc',sortDir===-1);
 document.querySelectorAll('.hb').forEach(b=>{const on=b.dataset.s===sortBy;b.classList.toggle('on',on);b.classList.toggle('desc',on&&sortDir===-1)})}
@@ -1364,6 +1415,461 @@ WZP=wzPass();wzShow(2);$('wz-s').textContent='Conectando y preparando tu MikroTi
 fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value,gpass:WZP})}).then(r=>r.json()).then(d=>{if(d&&d.ok){sfx('ok');wzShow(3)}else wzFail((d&&d.msg)||'No se pudo conectar.')}).catch(()=>wzFail('No se pudo conectar con tu MikroTik.'))}
 function wzCopy(){const t=$('wz-cmd'),b=$('wz-cp'),ok=()=>{b.textContent='¡Copiado!'};t.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(()=>{try{document.execCommand('copy')&&ok()}catch(e){}});else try{document.execCommand('copy')&&ok()}catch(e){}}
 function wzDone(){$('wz-e2').textContent='Probando conexión…';fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:$('wz-h').value.trim(),user:'gax',pass:WZP})}).then(r=>r.json()).then(d=>{if(d.ok){sfx('ok');wzShow(3)}else $('wz-e2').textContent=d.msg||'Todavía no conecta. Revisa que el comando se haya pegado completo.'}).catch(()=>{$('wz-e2').textContent='No se pudo probar.'})}
+</script>
+<style id="v27">
+/* v27: Gax renovado - mas limpio, mas aire, jerarquia clara */
+:root{--r:20px;--rg:10px;--sh:0 1px 2px rgba(15,25,35,.05),0 8px 24px -14px rgba(15,25,35,.18)}
+body{font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--b);padding-top:10px;padding-bottom:10px}
+header h1{font-size:21px;font-weight:800}
+.wrap{max-width:1040px;margin-inline:auto}
+.stats{gap:10px;margin-bottom:16px}
+.st{border:0;border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.st::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--a);opacity:.09}
+.st b,.st strong{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.tools{background:var(--s);border:0;border-radius:18px;padding:8px;box-shadow:var(--sh);gap:8px}
+.tools input{border:0;background:var(--s2);border-radius:12px}
+.pill{border:0;background:var(--s2);padding:8px 16px;transition:background .2s,transform .15s}
+.pill:active{transform:scale(.95)}
+.pill.on{background:var(--a);color:#fff;box-shadow:0 8px 16px -10px var(--a)}
+.pill.on i{color:#fff;opacity:.85}
+.row{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;background-image:linear-gradient(90deg,color-mix(in srgb,var(--sc) 11%,transparent),transparent 42%);animation:rowIn .45s cubic-bezier(.2,.9,.3,1) both}
+.row:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(15,25,35,.3)}
+@keyframes rowIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.chip{padding:4px 12px;font-size:12.5px;letter-spacing:.01em}
+.fab{width:60px;height:60px;box-shadow:0 14px 30px -10px var(--a)}
+dialog h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:0}
+dialog .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+dialog .foot button{min-height:44px;padding-inline:18px}
+@media (max-width:700px){
+.wrap{padding-inline:12px;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+header h1{font-size:19px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.st{padding:13px 14px}.st b,.st strong{font-size:22px}
+.row{padding:14px 15px}
+.tools{position:sticky;top:56px;z-index:20}
+}
+@media (prefers-reduced-motion:reduce){.row{animation:none}}
+</style>
+<style id="gx28">
+/* ===== v28: pantalla principal rediseñada ===== */
+:root{--pv:#3b82f6}
+.gx-tabs{display:flex;gap:4px;background:var(--s2);padding:4px;border-radius:14px}
+.gx-tabs button{border:0;background:none;padding:8px 16px;border-radius:10px;font-weight:700;color:var(--m);display:inline-flex;align-items:center;gap:8px}
+.gx-tabs button svg{width:18px;height:18px}
+.gx-tabs button:hover{color:var(--t)}
+.gx-tabs button.on{background:var(--s);color:var(--t);box-shadow:var(--sh)}
+header .btns .arpb{display:none}
+header .sub{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
+.gx-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+.gx-k{--c:var(--a);display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:18px;padding:16px 18px 16px 22px;background:var(--s);box-shadow:var(--sh);position:relative;overflow:hidden;color:var(--t);min-width:0}
+.gx-k.ok{--c:var(--ok)}.gx-k.pv{--c:var(--pv)}.gx-k.bd{--c:var(--bd)}.gx-k.de{--c:var(--wn)}
+.gx-k::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 5px 5px 0;background:var(--c)}
+.gx-k .kl{font-size:13.5px;font-weight:700;color:var(--m)}
+.gx-k .kv{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--t);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-k .ks{font-size:12.5px;color:var(--m)}
+.gx-k.on{box-shadow:0 0 0 2px var(--c),var(--sh)}
+.gx-k:not(.on):hover{box-shadow:0 12px 28px -16px rgba(15,25,35,.4),var(--sh)}
+.gx-search{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--b);border-radius:16px;padding:0 16px;box-shadow:var(--sh);margin-bottom:12px}
+.gx-search svg{width:21px;height:21px;color:var(--m);flex:none}
+.gx-search input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;outline:none!important;font-size:16px;padding:15px 0;color:var(--t)}
+.gx-search:focus-within{border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 16%,transparent)}
+.gx-bar{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.gx-bar .pills{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:2px;max-width:100%}
+.gx-bar .pills::-webkit-scrollbar{display:none}
+.gx-bar .pill{flex:none;padding:9px 16px;font-size:14px;font-weight:700;border-radius:99px;background:var(--s);border:1px solid var(--b);color:var(--t);box-shadow:none}
+.gx-bar .pill i{color:var(--m);margin-left:7px;font-weight:700}
+.gx-bar .pill.on{background:var(--t);color:var(--bg);border-color:var(--t);box-shadow:none}
+.gx-bar .pill.on i{color:var(--bg);opacity:.8}
+.gx-opts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gx-opts select{padding:8px 12px;font-size:13.5px;border-radius:12px;max-width:170px}
+.gx-qs{display:none}
+#gxlist .head{display:none!important}
+.tot[hidden]{display:none}
+.gx-none .gx-bar,.gx-none .gx-search{display:none}
+#rows .row.cl{display:grid;grid-template-columns:minmax(0,2.2fr) 108px minmax(0,1.6fr) minmax(0,1.2fr) auto;grid-template-areas:"who chip info plan act";align-items:center;gap:8px 16px;background:var(--s);background-image:none;border:1px solid var(--b);border-left:5px solid var(--sc);border-radius:18px;padding:14px 16px;margin:0 0 10px;box-shadow:var(--sh);animation:none;transform:none;content-visibility:auto;contain-intrinsic-size:auto 78px}
+#rows .row.cl:hover{background:var(--s);transform:none;border-radius:18px;border-bottom-color:var(--b);box-shadow:0 12px 28px -16px rgba(15,25,35,.38)}
+.row.activo{--sc:var(--ok)}.row.porvencer{--sc:var(--pv)}.row.vencido{--sc:var(--wn)}.row.cortado{--sc:var(--bd)}
+.cl .who{grid-area:who}
+.cl .nm{font-size:16px;font-weight:800;line-height:1.3}
+.cl .sl{font-size:13px;color:var(--m)}
+.cl-chip{grid-area:chip;justify-self:start}
+.chip.porvencer{background:color-mix(in srgb,var(--pv) 14%,var(--s));color:color-mix(in srgb,var(--pv) 78%,var(--t))}
+.cl-info{grid-area:info;font-size:14px;line-height:1.35;color:var(--m);min-width:0}
+.cl-info b{color:var(--t);font-weight:800;font-size:15.5px}
+.row.vencido .cl-info b,.row.cortado .cl-info b{color:var(--bd)}
+.cl-plan{grid-area:plan;font-size:13px;color:var(--m);min-width:0;line-height:1.4}
+.cl-plan .use{display:block;font-size:12.5px;color:var(--m)}
+.cl-plan .use:has(>.mu:only-child){display:none}
+.cl-plan .wn2{color:var(--wn);font-weight:700}
+#rows .row.cl .acts{grid-area:act;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
+.cl-pay{min-height:42px;padding:0 20px;border-radius:12px;font-weight:800;font-size:14.5px}
+.cl-pay.go{background:var(--c-pay,var(--a));border-color:transparent;color:var(--at,#fff);box-shadow:0 8px 18px -10px var(--c-pay,var(--a))}
+.cl-pay.soft{background:var(--s2);color:var(--t);border-color:var(--b)}
+.gx-mb{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--s2);border-color:transparent;color:var(--t)}
+.gx-mb svg{width:20px;height:20px}
+#rm .bad{color:var(--bd)}
+.gx-em{text-align:center;padding:30px 16px}
+.gx-em svg{width:64px;height:64px;color:var(--a);margin-bottom:10px}
+.gx-em b{display:block;font-size:19px;color:var(--t);margin-bottom:6px}
+.gx-em p{margin:0 auto 18px;max-width:360px;color:var(--m);line-height:1.5}
+.gx-ea{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#empty.empty{background:none;border:0;padding:8px 0}
+.gx-sk{height:86px;border-radius:18px;border:1px solid var(--b);margin-bottom:10px;background:linear-gradient(90deg,var(--s) 0,var(--s2) 50%,var(--s) 100%);background-size:200% 100%;animation:gxsk 1.3s linear infinite}
+@keyframes gxsk{to{background-position:-200% 0}}
+.gx-ld{text-align:center;color:var(--m);font-size:14px;padding:2px 0 12px}
+.gx-bn{display:none}
+@media (min-width:701px) and (max-width:900px){#rows .row.cl{grid-template-columns:minmax(0,2fr) 108px minmax(0,1.5fr) auto;grid-template-areas:"who chip info act"}.cl-plan{display:none}.gx-tabs button svg{display:none}}
+@media (max-width:700px){
+header .btns,.gx-tabs,.gx-qs{display:none}
+header{padding-top:10px;padding-bottom:10px}
+.gx-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.gx-k{padding:13px 14px 13px 18px}.gx-k .kv{font-size:26px}
+.gx-opts{width:100%;flex-wrap:nowrap}.gx-opts select{flex:1 1 0;min-width:0;max-width:none;padding:9px 8px;font-size:13px}#dirl{display:none}#dir{flex:none;padding:9px 12px}
+#rows .row.cl{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who chip" "info act" "plan act";gap:6px 12px;padding:14px;contain-intrinsic-size:auto 150px}
+.cl-pay{min-height:46px;padding:0 22px}.gx-mb{width:46px;height:46px}
+#rows .row.cl .acts{align-self:center}
+.cl .sl .qn,.cl .sl .qn+.dot{display:none}
+.nav,.fab{display:none!important}
+.gx-bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;align-items:flex-end;justify-content:space-around;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--s);background:color-mix(in srgb,var(--s) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--b)}
+.gx-bn button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--m);font-size:11.5px;font-weight:700;padding:6px 0;border-radius:12px;min-height:52px}
+.gx-bn button.on{color:var(--a)}
+.gx-bn svg{width:24px;height:24px}
+.gx-bn .gx-plus{flex:none;width:58px;height:58px;min-height:0;border-radius:50%;margin-top:-24px;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 72%,#000));color:var(--at);box-shadow:0 12px 26px -10px var(--a);justify-content:center;border:4px solid var(--bg)}
+.gx-bn .gx-plus svg{width:26px;height:26px}
+}
+@media (max-width:420px){.cl-chip{font-size:11.5px;padding:2px 8px}.cl .nm{font-size:15.5px}}
+@media (max-width:380px){.gx-k .kv{font-size:23px}.cl-pay{padding:0 16px}.gx-bar .pill{padding:8px 13px}}
+@media (prefers-reduced-motion:reduce){.gx-sk{animation:none}.gx-k,.gx-bar .pill,.cl-pay,.gx-mb{transition:none}}
+</style>
+<dialog id="cf" aria-labelledby="cf-n">
+<div class="sh-grab" aria-hidden="true"><i></i></div>
+<button type="button" class="sh-x" onclick="document.getElementById('cf').close()" aria-label="Cerrar ficha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="sh-body" id="cf-b" tabindex="-1"></div>
+</dialog>
+<style id="v29">
+/* ===== v29: ficha del cliente, cobro y formulario ===== */
+#cf,#fd{padding:0;border:0;overflow:hidden;width:min(540px,calc(100% - 24px));max-height:min(90vh,900px);max-width:none}
+#cf[open],#fd[open]{display:flex;flex-direction:column}
+#cf [hidden],#fd [hidden]{display:none!important}
+.sh-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 20px 22px}
+.sh-grab{display:none;flex:none;height:28px;touch-action:none}
+.sh-grab i{display:block;width:44px;height:5px;border-radius:5px;margin:11px auto 0;background:var(--m);opacity:.45}
+.sh-x{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--s2);border:0;color:var(--t)}
+.sh-x svg{width:20px;height:20px}
+.sh-foot{flex:none;margin:0;padding:12px 20px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--b);background:var(--s)}
+.sh-foot button{min-height:46px;padding:0 20px}
+@media (max-width:700px){
+#cf,#fd{width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0}
+.sh-grab{display:block}
+.sh-x{top:8px}
+.sh-body{padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sh-foot{padding-left:16px;padding-right:16px}
+.sh-foot button{flex:1}
+}
+@media (prefers-reduced-motion:reduce){#cf,#fd{transition:none!important}}
+
+#cf span.nm,#cf b.nm{display:inline;font-weight:inherit}
+#cf span.pr{display:inline;font-size:inherit;color:inherit;font-weight:700}
+#cf .av::after,#cf .av::before{display:none}
+.sh-body:focus{outline:none}
+.cf-h{display:flex;gap:14px;align-items:center;padding-right:50px;margin:0 0 14px}
+.cf-h .av{width:52px;height:52px;font-size:17px}
+.cf-h h2,.cf-t{margin:0;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.cf-sub{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:2px;color:var(--m);font-size:13px}
+.cf-sub .ip{font-family:inherit;font-weight:500;font-size:13px}
+.cf-note{margin:0 0 12px;padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;background:var(--okb);color:var(--t);border-left:4px solid var(--ok)}
+.cf-note.bad{background:var(--bdb);border-left-color:var(--bd)}
+.cf-st{--k:var(--ok);--kb:var(--okb);display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--kb);margin:0 0 12px}
+.cf-st.porvencer{--k:var(--pv);--kb:color-mix(in srgb,var(--pv) 16%,var(--s))}
+.cf-st.vencido{--k:var(--wn);--kb:var(--wnb)}
+.cf-st.cortado{--k:var(--bd);--kb:var(--bdb)}
+.cf-st .dot{flex:none;width:16px;height:16px;border-radius:50%;background:var(--k)}
+.cf-st b{display:block;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;color:var(--k)}
+.cf-st span{display:block;margin-top:3px;font-size:14.5px;font-weight:600;color:var(--t)}
+.cf-info{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:0 0 14px}
+.cf-info>div{min-width:0;padding:10px 14px;border-radius:14px;background:var(--s2)}
+.cf-info span,.cf-sum span{display:block;color:var(--m);font-size:12.5px;font-weight:600}
+.cf-info b{display:block;font-size:16px;overflow-wrap:anywhere}
+.cf-info small{color:var(--m);font-weight:600}
+.cf-acts{display:grid;gap:10px;margin:0 0 16px}
+.cf-acts button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:8px 14px;font-size:16px;font-weight:700;border-radius:14px;text-align:left}
+.cf-acts svg{flex:none;width:22px;height:22px}
+.cf-main{min-height:66px!important;font-size:20px!important}
+.cf-main small{display:block;font-size:12.5px;font-weight:600;opacity:.92}
+.cf-sec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cf-s.cf-off{color:var(--bd);border-color:color-mix(in srgb,var(--bd) 40%,var(--b))}
+.cf-s.cf-on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--b))}
+.cf-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.cf-sum>div{padding:10px 14px;border:1px solid var(--b);border-radius:14px;min-width:0}
+.cf-sum b{display:block;font-size:22px;font-weight:800;line-height:1.3}
+.cf-sum small{display:block;color:var(--m);font-size:12.5px}
+.cf-sum .debt b{color:var(--bd)}
+.cf-h3{margin:0 0 6px;font-size:15px;font-weight:800}
+.cf-hl{border-top:1px solid var(--b)}
+.cf-hr{display:grid;grid-template-columns:minmax(86px,auto) minmax(0,1fr) auto;gap:1px 10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--b)}
+.cf-hr .m{color:var(--m);font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-hr .a{font-size:16px;font-weight:800;color:var(--ok)}
+.cf-hr small{grid-column:1/-1;color:var(--m);font-size:12.5px}
+.cf-more{margin-top:10px;min-height:44px;width:100%}
+.cf-danger{display:flex;justify-content:center;margin-top:20px;padding-top:14px;border-top:1px dashed var(--b)}
+.cf-danger button{min-height:44px;background:transparent;color:var(--bd);border-color:color-mix(in srgb,var(--bd) 38%,var(--b))}
+.cf-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 4px -6px;padding:0 10px 0 4px;border:0;background:none;color:var(--m);font-weight:700}
+.cf-back svg{width:20px;height:20px}
+.cf-t{margin:0 0 4px;padding-right:50px}
+.cf-lead{margin:0 0 6px;color:var(--m)}
+.cf-lab{display:block;margin:16px 0 6px;font-weight:700}
+.cf-amt{display:flex;align-items:center;gap:8px;padding:4px 16px;border:2px solid var(--b);border-radius:16px;background:var(--s)}
+.cf-amt:focus-within{border-color:var(--a)}
+.cf-amt>span{font-size:28px;font-weight:800;color:var(--m)}
+.cf-amt input{min-width:0;padding:8px 0;border:0;background:none;outline:none;font-size:32px;font-weight:800}
+.cf-amt input[aria-invalid=true]{color:var(--bd)}
+.cf-err{margin:6px 0 0;color:var(--bd);font-size:13.5px;font-weight:700}
+.cf-meth{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cf-meth button{min-height:54px;padding:6px;border:2px solid var(--b);border-radius:14px;font-weight:700}
+.cf-meth button[aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--s))}
+.cf-meth button[aria-pressed=true]::before{content:"✓ "}
+.cf-warn,.cf-tip,.cf-after{margin-top:14px;padding:10px 14px;border-radius:12px;font-size:14px;color:var(--t)}
+.cf-warn{background:var(--wnb);border-left:4px solid var(--wn)}
+.cf-tip{background:color-mix(in srgb,var(--a) 12%,var(--s));border-left:4px solid var(--a)}
+.cf-after{background:var(--s2)}
+.cf-big{display:block;width:100%;min-height:62px;margin-top:16px;font-size:18px;font-weight:800;border-radius:16px}
+.cf-ok{text-align:center;padding:6px 0 0}
+.cf-ok .ck{display:grid;place-items:center;width:84px;height:84px;margin:6px auto 14px;border-radius:50%;background:var(--okb);color:var(--ok)}
+.cf-ok .ck svg{width:46px;height:46px}
+.cf-ok h2{margin:0 0 8px;font-size:26px}
+.cf-ok p{margin:4px 0}
+.cf-rx{margin-top:12px!important;padding:10px 14px;border-radius:12px;background:var(--s2);font-size:14px}
+.cf-rx.ok{background:var(--okb)}
+.cf-rx.bad{background:var(--bdb);text-align:left}
+
+#fd h2{padding-right:50px}
+.fd-lead{margin:-6px 0 14px;color:var(--m);font-size:14px}
+#fd .fe{display:block;margin-top:4px;color:var(--bd);font-size:13px;font-weight:700}
+#fd .fe:empty{display:none}
+#fd .ferr{margin:14px 0 0}
+#fd .fh{display:block;margin-top:4px;color:var(--m);font-size:12.5px}
+#fd input[aria-invalid=true]{border-color:var(--bd);box-shadow:0 0 0 1px var(--bd)}
+#fd details{margin-top:16px;border:1px solid var(--b);border-radius:14px}
+#fd summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:8px 16px;cursor:pointer;list-style:none;font-weight:700}
+#fd summary::-webkit-details-marker{display:none}
+#fd summary::after{content:"＋";flex:none;font-size:20px;color:var(--m)}
+#fd details[open] summary::after{content:"−"}
+#fd summary em{display:block;color:var(--m);font-size:12.5px;font-style:normal;font-weight:500}
+#fd details .g{padding:0 16px 16px}
+</style>
+<script>
+(function(){
+var MET=['Efectivo','Transferencia','Otro'];
+var fid=null,view='main',pm='Efectivo',note=null,done=null,all=false,cap=null,dup=false;
+var dd=function(n){return n+' día'+(n===1?'':'s')};
+var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var ico={
+pay:SV+'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',
+pw:SV+'<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>',
+edit:SV+'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/></svg>',
+back:SV+'<path d="M15 5l-7 7 7 7"/></svg>',
+ck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+var LB={activo:'Al día',porvencer:'Por vencer',vencido:'Vencido',cortado:'Cortado'};
+var hist=function(id){return (HIST[id]||[]).slice().reverse()};
+function cfState(c){var s=status(c),d=dias(c.paid),soon=s==='activo'&&d<=SOON;return{k:soon?'porvencer':s,d:d,soon:soon}}
+function cfLine(c,S){var d=S.d;
+if(S.k==='cortado')return 'Servicio cortado · '+(d<0?'venció hace '+dd(-d):'pagado hasta el '+fmtDate(c.paid));
+if(S.k==='vencido')return 'Venció hace '+dd(-d);
+if(d===0)return 'Vence hoy';
+if(d===1)return 'Vence mañana';
+if(S.soon)return 'Vence en '+dd(d);
+return 'Pagado hasta el '+fmtDate(c.paid)}
+function parseAmt(v){v=String(v).trim().replace(/[\s$]/g,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v))v=v.replace(/,/g,'');else if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(',','.');return /^\d+(\.\d{1,2})?$/.test(v)?+v:NaN}
+function metTxt(m){return m==='Efectivo'?'en efectivo':m==='Transferencia'?'por transferencia':'con otro método'}
+
+function cfMain(c){
+var S=cfState(c),has=!noPlan(c),pr=+c.price||0,l=hist(c.id),d=S.d,tot=0,i;
+for(i=0;i<l.length;i++)tot+=+l[i].a||0;
+var payFirst=!(c.cut&&d>=0);
+var sub=[c.group?'<span>'+esc(c.group)+'</span>':'',c.ip?'<span class="ip">'+esc(c.ip)+'</span>':'',c.queue?'<span class="qn">'+esc(c.queue)+'</span>':'',c.phone?'<span class="ph">'+esc(c.phone)+'</span>':''].join('');
+var plan=has?esc(c.down)+'↓ '+esc(c.up)+'↑ Mbps'+(pr?' · <span class="pr">'+mon$(pr)+'</span>/mes':''):'<span class="wn2">Sin plan</span><small> · toca Editar datos</small>';
+var bPay=payFirst?'<button type="button" class="cf-main r-pay" onclick="cfPayOpen()">'+ico.pay+'<span>Cobrar<small>'+(c.cut&&has?'Registrar el pago y reactivar el servicio':'Registrar el pago del mes')+'</small></span></button>':'<button type="button" class="cf-s" onclick="cfPayOpen()">'+ico.pay+'<span>Cobrar</span></button>';
+var bTg=c.cut?(payFirst?'<button type="button" class="cf-s cf-on" onclick="cfToggle()">'+ico.pw+'<span>Activar servicio</span></button>':'<button type="button" class="cf-main r-back" onclick="cfToggle()">'+ico.pw+'<span>Activar servicio<small>Devolverle su velocidad normal</small></span></button>'):'<button type="button" class="cf-s cf-off" onclick="cfToggle()">'+ico.pw+'<span>Cortar servicio</span></button>';
+var bEd='<button type="button" class="cf-s" onclick="cfEdit()">'+ico.edit+'<span>Editar datos</span></button>';
+var acts=payFirst?bPay+'<div class="cf-sec">'+bTg+bEd+'</div>':bTg+'<div class="cf-sec">'+bPay+bEd+'</div>';
+var debtV=d<0?(pr?mon$(pr):'—'):mon$(0),debtS=d<0?'Venció hace '+dd(-d)+(pr?'':' · falta su precio'):'Está al día';
+var rows=(all?l:l.slice(0,5)).map(function(e){return '<div class="cf-hr"><b>'+fmtDate(e.d)+'</b><span class="m">'+esc(e.m||'—')+'</span><b class="a pr">'+mon$(e.a)+'</b><small>Pagado hasta el '+fmtDate(e.to)+'</small></div>'}).join('');
+var hl=l.length?'<div class="cf-hl">'+rows+'</div>'+(l.length>5?'<button type="button" class="cf-more" onclick="cfAll()">'+(all?'Ver menos':'Ver todos los pagos ('+l.length+')')+'</button>':''):'<p class="note" style="margin:0">Aún no hay pagos guardados.'+(c.lp?' Su último pago fue el '+fmtDate(c.lp)+'.':'')+' Toca «Cobrar» para registrar uno.</p>';
+return '<div class="cf-h"><span class="av" style="--h:'+hue(c.name)+'">'+esc(ini(c.name))+'</span><div style="min-width:0"><h2 id="cf-n" class="nm">'+esc(c.name)+'</h2><div class="cf-sub">'+sub+'</div></div></div>'
++(note?'<div class="cf-note'+(note.bad?' bad':'')+'" role="status">'+esc(note.t)+'</div>':'')
++'<div class="cf-st '+S.k+'"><i class="dot"></i><div><b>'+LB[S.k]+'</b><span>'+esc(cfLine(c,S))+'</span></div></div>'
++'<div class="cf-info"><div><span>Plan</span><b>'+plan+'</b></div><div><span>Vence</span><b>'+fmtDate(c.paid)+'</b></div></div>'
++'<div class="cf-acts">'+acts+'</div>'
++'<div class="cf-sum"><div><span>Total pagado</span><b class="pr">'+mon$(tot)+'</b><small>'+(l.length?l.length+' pago'+(l.length>1?'s':''):'Sin pagos aún')+'</small></div><div'+(d<0&&pr?' class="debt"':'')+'><span>Deuda actual</span><b class="pr">'+debtV+'</b><small>'+esc(debtS)+'</small></div></div>'
++'<h3 class="cf-h3">Pagos</h3>'+hl
++'<div class="cf-danger"><button type="button" onclick="cfDelete()">Borrar cliente</button></div>'}
+
+function cfPay(c){
+var after=addMonth(c.paid>today()?c.paid:today()),pr=+c.price||0,w=dupWarn(c);
+dup=!!w;
+var react=c.cut&&!noPlan(c),stuck=c.cut&&noPlan(c);
+return '<button type="button" class="cf-back" data-f="1" onclick="cfBack()">'+ico.back+'<span>Volver a la ficha</span></button>'
++'<h2 class="cf-t" id="cf-n">Cobrar a <span class="nm">'+esc(c.name)+'</span></h2>'
++'<p class="cf-lead">Revisa el monto, elige cómo pagó y confirma.</p>'
++'<label class="cf-lab" for="cf-amt">Monto que pagó</label>'
++'<div class="cf-amt"><span>$</span><input id="cf-amt" class="pr" type="text" inputmode="decimal" autocomplete="off" value="'+(pr>0?esc(pr):'')+'" aria-describedby="cf-aerr" onfocus="this.select()" oninput="cfAmt()"></div>'
++'<p class="cf-err" id="cf-aerr" role="alert" hidden></p>'
++'<span class="cf-lab" id="cf-ml">¿Cómo pagó?</span>'
++'<div class="cf-meth" role="group" aria-labelledby="cf-ml">'+MET.map(function(m){return '<button type="button" aria-pressed="'+(m===pm)+'" onclick="cfMeth(\''+m+'\')">'+m+'</button>'}).join('')+'</div>'
++(w?'<div class="cf-warn"><b>Ojo:</b> '+esc(w)+' Si registras otro pago, su fecha pasará al '+fmtDate(after)+'.</div>':'')
++(react?'<div class="cf-tip">Al registrar el pago también se reactivará su servicio.</div>':'')
++(stuck?'<div class="cf-warn">No tiene plan guardado, así que su servicio seguirá cortado. Después toca «Editar datos» y escribe su velocidad.</div>':'')
++'<div class="cf-after">Quedará pagado hasta el <b>'+fmtDate(after)+'</b>.</div>'
++'<button type="button" class="r-pay cf-big" id="cf-go" onclick="cfPayGo()">'+cfGoTxt(pr)+'</button>'}
+function cfGoTxt(a){return (dup?'Registrar otro pago':'Registrar pago')+(a>0?' de '+mon$(a):'')}
+
+function cfDone(c){var D=done,rx='';
+if(D.react==='wait')rx='<p class="cf-rx">Reactivando su servicio…</p>';
+else if(D.react==='ok')rx='<p class="cf-rx ok">Su servicio ya está activo.</p>';
+else if(D.react==='bad')rx='<p class="cf-rx bad">El pago se guardó, pero no se pudo reactivar su servicio en el MikroTik. Vuelve a la ficha y toca «Activar servicio» para intentarlo otra vez.</p>';
+else if(D.react==='stuck')rx='<p class="cf-rx bad">El pago se guardó, pero su servicio sigue cortado porque no tiene plan. Toca «Editar datos» y escribe su velocidad.</p>';
+return '<div class="cf-ok" role="status"><div class="ck">'+ico.ck+'</div><h2 id="cf-n">Pago registrado</h2><p><b class="nm">'+esc(c.name)+'</b> pagó <b class="pr">'+mon$(D.a)+'</b> '+metTxt(D.m)+'.</p><p>Ahora está pagado hasta el <b>'+fmtDate(D.to)+'</b>.</p>'+rx+'<button type="button" class="pri cf-big" data-f="1" onclick="cfBack()">Listo</button></div>'}
+
+function cfRender(keep){var d=$('cf'),b=$('cf-b'),c=get(fid);
+if(!c){if(d.open)d.close();return}
+var y=b.scrollTop;
+b.innerHTML=view==='pay'?cfPay(c):view==='done'?cfDone(c):cfMain(c);
+b.scrollTop=keep?y:0;
+if(!keep){var f=b.querySelector('[data-f]');if(f&&d.open)try{f.focus({preventScroll:true})}catch(e){}}}
+function cfOpen(id){if(!get(id))return;fid=id;view='main';note=null;done=null;all=false;var d=$('cf');cfRender();if(!d.open)d.showModal();$('cf-b').focus({preventScroll:true})}
+function cfBack(){view='main';done=null;cfRender()}
+function cfAll(){all=!all;cfRender(true)}
+function cfPayOpen(){var c=get(fid);if(!c)return;var l=hist(fid),i;pm='Efectivo';for(i=0;i<l.length;i++)if(l[i].m){pm=l[i].m;break}note=null;view='pay';cfRender()}
+function cfMeth(m){pm=m;var bs=document.querySelectorAll('#cf .cf-meth button');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',String(bs[i].textContent===m))}
+function cfAmt(){var i=$('cf-amt'),e=$('cf-aerr');i.removeAttribute('aria-invalid');e.hidden=true;var a=parseAmt(i.value);$('cf-go').textContent=cfGoTxt(a>0?a:0)}
+function cfAmtErr(m){var i=$('cf-amt'),e=$('cf-aerr');e.textContent=m;e.hidden=false;i.setAttribute('aria-invalid','true');i.focus();sfx('err')}
+
+var _sc=window.showCmd;
+window.showCmd=function(t,x){if(cap){var f=cap;cap=null;f(String(x||''));return}return _sc.apply(this,arguments)};
+function capture(){return new Promise(function(r){var f=function(x){r(x)};cap=f;setTimeout(function(){if(cap===f){cap=null;r('')}},30000)})}
+function bad(x){return !x||/ERROR/.test(x)}
+function errLine(x){var m=String(x||'').split('\n').filter(function(l){return /ERROR/.test(l)})[0];return m?m.replace(/^ERROR:\s*/,'').slice(0,140):''}
+
+var _dp=window.doPay;
+window.doPay=function(c){var o=window._gxPay;window._gxPay=null;var w=_dp(c);if(o){var a=HIST[c.id],e=a&&a[a.length-1];if(e){e.a=o.a;e.m=o.m;hSave()}}return w};
+
+function cfPayGo(){var c=get(fid);if(!c)return;var raw=$('cf-amt').value.trim(),a=parseAmt(raw);
+if(!raw)return cfAmtErr('Escribe cuánto pagó.');
+if(isNaN(a))return cfAmtErr('Escribe solo números, por ejemplo 80 o 80.50.');
+if(!(a>0))return cfAmtErr('El monto debe ser mayor que 0.');
+snapBefore();var u={};u[c.id]=c.cut;window._gxPay={a:a,m:pm};
+var was=doPay(c);sfx('pay');save();render();
+var D={a:a,m:pm,to:c.paid,react:was?'wait':(c.cut?'stuck':'')};done=D;view='done';cfRender();
+if(was){var p=capture();run('Pago registrado: reactivar a '+c.name,[restoreItem(c)],u);
+p.then(function(x){D.react=bad(x)?'bad':'ok';if(view==='done'&&done===D&&fid===c.id)cfRender(true)})}}
+
+var _tc=window.toggleCut;
+async function gxToggle(id){var c=get(id);if(!c)return null;
+if(c.cut){
+if(noPlan(c)){if(await ask('Falta el plan de '+c.name,'No tiene velocidad guardada, así que Gax no sabe a qué velocidad devolverle el internet. Toca «Editar datos», escribe su bajada y subida, y luego actívalo.','Editar datos'))window.openForm(id);return null}
+if(!await ask('¿Activar el servicio de '+c.name+'?','Su internet volverá a su velocidad normal ('+c.down+' Mbps de bajada y '+c.up+' de subida). Esto no registra ningún pago.','Sí, activar'))return null}
+else if(!await ask('¿Cortar el internet de '+c.name+'?','Su velocidad bajará a 1k, así que casi no podrá usar internet hasta que lo actives otra vez. No se borra ningún dato ni ningún pago.','Sí, cortar',1))return null;
+var intent=!c.cut,p=capture();_tc(id);var x=await p;
+return{ok:!bad(x),intent:intent,x:x}}
+window.toggleCut=function(id){return gxToggle(id)};
+async function cfToggle(){var c=get(fid);if(!c)return;var r=await gxToggle(c.id);if(!r)return;
+if(r.ok)note={t:r.intent?'Listo: el servicio quedó cortado.':'Listo: el servicio quedó activo.'};
+else{var e=errLine(r.x);note={bad:1,t:'No se pudo '+(r.intent?'cortar':'activar')+' en el MikroTik, así que todo quedó como estaba.'+(e?' Detalle: '+e:'')}}
+view='main';cfRender(true)}
+function cfEdit(){window.openForm(fid)}
+
+var _dl=window.del;
+async function gxDel(id){var c=get(id);if(!c)return;
+var q=String(c.queue||'').trim(),shared=!!q&&clients.some(function(x){return x.id!==id&&String(x.queue||'').trim()===q});
+var m='Se quitará a '+c.name+' de Gax.';
+if(q)m+=shared?' Otro cliente usa la misma queue «'+q+'», por eso en el MikroTik no se borra nada.':' También se borrará en el MikroTik su regla de velocidad (queue «'+q+'»).';
+m+=' Si te equivocas, tendrás unos segundos para tocar «Deshacer».';
+if(!await ask('¿Borrar a '+c.name+'?',m,'Sí, borrar',1))return;
+var oc=window.confirm;window.confirm=function(){return true};try{_dl(id)}finally{window.confirm=oc}}
+window.del=function(id){return gxDel(id)};
+async function cfDelete(){var id=fid;await gxDel(id);if(!get(id))$('cf').close()}
+
+window.openHist=function(id){cfOpen(id)};
+
+var _of=window.openForm;
+function cfClearErr(){var es=document.querySelectorAll('#fd .fe'),is=document.querySelectorAll('#fd [aria-invalid]'),i;
+for(i=0;i<es.length;i++)es[i].textContent='';
+for(i=0;i<is.length;i++)is[i].removeAttribute('aria-invalid');
+$('ferr').hidden=true}
+function cfFormReset(){cfClearErr();$('fd-more').open=false;
+$('fd-lead').textContent=editId?'Cambia lo que necesites y toca «Guardar cliente».':'Llena estos datos y toca «Guardar cliente». Lo demás es opcional.';
+$('fd-b').scrollTop=0}
+window.openForm=function(id){_of(id);cfFormReset();$('fd-b').focus({preventScroll:true})};
+async function gxSaveForm(){cfClearErr();
+var g=function(k){return $('f-'+k).value.trim()},er=[],add=function(k,m){er.push([k,m])};
+if(!g('name'))add('name','Escribe el nombre del cliente.');
+if(!g('queue'))add('queue','Escribe el nombre de la queue, igual que aparece en Winbox.');
+if(!(+g('down')>0))add('down','Escribe la bajada en Mbps, un número mayor que 0.');
+if(!(+g('up')>0))add('up','Escribe la subida en Mbps, un número mayor que 0.');
+if(!g('paid'))add('paid','Elige hasta qué día tiene pagado.');
+if(g('price')!==''&&!(+g('price')>=0))add('price','Escribe solo el número, por ejemplo 80.');
+var ip=g('ip');
+if(ip&&!(/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(ip)&&ip.split('/')[0].split('.').every(function(n){return +n<=255})))add('ip','Escríbela con números y puntos, por ejemplo 172.25.6.10.');
+if(er.length){er.forEach(function(x){$('e-'+x[0]).textContent=x[1];$('f-'+x[0]).setAttribute('aria-invalid','true')});
+if(er.some(function(x){return x[0]==='price'||x[0]==='ip'}))$('fd-more').open=true;
+var fe=$('ferr');fe.textContent=er.length===1?'Revisa el campo marcado en rojo.':'Revisa los '+er.length+' campos marcados en rojo.';fe.hidden=false;
+sfx('err');$('f-'+er[0][0]).focus();return}
+var qv=g('queue').toLowerCase();
+if(clients.some(function(x){return x.id!==editId&&(x.queue||'').toLowerCase()===qv})){
+if(!await ask('Esa queue ya la usa otro cliente','«'+g('queue')+'» ya está en otro cliente. Si guardas igual, al cortar o activar a uno también se cortará o activará al otro.','Guardar igual'))return}
+var oc=window.confirm;window.confirm=function(){return true};try{window.saveForm()}finally{window.confirm=oc}}
+$('fd').addEventListener('input',function(e){var t=e.target;if(t.id&&t.id.indexOf('f-')===0){t.removeAttribute('aria-invalid');var m=$('e-'+t.id.slice(2));if(m)m.textContent=''}});
+$('fd').addEventListener('close',function(){if($('cf').open)cfRender(true)});
+
+function sheetify(d,bodyDrag,backdrop){
+var body=d.querySelector('.sh-body'),mq=matchMedia('(max-width:700px)'),rm=matchMedia('(prefers-reduced-motion:reduce)');
+var y0=0,dy=0,t0=0,armed=false,on=false;
+function out(){if(rm.matches){d.close();return}d.style.transition='transform .18s ease-out';d.style.transform='translateY(100%)';setTimeout(function(){d.close()},180)}
+function back(){if(rm.matches){d.style.transform='';d.style.transition='';return}d.style.transition='transform .18s ease-out';d.style.transform='';setTimeout(function(){d.style.transition=''},200)}
+d.addEventListener('touchstart',function(e){armed=false;on=false;if(!mq.matches||e.touches.length!==1)return;
+if(e.target.closest('input,textarea,select'))return;
+armed=!!e.target.closest('.sh-grab')||(bodyDrag&&body.scrollTop<=0);
+if(!armed)return;y0=e.touches[0].clientY;dy=0;t0=Date.now();d.style.transition='none'},{passive:true});
+d.addEventListener('touchmove',function(e){if(!armed)return;dy=e.touches[0].clientY-y0;
+if(!on){if(dy>8)on=true;else if(dy<-8){armed=false;d.style.transition='';return}}
+if(on){e.preventDefault();d.style.transform='translateY('+Math.max(0,dy)+'px)'}},{passive:false});
+function end(cancel){if(!armed)return;armed=false;if(!on)return;on=false;
+var v=dy/Math.max(1,Date.now()-t0);
+if(!cancel&&(dy>110||(dy>40&&v>.6)))out();else back()}
+d.addEventListener('touchend',function(){end(false)});
+d.addEventListener('touchcancel',function(){end(true)});
+d.addEventListener('close',function(){d.style.transform='';d.style.transition='';armed=false;on=false});
+if(backdrop)d.addEventListener('click',function(e){if(e.target===d)d.close()})}
+sheetify($('cf'),true,true);
+sheetify($('fd'),false,false);
+$('cf').addEventListener('close',function(){fid=null;view='main';done=null;note=null});
+
+window.cfOpen=cfOpen;window.cfBack=cfBack;window.cfAll=cfAll;window.cfPayOpen=cfPayOpen;window.cfMeth=cfMeth;window.cfAmt=cfAmt;window.cfPayGo=cfPayGo;window.cfToggle=cfToggle;window.cfEdit=cfEdit;window.cfDelete=cfDelete;window.gxSaveForm=gxSaveForm;
+})();
+</script>
+<style id="v30">
+.cst{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;margin:0 0 14px;background:var(--s2);border:1px solid var(--b)}
+.cst i{width:11px;height:11px;border-radius:50%;background:var(--m);flex:none}
+.cst.ok i{background:var(--ok);box-shadow:0 0 0 4px var(--okb)}.cst.no i{background:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.15)}
+.cst span{flex:1;font-weight:650;line-height:1.3}
+.gsec{margin-top:8px;padding-top:12px;border-top:1px solid var(--b);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--m)}
+.gsec small{display:block;margin-top:3px;text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}
+#wel{max-width:420px;text-align:center}
+.wl{display:none;gap:10px;justify-items:center}.wl.on{display:grid;animation:aurLet .35s both}
+.wl .em{font-size:52px;line-height:1;margin-top:6px}.wl h2{margin:0}.wl p{margin:0;line-height:1.5;color:var(--m)}
+.wd{display:flex;gap:7px;justify-content:center;margin:14px 0 2px}.wd i{width:8px;height:8px;border-radius:50%;background:var(--b);transition:.25s}.wd i.on{width:24px;border-radius:6px;background:var(--a)}
+</style>
+<script>
+/* ===== v30: bienvenida y estado de conexion ===== */
+let WEL=0;
+function welShow(n){WEL=n;document.querySelectorAll('#wel .wl').forEach((e,i)=>e.classList.toggle('on',i===n));document.querySelectorAll('#wel .wd i').forEach((e,i)=>e.classList.toggle('on',i===n));$('wel-n').textContent=n===2?'Empezar':'Siguiente'}
+function welOpen(){welShow(0);$('wel').showModal()}
+function welNext(){if(WEL<2)welShow(WEL+1);else welEnd()}
+function welEnd(){P.wel=true;try{savePrefs()}catch(e){}$('wel').close();fetch('api/config').then(r=>r.json()).then(c=>{if(!c||!c.configured)wzOpen()}).catch(()=>wzOpen())}
+function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-t').textContent=ok?'Conectado a tu MikroTik ('+c.host+')':'Sin conexión: toca «Volver a conectar»'}).catch(()=>{$('cst').className='cst no';$('cst-t').textContent='Sin conexión'});$('abt').textContent='Gax versión '+(window.GAX_V||'')}
+(function(){const o=openCfg;openCfg=function(){o.apply(this,arguments);cstRefresh()}})();
 </script>
 </body>
 </html>
