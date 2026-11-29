@@ -1,1 +1,0 @@
-Al abrir Gax ya no hay que tocar nada para entrar: la animación de entrada se cierra sola.
