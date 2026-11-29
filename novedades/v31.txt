@@ -1,0 +1,3 @@
+Menú ⋯ más corto: Registrar pagos, Cortar o reactivar, Grupos y Ajustes; lo demás queda dentro de «Más».
+Cortar vencidos y Reactivar cortados ahora están juntos en «Cortar o reactivar».
+Nuevo selector de «Orden»: opciones agrupadas y el sentido (A → Z / Z → A) en el mismo panel.

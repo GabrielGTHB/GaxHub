@@ -1,12 +1,12 @@
 {
- "v": 30,
- "win": "9847a5702cf43d3447b87a0264de5a8a00f3683868e834642c7f74fe59033b2f",
- "apk": "8de6473903b756f54318458d190400f0c09d315b9c137920419521f57ce15fdf",
+ "v": 31,
+ "win": "b65e2d3d7956043229719589c8571d867a25707ba75062056970250284a4b67e",
+ "apk": "6de47cc43c3028f874ef22107399280aaa8395831b1fd1d9efe4c6303ad4d8e5",
  "native_min": 8,
  "notes": [
-  "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",
-  "Personalizar con t\u00edtulos m\u00e1s claros y botones \u00abProbar\u00bb para la animaci\u00f3n y el sonido.",
-  "Nueva bienvenida de 3 pantallas la primera vez que abres Gax."
+  "Men\u00fa \u22ef m\u00e1s corto: Registrar pagos, Cortar o reactivar, Grupos y Ajustes; lo dem\u00e1s queda dentro de \u00abM\u00e1s\u00bb.",
+  "Cortar vencidos y Reactivar cortados ahora est\u00e1n juntos en \u00abCortar o reactivar\u00bb.",
+  "Nuevo selector de \u00abOrden\u00bb: opciones agrupadas y el sentido (A \u2192 Z / Z \u2192 A) en el mismo panel."
  ],
  "notes_apk": [
   "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",

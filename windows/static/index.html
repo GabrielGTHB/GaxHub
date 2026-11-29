@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=30;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=31;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -581,10 +581,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <label class="gx-search" id="gxfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre, IP o teléfono" oninput="renderSoon()" autocomplete="off" enterkeyhint="search" aria-label="Buscar cliente"></label>
 <div class="gx-bar"><div class="pills" id="pills" role="group" aria-label="Filtrar clientes"></div>
 <div class="gx-opts"><select id="gsel" onchange="setGrp(this.value)" aria-label="Grupo"></select>
-<select id="so" onchange="setSort(this.value)" aria-label="Ordenar por">
-<option value="nombre">Ordenar: nombre</option><option value="ip">Ordenar: IP</option><option value="estado">Ordenar: estado</option><option value="pago">Ordenar: fecha de pago</option><option value="precio">Ordenar: precio</option><option value="plan">Ordenar: velocidad</option><option value="uso">Ordenar: consumo total</option><option value="ahora">Ordenar: consumo ahora</option><option value="grupo">Ordenar: grupo</option>
-</select>
-<button id="dir" class="dir" onclick="toggleDir()" title="Invertir el orden" aria-label="Invertir el orden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span id="dirl"></span></button>
+<button id="sob" class="sob" onclick="openSort(this)" aria-haspopup="true" aria-expanded="false" aria-label="Ordenar la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg><span class="sot"><em>Orden</em><b id="sol">Nombre</b></span><svg class="sod" id="sod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </div></div>
 <div class="gx-qs"><button class="qb" data-k="pay" onclick="bulk('pay')" title="Elige quién pagó. Avisa si ya estaba pagado.">Registrar pagos</button><button class="qb" data-k="back" onclick="bulk('back')" title="Devuelve su plan a los clientes cortados.">Reactivar</button><button class="qb" data-k="cut" onclick="bulk('cut')" title="Suspende a los que no han pagado.">Cortar vencidos</button></div>
 <div class="grid" id="gxlist" aria-busy="true">
@@ -595,8 +592,12 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 </div>
 </div>
 
+<div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
+<dialog id="cutd"><h2>Cortar o reactivar</h2><div class="pick"><button onclick="$('cutd').close();bulk('cut')"><b>Cortar vencidos</b><span>Suspende a los que no han pagado.</span></button><button onclick="$('cutd').close();bulk('back')"><b>Reactivar cortados</b><span>Devuelve su plan a los clientes cortados.</span></button></div><div class="foot"><button onclick="$('cutd').close()">Cancelar</button></div></dialog>
 <div id="mm" class="menu" hidden>
-<button onclick="mmGo(()=>bulk('pay'))">Registrar pagos de varios</button><button onclick="mmGo(()=>bulk('back'))">Reactivar cortados</button><button onclick="mmGo(()=>bulk('cut'))">Cortar vencidos</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(importQ)">Importar del MikroTik</button><button onclick="mmGo(sendAllRouter)">Enviar clientes al MikroTik</button><button id="hipb" onclick="mmGo(openHide)">Privacidad</button><button onclick="mmGo(openPrefs)">Personalizar</button><button onclick="mmGo(openSum)">Resumen del mes</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openCfg)">Ajustes</button>
+<button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
+<button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="mmx" hidden><button onclick="mmGo(importQ)">Importar del MikroTik</button><button onclick="mmGo(sendAllRouter)">Enviar clientes al MikroTik</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button id="hipb" onclick="mmGo(openHide)">Privacidad</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -927,11 +928,13 @@ m.innerHTML=`<button onclick="rmGo(()=>openHist(${id}))">Ver ficha y pagos</butt
 m.hidden=false;const r=b.getBoundingClientRect(),h=m.offsetHeight||190;m.style.right=Math.max(8,innerWidth-r.right)+'px';
 if(r.bottom+h+12>innerHeight){m.style.top='auto';m.style.bottom=(innerHeight-r.top+6)+'px'}else{m.style.bottom='auto';m.style.top=(r.bottom+6)+'px'}}
 function rmGo(f){$('rm').hidden=true;f()}
-function openMoreB(b){const m=$('mm');if(!m.hidden){m.hidden=true;return}$('rm').hidden=true;m.hidden=false;const r=b.getBoundingClientRect();m.style.top='auto';m.style.bottom=(innerHeight-r.top+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
+function openMoreB(b){const m=$('mm');if(!m.hidden){m.hidden=true;return}$('rm').hidden=true;m.hidden=false;$('mmx').hidden=true;$('mmb').classList.remove('open');const r=b.getBoundingClientRect();m.style.top='auto';m.style.bottom=(innerHeight-r.top+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
 document.addEventListener('click',e=>{if(!e.target.closest('#rm')&&!e.target.closest('.gx-mb'))$('rm').hidden=true});
 addEventListener('scroll',()=>{$('rm').hidden=true},{passive:true});
-function openMore(b){const m=$('mm');m.hidden=!m.hidden;$('rm').hidden=true;const r=b.getBoundingClientRect();m.style.bottom='auto';m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
+function openMore(b){const m=$('mm');m.hidden=!m.hidden;if(!m.hidden){$('mmx').hidden=true;$('mmb').classList.remove('open')}$('rm').hidden=true;const r=b.getBoundingClientRect();m.style.bottom='auto';m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
 function mmGo(f){$('mm').hidden=true;f()}
+function openCut(){$('cutd').showModal()}
+function mmMore(){const x=$('mmx'),o=x.hidden;x.hidden=!o;$('mmb').setAttribute('aria-expanded',o);$('mmb').classList.toggle('open',o)}
 document.addEventListener('click',e=>{if(!e.target.closest('#mm')&&!e.target.closest('[onclick^="openMore"]'))$('mm').hidden=true});
 function del(id){const c=get(id);if(!c)return;const q=String(c.queue||'').trim(),shared=!!q&&clients.some(x=>x.id!==id&&String(x.queue||'').trim()===q);
 const m='¿Borrar a '+c.name+'?'+(q?(shared?'\n\nOtro cliente usa la misma queue «'+q+'», por eso en el MikroTik NO se borra.':'\n\nTambién se borrará su queue «'+q+'» en el MikroTik (Winbox).'):'');
@@ -967,8 +970,18 @@ function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexió
 fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync()}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
 /* ===== orden ===== */
-function syncSortUI(){$('so').value=sortBy;$('dirl').textContent=LBLDIR[sortBy][sortDir===1?0:1];$('dir').classList.toggle('desc',sortDir===-1);
+const SOGR=[['Cliente',[['nombre','Nombre'],['ip','IP'],['grupo','Grupo']]],['Pago',[['pago','Fecha de pago'],['estado','Estado'],['precio','Precio']]],['Internet',[['plan','Velocidad'],['uso','Consumo total'],['ahora','Consumo ahora']]]];
+const SONM={};SOGR.forEach(g=>g[1].forEach(o=>SONM[o[0]]=o[1]));
+function paintSort(){const sp=$('sp');let h='';SOGR.forEach(g=>{h+='<div class="spg"><p>'+g[0]+'</p><div class="spc">'+g[1].map(o=>'<button class="spb'+(o[0]===sortBy?' on':'')+'" onclick="pickSort(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div>'});const L=LBLDIR[sortBy];h+='<div class="spd"><button class="spb'+(sortDir===1?' on':'')+'" onclick="pickDir(1)">'+L[0]+'</button><button class="spb'+(sortDir===-1?' on':'')+'" onclick="pickDir(-1)">'+L[1]+'</button></div>';sp.innerHTML=h}
+function syncSortUI(){$('sol').textContent=SONM[sortBy]||'Nombre';$('sod').classList.toggle('desc',sortDir===-1);$('sob').title=(SONM[sortBy]||'')+': '+LBLDIR[sortBy][sortDir===1?0:1];if(!$('sp').hidden)paintSort();
 document.querySelectorAll('.hb').forEach(b=>{const on=b.dataset.s===sortBy;b.classList.toggle('on',on);b.classList.toggle('desc',on&&sortDir===-1)})}
+function openSort(b){const p=$('sp');if(!p.hidden){closeSort();return}$('mm').hidden=true;$('rm').hidden=true;paintSort();p.hidden=false;b.setAttribute('aria-expanded','true');const r=b.getBoundingClientRect(),w=Math.min(340,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';const h=p.offsetHeight;if(r.bottom+h+12>innerHeight&&r.top>h+12){p.style.top='auto';p.style.bottom=(innerHeight-r.top+6)+'px'}else{p.style.bottom='auto';p.style.top=(r.bottom+6)+'px'}}
+function closeSort(){$('sp').hidden=true;$('sob').setAttribute('aria-expanded','false')}
+function pickSort(k){setSort(k)}
+function pickDir(d){if(sortDir!==d)toggleDir()}
+document.addEventListener('click',e=>{if($('sp').hidden)return;const pa=e.composedPath();if(!pa.includes($('sp'))&&!pa.includes($('sob')))closeSort()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sp').hidden)closeSort()});
+addEventListener('scroll',()=>{if(!$('sp').hidden)closeSort()},{passive:true});
 function setSort(k,hdr){if(!(k in SORTS))return;if(hdr&&k===sortBy)sortDir=-sortDir;else{sortBy=k;sortDir=DEFDIR[k]}P.sort=sortBy;P.dir=sortDir;savePrefs();syncSortUI();sfx('sort');revealNext=true;render()}
 function toggleDir(){sortDir=-sortDir;P.dir=sortDir;savePrefs();syncSortUI();sfx('sort');revealNext=true;render()}
 /* ===== sonidos (sintetizados, sin archivos) ===== */
@@ -1128,7 +1141,7 @@ function buildName(){const n=appName();$('intro').querySelector('.it').innerHTML
 function applyName(){const n=appName();document.title=n+' · Panel de clientes';$('appname').textContent=n;if($('intro'))buildName()}
 applyName();
 /* ===== saludos y consejos (se muestran en la pantalla de entrada) ===== */
-const TIPS=['Haz clic en el título de una columna para ordenar; otro clic invierte el orden.','El botón de la flecha junto a «Ordenar» invierte la lista, por ejemplo de mayor a menor IP.','Registrar pago suma un mes a la fecha, y si el cliente estaba cortado lo reactiva solo.','Cortar deja al cliente en 1k/1k y Reactivar le devuelve su plan.','Cada cliente necesita una simple queue con el mismo nombre que en el panel.','Copia clientes.db y config.json de vez en cuando como respaldo.','Ajustes guarda la conexión con el MikroTik y la prueba al momento.','«Cortar vencidos» suspende a todos los morosos de una sola vez.','Puedes buscar por nombre, IP, teléfono o queue.','En Personalizar cambias colores, tamaño, sonidos y eliges entre 10 estilos de animación.','Ordena por fecha de pago para ver primero a quien vence antes.','«Importar del MikroTik» trae las queues que aún no están en el panel.','Crea un usuario del MikroTik solo para el panel, con permisos api, read y write.','La PC y el celular comparten los clientes por el MikroTik: un pago registrado en uno aparece en el otro en unos segundos.','Registrar pagos y Reactivar a todos son botones separados: tú eliges a quién aplicar cada uno.','Si un pago ya estaba registrado, la app te avisa antes de repetirlo; tú decides si continuar.','Usa Grupos para separar zonas o torres y filtra la lista por grupo.'];
+const TIPS=['Haz clic en el título de una columna para ordenar; otro clic invierte el orden.','En «Orden» eliges por qué ordenar y si va de menor a mayor o al revés.','Registrar pago suma un mes a la fecha, y si el cliente estaba cortado lo reactiva solo.','Cortar deja al cliente en 1k/1k y Reactivar le devuelve su plan.','Cada cliente necesita una simple queue con el mismo nombre que en el panel.','Copia clientes.db y config.json de vez en cuando como respaldo.','Ajustes guarda la conexión con el MikroTik y la prueba al momento.','«Cortar vencidos» suspende a todos los morosos de una sola vez.','Puedes buscar por nombre, IP, teléfono o queue.','En Personalizar cambias colores, tamaño, sonidos y eliges entre 10 estilos de animación.','Ordena por fecha de pago para ver primero a quien vence antes.','«Importar del MikroTik» trae las queues que aún no están en el panel.','Crea un usuario del MikroTik solo para el panel, con permisos api, read y write.','La PC y el celular comparten los clientes por el MikroTik: un pago registrado en uno aparece en el otro en unos segundos.','Registrar pagos y Reactivar a todos son botones separados: tú eliges a quién aplicar cada uno.','Si un pago ya estaba registrado, la app te avisa antes de repetirlo; tú decides si continuar.','Usa Grupos para separar zonas o torres y filtra la lista por grupo.'];
 function greet(){const h=new Date().getHours();return h<6?'🌙 ¡Buenas noches!':h<12?'☀️ ¡Buenos días!':h<19?'🌤️ ¡Buenas tardes!':'🌙 ¡Buenas noches!'}
 /* ===== sonido al pasar el mouse ===== */
 const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5],HOVSEL='button:not(:disabled),.row,.pill,select,.logo,.sw,.hb,.tg,.bi,.seg button',CAN_HOVER=matchMedia('(hover:hover)').matches;
@@ -1860,6 +1873,35 @@ window.cfOpen=cfOpen;window.cfBack=cfBack;window.cfAll=cfAll;window.cfPayOpen=cf
 .wl{display:none;gap:10px;justify-items:center}.wl.on{display:grid;animation:aurLet .35s both}
 .wl .em{font-size:52px;line-height:1;margin-top:6px}.wl h2{margin:0}.wl p{margin:0;line-height:1.5;color:var(--m)}
 .wd{display:flex;gap:7px;justify-content:center;margin:14px 0 2px}.wd i{width:8px;height:8px;border-radius:50%;background:var(--b);transition:.25s}.wd i.on{width:24px;border-radius:6px;background:var(--a)}
+
+/* v31: orden nuevo + menu corto */
+.gx-opts .sob{display:inline-flex;align-items:center;gap:9px;padding:6px 12px;border-radius:12px;border:1px solid var(--b);background:var(--s);color:var(--t);min-height:42px;font-size:13.5px;text-align:left}
+.sob>svg{width:17px;height:17px;flex:none;color:var(--a)}
+.sob .sot{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.sob .sot em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+.sob .sot b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sob .sod{width:15px;height:15px;margin-left:2px;transition:transform .25s;color:var(--t)}
+.sob .sod.desc{transform:rotate(180deg)}
+.sp{position:fixed;z-index:61;background:var(--s);border:1px solid var(--b);border-radius:18px;padding:14px;box-shadow:0 18px 44px -14px rgba(0,0,0,.5);display:grid;gap:12px}
+.sp[hidden]{display:none}
+html.anim .sp:not([hidden]){animation:mIn .18s cubic-bezier(.2,.9,.3,1.2);transform-origin:top left}
+.spg p{margin:0 0 6px 2px;font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.05em}
+.spc{display:flex;flex-wrap:wrap;gap:6px}
+.spb{border:1px solid var(--b);background:var(--s2);color:var(--t);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;min-height:0}
+.spb:hover{border-color:var(--a)}
+.spb.on{background:var(--t);color:var(--bg);border-color:var(--t)}
+.spd{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:12px;border-top:1px solid var(--b)}
+.spd .spb{border-radius:12px;padding:9px 8px;text-align:center}
+.spd .spb.on{background:var(--a);color:var(--at);border-color:var(--a)}
+.menu .mm-more{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--m);border-top:1px solid var(--b)!important;border-radius:0 0 8px 8px;margin-top:4px}
+.menu .mm-more svg{width:16px;height:16px;transition:transform .2s}.menu .mm-more.open svg{transform:rotate(180deg)}
+#mmx{display:grid}#mmx[hidden]{display:none}
+#mmx button{color:var(--m)}#mmx button:hover{color:var(--t)}
+.pick{display:grid;gap:10px}
+.pick button{display:grid;gap:3px;text-align:left;padding:14px 16px;border-radius:14px;background:var(--s2);min-height:0}
+.pick button b{font-size:15px}.pick button span{font-size:13px;font-weight:500;color:var(--m)}
+.pick button:hover{border-color:var(--a)}
+@media (max-width:700px){.gx-opts .sob{flex:1 1 0;min-width:0}}
 </style>
 <script>
 /* ===== v30: bienvenida y estado de conexion ===== */
