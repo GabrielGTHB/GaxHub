@@ -13,5 +13,10 @@
   "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",
   "Personalizar con t\u00edtulos m\u00e1s claros y botones \u00abProbar\u00bb para la animaci\u00f3n y el sonido.",
   "Nueva bienvenida de 3 pantallas la primera vez que abres Gax."
- ]
+ ],
+ "native": {
+  "v": 9,
+  "exe": "https://github.com/GabrielGTHB/GaxHub/releases/download/v32/Gax.exe",
+  "sha256": "f2c22de2446235a160ccdbe5bd35342e3cdbef412428d08b393062f3206a8ca1"
+ }
 }
