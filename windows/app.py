@@ -46,6 +46,58 @@ def save_cfg(c):
         json.dump(c, f)
 
 
+def _hkey(c):
+    return str(c.get("host") or "").strip().lower()
+
+
+def _ukey(c):
+    return str(c.get("user") or "").strip().lower()
+
+
+def _accts(c):
+    return [dict(a) for a in (c.get("accounts") or []) if isinstance(a, dict) and a.get("host") and a.get("user")]
+
+
+def _signed(c):
+    """True si hay una cuenta con la sesion abierta."""
+    return os.path.exists(CFG) and not c.get("out")
+
+
+def adopt(c):
+    """Anota la cuenta activa (IP + usuario) en la lista y le asigna su base de clientes.
+    Hay una base por MikroTik: asi al cambiar de cuenta los clientes de uno nunca se mezclan con los de otro."""
+    if c.get("out") or not _hkey(c) or not _ukey(c):
+        return
+    accts = _accts(c)
+    same = next((a for a in accts if _hkey(a) == _hkey(c)), None)
+    if same:
+        db = same.get("db") or "clientes.db"
+    elif not accts:
+        db = c.get("db") if c.get("db") not in (None, "", "sin-cuenta.db") else "clientes.db"
+    else:
+        taken = {a.get("db") or "clientes.db" for a in accts}
+        n = 2
+        while "clientes-%d.db" % n in taken:
+            n += 1
+        db = "clientes-%d.db" % n
+    row = next((a for a in accts if _hkey(a) == _hkey(c) and _ukey(a) == _ukey(c)), None)
+    if row is None:
+        row = {}
+        accts.append(row)
+    row.update(host=str(c["host"]).strip(), port=c.get("port") or 8728, user=str(c["user"]).strip(),
+               db=db)
+    row["pass"] = c.get("pass") or ""
+    c["accounts"] = accts
+    c["db"] = db
+
+
+def db_path():
+    n = os.path.basename(str(load_cfg().get("db") or "clientes.db"))
+    if not re.fullmatch(r"clientes(-\d+)?\.db|sin-cuenta\.db", n):
+        n = "clientes.db"
+    return os.path.join(DATA, n)
+
+
 def _ssl_wrap():
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
@@ -119,7 +171,7 @@ def connect(c):
 
 
 def db():
-    con = sqlite3.connect(DB)
+    con = sqlite3.connect(db_path())
     con.execute("create table if not exists kv (id integer primary key, data text not null)")
     return con
 
@@ -422,6 +474,15 @@ def api_ctx(fn):
 SYNC = SyncEngine(load_store, save_store, api_ctx)
 
 
+def _reset_sync():
+    """Olvida el estado de sincronizacion (al cambiar de cuenta o cerrar sesion)."""
+    with SYNC.mu:
+        SYNC.rev = None
+        SYNC.dirty = False
+        SYNC.gen += 1
+        SYNC.v += 1
+
+
 def kick_sync():
     if load_cfg().get("sync", True):
         threading.Thread(target=SYNC.sync, daemon=True).start()
@@ -465,7 +526,7 @@ MAX_UPD = 3 * 1024 * 1024
 MAX_EXE = 300 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 8
+NATIVE_V = 9
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -705,7 +766,8 @@ def ensure_home():
         if os.path.getsize(target) != os.path.getsize(exe):
             raise OSError("copia incompleta")
         old = []
-        for n in ("clientes.db", "config.json", "datos-ventana"):
+        extra = [x for x in os.listdir(here) if re.fullmatch(r"clientes-\d+\.db|sin-cuenta\.db", x)]
+        for n in ["clientes.db", "config.json", "datos-ventana"] + extra:
             src, dst = os.path.join(here, n), os.path.join(home, n)
             if not os.path.exists(src) or os.path.exists(dst):
                 continue
@@ -1032,7 +1094,7 @@ class Api:
         c = load_cfg()
         return {
             "host": c["host"], "port": c["port"], "user": c["user"],
-            "has_pass": bool(c["pass"]), "configured": os.path.exists(CFG),
+            "has_pass": bool(c["pass"]), "configured": _signed(c),
             "sync": bool(c.get("sync", True)), "repo": str(c.get("repo") or ""),
         }
 
@@ -1087,16 +1149,23 @@ class Api:
         except Exception as e:
             return {"ok": False, "msg": why(e)}
         nc = load_cfg()
+        if _signed(nc):
+            adopt(nc)  # anota la cuenta que tenia antes, para poder volver a ella
+        nc.pop("out", None)
         nc.update({"host": c["host"], "port": c["port"], "user": "gax", "pass": gp})
+        adopt(nc)
         save_cfg(nc)
         with _lock:
             drop_conn()
-        SYNC.rev = None
+        _reset_sync()
         return {"ok": True, "msg": "Listo"}
 
     def put_config(self, d):
         d = d or {}
         c = load_cfg()
+        if _signed(c):
+            adopt(c)  # anota la cuenta actual antes de tocarla
+        c.pop("out", None)
         c["host"] = str(d.get("host") or c["host"]).strip()
         try:
             c["port"] = int(d.get("port") or c["port"])
@@ -1110,10 +1179,11 @@ class Api:
         if isinstance(d.get("repo"), str):
             r = d["repo"].strip()
             c["repo"] = r if (not r or REPO_RE.match(r)) else c.get("repo", "")
+        adopt(c)
         save_cfg(c)
         with _lock:
             drop_conn()
-        SYNC.rev = None
+        _reset_sync()
         try:
             p0 = c["port"]
             connect(c).close()
@@ -1121,6 +1191,62 @@ class Api:
             return {"ok": True, "msg": "Guardado. Conexion exitosa con el MikroTik." + ex, "port": c["port"]}
         except Exception as e:
             return {"ok": False, "msg": "Guardado, pero no se pudo conectar: " + why(e)}
+
+    def list_accounts(self):
+        c = load_cfg()
+        on = _signed(c)
+        if on:
+            adopt(c)
+        return {"ok": True, "signed": on, "accounts": [
+            {"host": a["host"], "user": a["user"], "active": bool(on and _hkey(a) == _hkey(c) and _ukey(a) == _ukey(c))}
+            for a in _accts(c)]}
+
+    def switch_account(self, d):
+        d = d or {}
+        c = load_cfg()
+        if _signed(c):
+            adopt(c)
+        h, u = str(d.get("host") or "").strip().lower(), str(d.get("user") or "").strip().lower()
+        a = next((x for x in _accts(c) if _hkey(x) == h and _ukey(x) == u), None)
+        if not a:
+            return {"ok": False, "msg": "No encontre esa cuenta."}
+        n = dict(c)
+        n.pop("out", None)
+        n.update(host=a["host"], port=a.get("port") or 8728, user=a["user"])
+        n["pass"] = a.get("pass") or ""
+        try:
+            connect(n).close()
+        except Exception as e:
+            return {"ok": False, "msg": "No se pudo entrar con esa cuenta: " + why(e)}
+        adopt(n)
+        save_cfg(n)
+        with _lock:
+            drop_conn()
+        _reset_sync()
+        return {"ok": True}
+
+    def forget_account(self, d):
+        d = d or {}
+        c = load_cfg()
+        h, u = str(d.get("host") or "").strip().lower(), str(d.get("user") or "").strip().lower()
+        if _signed(c) and _hkey(c) == h and _ukey(c) == u:
+            return {"ok": False, "msg": "Es la cuenta que estas usando. Cierra sesion primero."}
+        c["accounts"] = [a for a in _accts(c) if not (_hkey(a) == h and _ukey(a) == u)]
+        save_cfg(c)
+        return {"ok": True}
+
+    def logout(self):
+        c = load_cfg()
+        if _signed(c):
+            adopt(c)  # la cuenta queda guardada para volver a entrar sin escribir todo otra vez
+        n = {k: v for k, v in c.items() if k in ("accounts", "sync", "repo")}
+        n["out"] = True
+        n["db"] = "sin-cuenta.db"
+        save_cfg(n)
+        with _lock:
+            drop_conn()
+        _reset_sync()
+        return {"ok": True}
 
     def check_update(self, repo=None, mode=None):
         return do_check_update(repo, mode)

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=31;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=32;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -486,6 +486,11 @@ if(u==='api/ready')return a.ui_ready();
 if(u==='api/fail')return a.ui_fail();
 if(u==='api/setup')return typeof a.setup_router==='function'?a.setup_router(body):{ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/config')return m==='PUT'?a.put_config(body):a.get_config();
+var NA={ok:false,msg:'Falta actualizar el programa de Windows.'};
+if(u==='api/accounts')return typeof a.list_accounts==='function'?a.list_accounts():NA;
+if(u==='api/account/switch')return typeof a.switch_account==='function'?a.switch_account(body):NA;
+if(u==='api/account/forget')return typeof a.forget_account==='function'?a.forget_account(body):NA;
+if(u==='api/logout')return typeof a.logout==='function'?a.logout():NA;
 throw new Error('ruta desconocida');
 }).then(wrap);
 };
@@ -653,6 +658,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="wzf"><label for="wz-u">Usuario</label><input id="wz-u" value="admin" autocomplete="off" autocapitalize="off"></div>
 <div class="wzf"><label for="wz-p">Clave</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía). Solo se usa esta vez y no se guarda.</small></div>
 <p class="note bad" id="wz-e"></p>
+<button class="sm" type="button" id="wz-sv" hidden onclick="$('wz').close();openAccounts()">Usar una cuenta guardada</button>
 <div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Conectar automáticamente</button></div></div>
 <div class="wzs" id="wz2" hidden><div class="wzsp"></div><p class="wzp" id="wz-s" style="text-align:center">Conectando…</p></div>
 <div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br>Creó su propio usuario «gax» en tu MikroTik. Tu clave de admin no se guardó.</p>
@@ -674,25 +680,23 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 </dialog>
 <dialog id="sd">
 <h2>Ajustes</h2>
-<div class="cst" id="cst"><i></i><span id="cst-t">Revisando…</span><button class="sm" type="button" onclick="$('sd').close();wzOpen()">Volver a conectar</button></div>
+<div class="cst" id="cst"><i></i><span><b id="cst-u">…</b><small id="cst-h"></small></span></div>
+<div class="acb"><button class="sm" type="button" onclick="$('sd').close();openAccounts()">Cambiar de cuenta</button><button class="sm out" type="button" onclick="doLogout()">Cerrar sesión</button></div>
 <div class="g">
-<div class="full gsec">Conexión<small>Los datos con los que Gax entra a tu MikroTik. Si no sabes cuáles son, usa «Volver a conectar».</small></div>
-<div><label for="c-host">IP del MikroTik</label><input id="c-host"></div>
-<div><label for="c-port">Puerto API</label><input id="c-port" type="number"></div>
-<div><label for="c-user">Usuario del MikroTik</label><input id="c-user"></div>
-<div><label for="c-pass">Clave del MikroTik</label><input id="c-pass" type="password"></div>
-<div class="full gsec">Sincronización<small>Para que la PC y el celular vean los mismos clientes.</small></div>
-<div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar clientes con el MikroTik</label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
-<div class="full gsec">Actualizaciones<small>Gax se actualiza solo desde tu GitHub.</small></div>
-<div class="full"><label for="c-repo">Actualizaciones automáticas (usuario/repositorio de GitHub)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar ahora</button></div>
-<div class="full gsec">Copias de seguridad<small>Tus clientes y pagos se guardan en el MikroTik. Para una copia en archivo, usa «Exportar» en el menú.</small></div>
-<div class="full gsec">Acerca de<small id="abt"></small></div>
+<div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar con el MikroTik<small class="hint">Así la PC y el celular ven lo mismo</small></label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
+<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button></div>
+<details class="full adv"><summary>Avanzado</summary><div class="g">
+<div><label for="c-host">IP</label><input id="c-host"></div>
+<div><label for="c-port">Puerto</label><input id="c-port" type="number"></div>
+<div><label for="c-user">Usuario</label><input id="c-user"></div>
+<div><label for="c-pass">Clave</label><input id="c-pass" type="password"></div>
+<div class="full"><label for="c-repo">Actualizaciones (usuario/repositorio de GitHub)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+</div></details>
 </div>
-<p class="note">Con esto la PC y el celular comparten los mismos clientes y pagos: la lista se guarda en el MikroTik (scripts que empiezan con «gax-») y se actualiza sola. El usuario del MikroTik necesita permiso write; si da error de permisos, agrégale también policy.</p>
 <p class="note" id="cmsg"></p>
-<div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar y probar</button></div>
+<div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar</button></div>
 </dialog>
+<dialog id="acd"><h2>Cuentas</h2><div id="acl" class="acl"></div><p class="note" id="acm"></p><div class="foot"><button onclick="$('acd').close()">Cerrar</button><button class="pri" onclick="$('acd').close();wzOpen(true)">＋ Agregar cuenta</button></div></dialog>
 
 <dialog id="cd">
 <h2 id="ct">Resultado</h2>
@@ -961,14 +965,31 @@ if(!confirm('Se encontraron '+nw.length+' queues nuevas'+(cut?' ('+cut+' están 
 const id=Date.now();
 nw.forEach((q,i)=>clients.push({id:id+i,name:q.name,phone:'',ip:q.ip||'',queue:q.name,down:q.cut?0:q.down,up:q.cut?0:q.up,price:0,paid:today(),cut:q.cut}));
 save();render();alert('Importados '+nw.length+' clientes. Revisa nombres, precios y fechas de pago.')}).catch(()=>alert('No se pudo leer el MikroTik'))}
+let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);
-e('host').value=c.host;e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';
+e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
 $('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
-fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync()}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
+fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync();if(d.ok&&(e('host').value.trim()+'|'+e('user').value.trim()).toLowerCase()!==CFGK)setTimeout(()=>location.reload(),900)}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
+/* ===== cuentas ===== */
+function acMsg(t,bad){const m=$('acm');m.textContent=t||'';m.className='note'+(bad?' bad':'')}
+function openAccounts(){acMsg('');fetch('api/accounts').then(r=>r.json()).then(d=>{acPaint(d);$('acd').showModal()}).catch(()=>{acPaint(null);acMsg('No se pudo leer las cuentas',true);$('acd').showModal()})}
+function acPaint(d){const l=$('acl');l.textContent='';if(d&&d.ok===false&&d.msg)acMsg(d.msg,true);const a=(d&&d.accounts)||[];
+if(!a.length){const p=document.createElement('p');p.className='note';p.textContent='Todavía no hay cuentas guardadas.';l.appendChild(p);return}
+a.forEach(x=>{const row=document.createElement('div');row.className='acr'+(x.active?' on':'');
+const b=document.createElement('button');b.type='button';b.className='acm';
+const av=document.createElement('span');av.className='av';av.textContent=String(x.user||'?').charAt(0).toUpperCase();
+const t=document.createElement('span');t.className='at';const u=document.createElement('b');u.textContent=x.user;const h=document.createElement('small');h.textContent=x.host;t.append(u,h);b.append(av,t);
+if(x.active){const k=document.createElement('em');k.textContent='En uso';b.append(k);b.disabled=true}else b.onclick=()=>acSwitch(x);
+row.appendChild(b);
+if(!x.active){const q=document.createElement('button');q.type='button';q.className='acq';q.title='Quitar esta cuenta';q.setAttribute('aria-label','Quitar esta cuenta');q.textContent='✕';q.onclick=()=>acForget(x);row.appendChild(q)}
+l.appendChild(row)})}
+function acSwitch(x){acMsg('Entrando…');fetch('api/account/switch',{method:'POST',body:JSON.stringify({host:x.host,user:x.user})}).then(r=>r.json()).then(d=>{if(d&&d.ok){sfx('ok');location.reload()}else acMsg((d&&d.msg)||'No se pudo entrar',true)}).catch(()=>acMsg('No se pudo entrar',true))}
+function acForget(x){ask('¿Quitar esta cuenta?',x.user+' · '+x.host+'. Se borra su clave guardada en esta PC. Tus clientes siguen en el MikroTik.','Quitar',true).then(y=>{if(!y)return;fetch('api/account/forget',{method:'POST',body:JSON.stringify({host:x.host,user:x.user})}).then(r=>r.json()).then(d=>{if(d&&d.ok)openAccounts();else acMsg((d&&d.msg)||'No se pudo quitar',true)}).catch(()=>acMsg('No se pudo quitar',true))})}
+function doLogout(){const u=$('cst-u').textContent,h=$('cst-h').textContent;ask('¿Cerrar sesión?','Gax se desconecta de '+u+' ('+h+'). Tus clientes siguen guardados en el MikroTik y puedes volver a entrar cuando quieras.','Cerrar sesión',true).then(y=>{if(!y)return;fetch('api/logout',{method:'POST',body:'{}'}).then(r=>r.json()).then(d=>{if(d&&d.ok)location.reload();else{$('cmsg').textContent=(d&&d.msg)||'No se pudo cerrar la sesión'}}).catch(()=>{$('cmsg').textContent='No se pudo cerrar la sesión'})})}
 /* ===== orden ===== */
 const SOGR=[['Cliente',[['nombre','Nombre'],['ip','IP'],['grupo','Grupo']]],['Pago',[['pago','Fecha de pago'],['estado','Estado'],['precio','Precio']]],['Internet',[['plan','Velocidad'],['uso','Consumo total'],['ahora','Consumo ahora']]]];
 const SONM={};SOGR.forEach(g=>g[1].forEach(o=>SONM[o[0]]=o[1]));
@@ -1421,7 +1442,7 @@ let WZP='';
 function wzShow(n){for(let i=1;i<=4;i++)$('wz'+i).hidden=i!==n}
 function wzPass(){const s='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<12;i++)a[i]=Math.random()*256;let p='';a.forEach(b=>{p+=s[b%s.length]});return p}
 function wzCmd(pw){return ':do {/user group add name=gax policy=read,write,api,rest-api,policy,test} on-error={:do {/user group add name=gax policy=read,write,api,policy,test} on-error={}}; :do {/user add name=gax group=gax password="'+pw+'"} on-error={/user set [find name=gax] group=gax password="'+pw+'"}; /ip service set api disabled=no; /ip service set www disabled=no'}
-function wzOpen(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&c.configured&&c.host)$('wz-h').value=c.host}).catch(()=>{});$('wz-e').textContent='';wzShow(1);if(!$('wz').open)$('wz').showModal()}
+function wzOpen(fresh){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(!fresh&&c&&c.configured&&c.host)$('wz-h').value=c.host}).catch(()=>{});if(fresh===true){$('wz-h').value='192.168.88.1';$('wz-u').value='admin';$('wz-p').value=''}$('wz-sv').hidden=true;fetch('api/accounts').then(r=>r.json()).then(d=>{if(d&&d.ok&&d.accounts&&d.accounts.length)$('wz-sv').hidden=false}).catch(()=>{});$('wz-e').textContent='';wzShow(1);if(!$('wz').open)$('wz').showModal()}
 function wzFail(m){$('wz-err').textContent=m;$('wz-cmd').value=wzCmd(WZP);$('wz-e2').textContent='';$('wz-cp').textContent='Copiar comando';wzShow(4)}
 function wzGo(){const h=$('wz-h').value.trim();if(!h){$('wz-e').textContent='Escribe la IP de tu MikroTik.';return}
 WZP=wzPass();wzShow(2);$('wz-s').textContent='Conectando y preparando tu MikroTik…';
@@ -1902,6 +1923,22 @@ html.anim .sp:not([hidden]){animation:mIn .18s cubic-bezier(.2,.9,.3,1.2);transf
 .pick button b{font-size:15px}.pick button span{font-size:13px;font-weight:500;color:var(--m)}
 .pick button:hover{border-color:var(--a)}
 @media (max-width:700px){.gx-opts .sob{flex:1 1 0;min-width:0}}
+
+/* v31: ajustes corto + cuentas */
+.cst{margin-bottom:10px}.cst b{display:block;font-size:15.5px;font-weight:800}.cst small{display:block;font-weight:500;font-size:12.5px;color:var(--m)}
+.acb{display:flex;gap:8px;margin:0 0 14px}.acb .sm{flex:1;min-height:40px;font-weight:700}.acb .out{color:var(--bd)}
+.opt .hint{display:block;font-weight:500;font-size:12.5px;color:var(--m);margin-top:2px}
+.adv{border-top:1px solid var(--b);padding-top:12px;margin-top:4px}.adv summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--m);list-style:none;display:flex;align-items:center;gap:6px}
+.adv summary::-webkit-details-marker{display:none}.adv summary::after{content:"\25BE";transition:transform .2s}.adv[open] summary::after{transform:rotate(180deg)}.adv[open] summary{margin-bottom:12px}
+.acl{display:grid;gap:8px;margin-bottom:6px}
+.acr{display:flex;gap:6px;align-items:stretch}
+.acm{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:14px;background:var(--s2);min-height:56px}
+.acr.on .acm{border-color:var(--a);opacity:1;color:var(--t)}
+.acm .av{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--a) 20%,var(--s));color:var(--t);display:grid;place-items:center;font-weight:800;flex:none}
+.acm .at{display:flex;flex-direction:column;min-width:0;flex:1}.acm .at b{font-size:15px}.acm .at small{font-size:12.5px;color:var(--m);font-weight:500}
+.acm em{font-style:normal;font-size:12px;font-weight:700;color:var(--a)}
+.acq{width:44px;border-radius:14px;color:var(--m);background:none;padding:0}.acq:hover{color:var(--bd);border-color:var(--bd)}
+#wz-sv{margin:2px 0 0}
 </style>
 <script>
 /* ===== v30: bienvenida y estado de conexion ===== */
@@ -1910,7 +1947,7 @@ function welShow(n){WEL=n;document.querySelectorAll('#wel .wl').forEach((e,i)=>e
 function welOpen(){welShow(0);$('wel').showModal()}
 function welNext(){if(WEL<2)welShow(WEL+1);else welEnd()}
 function welEnd(){P.wel=true;try{savePrefs()}catch(e){}$('wel').close();fetch('api/config').then(r=>r.json()).then(c=>{if(!c||!c.configured)wzOpen()}).catch(()=>wzOpen())}
-function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-t').textContent=ok?'Conectado a tu MikroTik ('+c.host+')':'Sin conexión: toca «Volver a conectar»'}).catch(()=>{$('cst').className='cst no';$('cst-t').textContent='Sin conexión'});$('abt').textContent='Gax versión '+(window.GAX_V||'')}
+function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-u').textContent=ok?c.user:'Sin sesión';$('cst-h').textContent=ok?c.host:'Toca «Cambiar de cuenta» para entrar'}).catch(()=>{$('cst').className='cst no';$('cst-u').textContent='Sin conexión';$('cst-h').textContent=''})}
 (function(){const o=openCfg;openCfg=function(){o.apply(this,arguments);cstRefresh()}})();
 </script>
 </body>

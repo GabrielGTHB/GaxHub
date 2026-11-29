@@ -1,12 +1,13 @@
 {
- "v": 31,
- "win": "b65e2d3d7956043229719589c8571d867a25707ba75062056970250284a4b67e",
- "apk": "6de47cc43c3028f874ef22107399280aaa8395831b1fd1d9efe4c6303ad4d8e5",
- "native_min": 8,
+ "v": 32,
+ "win": "efd77f82557414b73be9134b9c89c279619b9f56a46e6b81aca968eed9487705",
+ "apk": "e42fbdfbad0eb220805a4ef2cb12cb41dfd4d994403a7cda140fffce95fba30e",
+ "native_min": 9,
  "notes": [
-  "Men\u00fa \u22ef m\u00e1s corto: Registrar pagos, Cortar o reactivar, Grupos y Ajustes; lo dem\u00e1s queda dentro de \u00abM\u00e1s\u00bb.",
-  "Cortar vencidos y Reactivar cortados ahora est\u00e1n juntos en \u00abCortar o reactivar\u00bb.",
-  "Nuevo selector de \u00abOrden\u00bb: opciones agrupadas y el sentido (A \u2192 Z / Z \u2192 A) en el mismo panel."
+  "Ajustes mucho m\u00e1s corto: tu cuenta arriba, sincronizar, versi\u00f3n y listo. Lo t\u00e9cnico qued\u00f3 en \u00abAvanzado\u00bb.",
+  "Nuevo bot\u00f3n \u00abCerrar sesi\u00f3n\u00bb: sales de tu MikroTik y puedes volver a entrar cuando quieras.",
+  "Nuevo bot\u00f3n \u00abCambiar de cuenta\u00bb: guarda varias cuentas y cambias entre ellas con un toque; cada MikroTik mantiene sus propios clientes.",
+  "Requiere el programa de Windows actualizado (Gax.exe v9)."
  ],
  "notes_apk": [
   "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",

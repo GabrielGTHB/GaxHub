@@ -1,0 +1,4 @@
+Ajustes mucho más corto: tu cuenta arriba, sincronizar, versión y listo. Lo técnico quedó en «Avanzado».
+Nuevo botón «Cerrar sesión»: sales de tu MikroTik y puedes volver a entrar cuando quieras.
+Nuevo botón «Cambiar de cuenta»: guarda varias cuentas y cambias entre ellas con un toque; cada MikroTik mantiene sus propios clientes.
+Requiere el programa de Windows actualizado (Gax.exe v9).
