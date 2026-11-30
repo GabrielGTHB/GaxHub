@@ -17,11 +17,9 @@ if errorlevel 1 (
   pause
   exit /b
 )
-echo Creando Gax.exe, espera unos minutos...
-%PY% -m pip install -q -r requirements.txt pyinstaller
-set ICO=
-if exist icon.ico set ICO=--icon icon.ico
-%PY% -m PyInstaller --onefile --noconsole --noupx --name Gax %ICO% --add-data "static;static" app.py
+echo Creando Gax, espera unos minutos...
+%PY% -m pip install -q -U -r requirements.txt pyinstaller
+%PY% -m PyInstaller --noconfirm --clean Gax.spec
 if errorlevel 1 (
   echo.
   echo Hubo un error al crear el programa. Copia el mensaje de arriba.
@@ -29,5 +27,6 @@ if errorlevel 1 (
   exit /b
 )
 echo.
-echo Listo. Tu programa esta en la carpeta dist: Gax.exe
+echo Listo. Tu programa esta en la carpeta dist\Gax (abre dist\Gax\Gax.exe).
+echo Copia la carpeta Gax COMPLETA donde quieras; no muevas Gax.exe solo.
 pause

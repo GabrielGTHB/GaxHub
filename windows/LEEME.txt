@@ -4,8 +4,9 @@ Es una ventana propia de Windows. No abre el navegador ni usa ningun servidor lo
 
 PARA USARLA
 Opcion A, la mas rapida: doble clic en iniciar.bat (necesita Python instalado, marcando Add to PATH).
-Opcion B, programa .exe: doble clic en crear-exe.bat una sola vez. Se crea dist\Gax.exe.
-Copia Gax.exe donde quieras y desde ahi solo haz doble clic. No necesita Python.
+Opcion B, programa .exe: doble clic en crear-exe.bat. Se crea la carpeta dist\Gax (con Gax.exe adentro).
+Copia la carpeta Gax COMPLETA donde quieras (no muevas Gax.exe solo) y desde ahi haz doble clic en Gax.exe. No necesita Python.
+Tambien puedes bajar Gax-windows.zip desde la pagina de Releases de GitHub, descomprimirlo y abrir Gax\Gax.exe.
 
 Si ya tenias el panel anterior, copia tus archivos clientes.db y config.json
 junto a app.py (o junto a Gax.exe) y tus clientes aparecen igual.
@@ -112,3 +113,29 @@ NOVEDADES v21
   se prueba, reemplaza al viejo y se reabre solo. Las actualizaciones de pantalla se guardan en una carpeta oculta de Windows (AppData\Local\Gax).
 - Al abrir, borra solo la carpeta «actualizacion» y los .bak que dejaron versiones anteriores.
 - Corregido el error «la descarga no coincide con version.json» (saltos de linea distintos o GitHub todavia publicando).
+
+
+NOVEDADES v10 DEL PROGRAMA (sin falsos positivos de antivirus)
+- Se quito del programa todo lo que Microsoft Defender interpretaba como virus: ya no se reemplaza a si mismo con un .bat oculto,
+  ya no descarga ni ejecuta otro .exe, ya no usa PowerShell oculto, ya no se copia a otra carpeta ni se borra, ya no crea el acceso
+  directo del Escritorio por su cuenta (puedes crearlo tu: clic derecho en Gax.exe > Enviar a > Escritorio).
+- Se publica en modo carpeta (Gax-windows.zip) en vez de un solo .exe comprimido, y el .exe lleva su informacion de version.
+- Las actualizaciones de pantalla siguen siendo automaticas. Cuando hay un programa nuevo, Gax solo avisa y tu lo descargas de Releases.
+- Lo dicho en v15, v19 y v21 sobre actualizar/crear carpeta/acceso directo solos YA NO APLICA.
+- Si no se puede escribir junto al programa (por ejemplo Archivos de programa), los datos van a AppData\Local\Gax.
+
+FALSOS POSITIVOS (si Defender igual lo marca)
+- Descomprime Gax-windows.zip en una carpeta tuya (Documentos, Escritorio), no en Archivos de programa ni en Descargas.
+- Compara el SHA-256 del zip con SHA256SUMS.txt de la release (PowerShell: Get-FileHash Gax-windows.zip).
+- Envia el archivo como falso positivo: https://www.microsoft.com/en-us/wdsi/filesubmission
+- Restaurar desde cuarentena: Seguridad de Windows > Proteccion antivirus > Historial de proteccion > Restaurar.
+
+NOVEDADES v33 (clientes PPPoE)
+- Mas > "Importar del MikroTik" ahora trae tambien a los clientes PPPoE (PPP > Secrets), ademas de las simple queues.
+- Plan: se toma del rate-limit del Profile del secret (primer bloque = subida/bajada). Si el perfil no tiene velocidad, el cliente
+  se importa sin plan y hay que ponerla despues en Editar.
+- IP: la remote-address del secret; si esta vacia o es un pool, se usa la IP de la sesion activa (PPP > Active).
+- Nombre: el comentario del secret si lo tiene (si no, el usuario PPPoE). La queue del cliente queda con el nombre del usuario PPPoE.
+- Solo se leen secrets con service pppoe o any (ovpn, l2tp, etc. se ignoran). Si un usuario ya existe como cliente no se duplica.
+- El usuario del MikroTik necesita permiso read (y api) para leer /ppp.
+- Requiere el programa de Windows v11 (Gax.exe).

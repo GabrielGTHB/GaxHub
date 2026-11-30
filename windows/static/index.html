@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=32;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=33;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -477,6 +477,7 @@ if(u==='api/router/arp')return a.router_arp();
 if(u==='api/router/push')return a.router_push(body);
 if(u==='api/router/delete'){if(!a.router_delete)throw new Error('actualiza el programa de Windows (Gax.exe v14)');return a.router_delete(body)}
 if(u==='api/router/usage')return a.router_usage();
+if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
 if(u==='api/update/status')return typeof a.update_status==='function'?a.update_status():{ok:false};
@@ -954,17 +955,23 @@ v.down=+v.down;v.up=+v.up;v.price=+v.price||0;v.group=grpVal();
 if(clients.some(x=>x.id!==editId&&(x.queue||'').toLowerCase()===v.queue.toLowerCase())&&!confirm('Ya hay otro cliente con la queue «'+v.queue+'». ¿Guardar igual?'))return;
 if(editId){const o0=get(editId);if(o0.queue&&o0.queue!==v.queue&&window.RN)RN[editId]=RN[editId]||o0.queue;Object.assign(o0,v)}else{v.id=Date.now();v.cut=false;clients.push(v)}
 save();render();sfx('ok');$('fd').close()}
-function importQ(){fetch('api/router/queues').then(r=>r.json()).then(d=>{
-if(d.error){alert(d.error);return}
+function importQ(){Promise.all([fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})),fetch('api/router/pppoe').then(r=>r.json()).catch(e=>({error:String(e&&e.message||e)}))]).then(([d,pp])=>{
+const qs=d.error?[]:d.queues,ps=pp.error?[]:(pp.pppoe||[]);
+if(d.error&&pp.error){alert(d.error);return}
 const have={};clients.forEach(c=>have[c.queue.toLowerCase()]=c);
-let filled=0;d.queues.forEach(q=>{const c=have[q.name.toLowerCase()];if(c&&!c.ip&&q.ip){c.ip=q.ip;filled++}});
-const nw=d.queues.filter(q=>!have[q.name.toLowerCase()]);
-if(!nw.length){if(filled){save();render()}alert('No hay queues nuevas para importar.'+(filled?' Se completó la IP de '+filled+' clientes.':'')+' Omitidas por no tener límite: '+d.skipped);return}
-const cut=nw.filter(q=>q.cut).length;
-if(!confirm('Se encontraron '+nw.length+' queues nuevas'+(cut?' ('+cut+' están cortadas a 1k y quedarán sin plan: después tendrás que ponerles su velocidad)':'')+'. ¿Importarlas?')){if(filled){save();render()}return}
+let filled=0;const seen={};
+const all=[];qs.forEach(q=>{seen[q.name.toLowerCase()]=1;all.push(q)});
+ps.forEach(p=>{const k=p.name.toLowerCase();if(seen[k])return;seen[k]=1;all.push({name:p.name,label:p.label,up:p.up,down:p.down,cut:false,ip:p.ip,pppoe:true,off:p.disabled})});
+all.forEach(q=>{const c=have[q.name.toLowerCase()];if(c&&!c.ip&&q.ip){c.ip=q.ip;filled++}});
+const nw=all.filter(q=>!have[q.name.toLowerCase()]);
+const nq=nw.filter(q=>!q.pppoe).length,np=nw.length-nq;
+const aviso=(d.error?'\n\nNo se pudieron leer las queues: '+d.error:'')+(pp.error?'\n\nPPPoE no disponible: '+pp.error:'');
+if(!nw.length){if(filled){save();render()}alert('No hay clientes nuevos para importar.'+(filled?' Se completó la IP de '+filled+' clientes.':'')+' Omitidas por no tener límite: '+(d.skipped||0)+aviso);return}
+const cut=nw.filter(q=>q.cut).length,sp=nw.filter(q=>q.pppoe&&!(q.down>0&&q.up>0)).length,off=nw.filter(q=>q.off).length;
+if(!confirm('Se encontraron '+nw.length+' clientes nuevos: '+nq+' queues y '+np+' PPPoE'+(cut?'\n- '+cut+' queues están cortadas a 1k y quedarán sin plan: después tendrás que ponerles su velocidad':'')+(sp?'\n- '+sp+' PPPoE no tienen velocidad en su perfil y quedarán sin plan':'')+(off?'\n- '+off+' PPPoE están desactivados en el MikroTik':'')+aviso+'\n\n¿Importarlos?')){if(filled){save();render()}return}
 const id=Date.now();
-nw.forEach((q,i)=>clients.push({id:id+i,name:q.name,phone:'',ip:q.ip||'',queue:q.name,down:q.cut?0:q.down,up:q.cut?0:q.up,price:0,paid:today(),cut:q.cut}));
-save();render();alert('Importados '+nw.length+' clientes. Revisa nombres, precios y fechas de pago.')}).catch(()=>alert('No se pudo leer el MikroTik'))}
+nw.forEach((q,i)=>clients.push({id:id+i,name:q.label||q.name,phone:'',ip:q.ip||'',queue:q.name,down:q.cut?0:q.down,up:q.cut?0:q.up,price:0,paid:today(),cut:q.cut}));
+save();render();alert('Importados '+nw.length+' clientes ('+nq+' queues y '+np+' PPPoE). Revisa nombres, precios y fechas de pago.')})}
 let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);

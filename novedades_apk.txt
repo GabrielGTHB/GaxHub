@@ -1,3 +1,1 @@
-Ajustes ordenados en secciones (Conexión, Sincronización, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexión y el botón «Volver a conectar».
-Personalizar con títulos más claros y botones «Probar» para la animación y el sonido.
-Nueva bienvenida de 3 pantallas la primera vez que abres Gax.
+Sin cambios en el celular: esta versión mejora solo el programa de Windows.

@@ -1,0 +1,2 @@
+Importar del MikroTik ahora también trae a los clientes PPPoE (PPP > Secrets), con su velocidad tomada del perfil, su IP y el comentario como nombre.
+Requiere el programa de Windows actualizado (Gax.exe v11).

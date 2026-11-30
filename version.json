@@ -1,22 +1,13 @@
 {
- "v": 32,
- "win": "efd77f82557414b73be9134b9c89c279619b9f56a46e6b81aca968eed9487705",
- "apk": "e42fbdfbad0eb220805a4ef2cb12cb41dfd4d994403a7cda140fffce95fba30e",
- "native_min": 9,
+ "v": 33,
+ "win": "f880299843a63cc78af735912433c8ba2bd0db1751b500c9a38d6f03067c45e9",
+ "apk": "60161a8e899d4f638afd76747eb8f6d44b00ea759ab1721c0516270a539f1375",
+ "native_min": 11,
  "notes": [
-  "Ajustes mucho m\u00e1s corto: tu cuenta arriba, sincronizar, versi\u00f3n y listo. Lo t\u00e9cnico qued\u00f3 en \u00abAvanzado\u00bb.",
-  "Nuevo bot\u00f3n \u00abCerrar sesi\u00f3n\u00bb: sales de tu MikroTik y puedes volver a entrar cuando quieras.",
-  "Nuevo bot\u00f3n \u00abCambiar de cuenta\u00bb: guarda varias cuentas y cambias entre ellas con un toque; cada MikroTik mantiene sus propios clientes.",
-  "Requiere el programa de Windows actualizado (Gax.exe v9)."
+  "Importar del MikroTik ahora tambi\u00e9n trae a los clientes PPPoE (PPP > Secrets), con su velocidad tomada del perfil, su IP y el comentario como nombre.",
+  "Requiere el programa de Windows actualizado (Gax.exe v11)."
  ],
  "notes_apk": [
-  "Ajustes ordenados en secciones (Conexi\u00f3n, Sincronizaci\u00f3n, Actualizaciones, Copias de seguridad, Acerca de) con el estado de la conexi\u00f3n y el bot\u00f3n \u00abVolver a conectar\u00bb.",
-  "Personalizar con t\u00edtulos m\u00e1s claros y botones \u00abProbar\u00bb para la animaci\u00f3n y el sonido.",
-  "Nueva bienvenida de 3 pantallas la primera vez que abres Gax."
- ],
- "native": {
-  "v": 9,
-  "exe": "https://github.com/GabrielGTHB/GaxHub/releases/download/v32/Gax.exe",
-  "sha256": "6e1a13a756473ed72c0b18ee74592cc6d4c6b26aa683649368f228e855fad0cb"
- }
+  "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
+ ]
 }

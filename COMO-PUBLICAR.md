@@ -12,13 +12,26 @@
 Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` guarda `v_apk` y la PC no ve ninguna actualizacion.
 
 ## Cambios del programa de Windows (app.py)
-1. Cambia lo que necesites en `windows/app.py` y sube `NATIVE_V` (ej. de 1 a 2).
-2. Si la pantalla nueva USA algo nuevo de app.py, escribe en `native_min.txt` ese mismo numero (ej. 2).
-   Asi las PCs con el .exe viejo no aplican la pantalla nueva hasta actualizar el programa.
+1. Cambia lo que necesites en `windows/app.py` y sube `NATIVE_V` (ej. de 10 a 11). Sube tambien `filevers`/`prodvers`/`FileVersion`/`ProductVersion` en `windows/version_info.txt` al mismo numero (1, 0, N, 0).
+2. Si la pantalla nueva USA algo nuevo de app.py, escribe en `native_min.txt` ese mismo numero (ej. 11).
+   Asi las PCs con el programa viejo no aplican la pantalla nueva hasta actualizar el programa.
 3. Sube los cambios a `main` y crea la release:
-   `git tag v2` y `git push origin v2`  (o en GitHub: Actions > Release > Run workflow).
-4. GitHub compila Gax.exe, lo publica en Releases y actualiza `version.json` solo.
-   Las PCs con Gax.exe lo descargan y lo instalan al reabrir.
+   `git tag v11` y `git push origin v11`  (o en GitHub: Actions > Release > Run workflow).
+4. GitHub compila Gax en **modo carpeta**, lo comprime en `Gax-windows.zip`, lo publica en Releases junto con `SHA256SUMS.txt`
+   y actualiza `version.json` solo (campo `program`).
+
+## Como se actualiza el programa de Windows (v10 en adelante)
+- La **pantalla** (win.html) se sigue actualizando sola desde GitHub, igual que antes.
+- El **programa** (Gax.exe) ya NO se descarga, reemplaza ni reabre solo: Gax solo AVISA que hay uno nuevo y muestra el enlace a
+  `https://github.com/<usuario>/<repo>/releases/latest`. La persona baja `Gax-windows.zip`, lo descomprime y abre `Gax\Gax.exe`.
+  Sus datos (`clientes*.db`, `config.json`, `datos-ventana`) se copian dentro de la carpeta nueva.
+- Motivo: un .exe que se descarga otro .exe, escribe un .bat oculto, se borra a si mismo y se reabre es exactamente el
+  comportamiento de un troyano, y Microsoft Defender lo manda a cuarentena. Por eso se quito (ver LEEME.txt > FALSOS POSITIVOS).
+
+## Si Defender igual marca una version nueva
+1. Entra a https://www.microsoft.com/en-us/wdsi/filesubmission, elige «Software developer» y sube `Gax.exe` (o el zip) como falso positivo.
+2. Cada release nueva es un archivo desconocido para Defender; la reputacion se gana con el tiempo y con descargas.
+3. Lo que mas reduce los avisos de forma duradera es **firmar el .exe** (certificado de firma de codigo, Azure Trusted Signing o SignPath para proyectos abiertos).
 
 ## Celular (APK)
 - La logica de la app del celular vive en `apk.html`, asi que se actualiza sola igual que arriba.
@@ -31,7 +44,3 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 `.github`, `.gitattributes` y `.gitignore` son carpetas/archivos ocultos. Al subir a GitHub desde la web, actívalos en tu explorador
 (Windows: pestaña Ver > Elementos ocultos; Mac: Cmd+Shift+punto) para que se suban también.
 `.gitattributes` evita que Git cambie los saltos de línea; así el SHA-256 de `version.json` siempre coincide con los archivos.
-
-## Cómo se actualiza Gax.exe (sin carpetas extra)
-Al tocar «Instalar ahora» sale una barra de descarga; el programa nuevo se baja, se prueba (--selftest), reemplaza al viejo y se
-reabre solo. No queda carpeta «actualizacion» ni Gax.exe.bak. Si cambias app.py, sube `NATIVE_V` y crea la etiqueta (git tag vN).

@@ -5,8 +5,6 @@ import json
 import time
 import base64
 import hashlib
-import subprocess
-import shutil
 import tempfile
 import urllib.request
 import sqlite3
@@ -21,7 +19,26 @@ from librouteros.query import Key
 FROZEN = getattr(sys, "frozen", False)
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = getattr(sys, "_MEIPASS", HERE)
-DATA = os.path.dirname(sys.executable) if FROZEN else HERE
+
+
+def _data_dir():
+    """Datos junto al programa; si esa carpeta no deja escribir (p. ej. Archivos de programa), en AppData\\Local\\Gax."""
+    if not FROZEN:
+        return HERE
+    d = os.path.dirname(sys.executable)
+    try:
+        probe = os.path.join(d, ".gax-escritura")
+        with open(probe, "wb"):
+            pass
+        os.remove(probe)
+        return d
+    except OSError:
+        d2 = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "Gax")
+        os.makedirs(d2, exist_ok=True)
+        return d2
+
+
+DATA = _data_dir()
 DB = os.path.join(DATA, "clientes.db")
 CFG = os.path.join(DATA, "config.json")
 DEFAULT = {"host": "192.168.88.1", "port": 8728, "user": "admin", "pass": "", "sync": True, "repo": "GabrielGTHB/GaxHub"}
@@ -523,10 +540,9 @@ UPD_DIR = _upd_base()
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
-MAX_EXE = 300 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 9
+NATIVE_V = 11
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -620,15 +636,7 @@ def _http_get(url):
     return data
 
 
-# ---- actualizacion del propio programa (Gax.exe) desde GitHub Releases ----
-def _sha_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
-
-
+# ---- aviso de programa nuevo (Gax.exe): solo avisa, NUNCA descarga ni ejecuta nada ----
 class NotReady(Exception):
     """La version nueva todavia no esta completa en GitHub (los archivos no coinciden con version.json)."""
 
@@ -644,238 +652,6 @@ def _match_variant(data, sha):
         if hashlib.sha256(d).hexdigest() == sha:
             return d
     return None
-
-
-def _download_exe(url, sha, dest):
-    part = dest + ".part"
-    h, n = hashlib.sha256(), 0
-    req = urllib.request.Request(url, headers={"User-Agent": "Gax"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r, open(part, "wb") as f:
-            try:
-                total = int(r.headers.get("Content-Length") or 0)
-            except Exception:
-                total = 0
-            UPD_ST.update(label="Descargando", done=0, total=total)
-            while True:
-                b = r.read(256 * 1024)
-                if not b:
-                    break
-                n += len(b)
-                if n > MAX_EXE:
-                    raise ValueError("archivo demasiado grande")
-                h.update(b)
-                f.write(b)
-                UPD_ST["done"] = n
-        if h.hexdigest() != sha:
-            raise NotReady(NOT_READY_MSG)
-        with open(part, "rb") as f:
-            if f.read(2) != b"MZ":
-                raise ValueError("el archivo descargado no es un programa de Windows")
-        os.replace(part, dest)
-    finally:
-        try:
-            os.remove(part)
-        except OSError:
-            pass
-
-
-def _exe_dest():
-    """El .exe nuevo se baja al lado del actual (mismo disco: el cambio es instantaneo y no deja carpetas).
-    Si ahi no se puede escribir, a la carpeta temporal de Windows."""
-    here = os.path.dirname(os.path.abspath(sys.executable))
-    for d in (here, tempfile.gettempdir()):
-        try:
-            probe = os.path.join(d, "Gax.new.exe.part")
-            with open(probe, "wb"):
-                pass
-            os.remove(probe)
-            return os.path.join(d, "Gax.new.exe")
-        except OSError:
-            continue
-    raise OSError("no hay donde guardar la descarga")
-
-
-def _selftest(path):
-    """Prueba que el programa nuevo arranca (con --selftest sale solo) antes de reemplazar al actual."""
-    try:
-        r = subprocess.run([path, "--selftest"], timeout=120, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL, creationflags=0x08000000 if os.name == "nt" else 0)
-        return r.returncode == 0
-    except Exception:
-        return False
-
-
-def _stage_exe(repo, native):
-    """Descarga el Gax.exe nuevo, verifica su SHA-256 y comprueba que arranca. Devuelve True si queda listo."""
-    v = int(native.get("v") or 0)
-    sha = str(native.get("sha256") or "").lower()
-    url = str(native.get("exe") or "")
-    if v <= NATIVE_V or not re.fullmatch(r"[0-9a-f]{64}", sha):
-        return False
-    pre = "https://github.com/%s/releases/download/" % repo
-    if not url.startswith(pre) or not re.fullmatch(r"[A-Za-z0-9_.%+-]+(/[A-Za-z0-9_.%+-]+)*", url[len(pre):]):
-        raise ValueError("direccion del programa no valida")
-    done = _jload(_upd("exe.json")) or {}
-    if int(done.get("v") or 0) == v and done.get("sha") == sha and os.path.isfile(str(done.get("path") or "")):
-        return True
-    _clear_exe()
-    dest = _exe_dest()
-    os.makedirs(UPD_DIR, exist_ok=True)
-    _download_exe(url, sha, dest)
-    UPD_ST.update(label="Verificando", done=0, total=0)
-    if not _selftest(dest):
-        try:
-            os.remove(dest)
-        except OSError:
-            pass
-        raise ValueError("el programa nuevo no arrancó en la prueba; se queda la versión actual")
-    with open(_upd("exe.json"), "w", encoding="utf-8") as f:
-        json.dump({"v": v, "sha": sha, "path": dest}, f)
-    return True
-
-
-def _clear_exe():
-    meta = _jload(_upd("exe.json")) or {}
-    path = str(meta.get("path") or "")
-    for q in ((path if os.path.basename(path) == "Gax.new.exe" else ""), _upd("exe.json")):
-        if q:
-            try:
-                os.remove(q)
-            except OSError:
-                pass
-
-
-def ensure_home():
-    """Si Gax.exe esta suelto (no dentro de una carpeta llamada Gax), crea la carpeta Gax a su lado,
-    copia ahi el programa y sus datos, crea un acceso directo en el Escritorio y se reabre desde la carpeta.
-    Lo de antes se borra solo despues de cerrar. Devuelve True si hay que cerrar este proceso."""
-    if not FROZEN:
-        return False
-    home = ""
-    made = []
-    try:
-        exe = os.path.abspath(sys.executable)
-        here = os.path.dirname(exe)
-        if os.path.basename(here).lower() == "gax":
-            return False
-        home = os.path.join(here, "Gax")
-        os.makedirs(home, exist_ok=True)
-        target = os.path.join(home, os.path.basename(exe))
-        shutil.copy2(exe, target)
-        if os.path.getsize(target) != os.path.getsize(exe):
-            raise OSError("copia incompleta")
-        old = []
-        extra = [x for x in os.listdir(here) if re.fullmatch(r"clientes-\d+\.db|sin-cuenta\.db", x)]
-        for n in ["clientes.db", "config.json", "datos-ventana"] + extra:
-            src, dst = os.path.join(here, n), os.path.join(home, n)
-            if not os.path.exists(src) or os.path.exists(dst):
-                continue
-            if os.path.isdir(src):
-                shutil.copytree(src, dst)
-            else:
-                shutil.copy2(src, dst)
-            made.append(dst)
-            old.append(src)
-        try:  # acceso directo en el Escritorio (si falla, no pasa nada)
-            q = lambda t: t.replace("'", "''")
-            ps = ("$d=[Environment]::GetFolderPath('Desktop');$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'Gax.lnk'));"
-                  "$s.TargetPath='%s';$s.WorkingDirectory='%s';$s.IconLocation='%s,0';$s.Save()") % (q(target), q(home), q(target))
-            subprocess.run(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], creationflags=0x08000000, timeout=25)
-        except Exception:
-            pass
-        bat = os.path.join(home, "limpiar.bat")
-        lines = [
-            "@echo off",
-            "set n=0",
-            ":w",
-            "ping -n 2 127.0.0.1 >nul",
-            'del /f /q "%s" >nul 2>&1' % exe,
-            'if not exist "%s" goto ok' % exe,
-            "set /a n+=1",
-            "if %n% lss 30 goto w",
-            ":ok",
-        ]
-        for s in old:
-            lines.append(('rd /s /q "%s" >nul 2>&1' if os.path.isdir(s) else 'del /f /q "%s" >nul 2>&1') % s)
-        lines.append('rd /s /q "%s" >nul 2>&1' % os.path.join(here, "actualizacion"))
-        lines.append('(goto) 2>nul & del "%~f0"')
-        with open(bat, "w", encoding="mbcs" if os.name == "nt" else "utf-8", newline="\r\n") as f:
-            f.write("\n".join(lines) + "\n")
-        flags = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
-        subprocess.Popen([target], cwd=home, creationflags=flags, close_fds=True)
-        subprocess.Popen(["cmd", "/c", bat], cwd=home, creationflags=flags, close_fds=True)
-        return True
-    except Exception:
-        for m in made:  # si algo fallo, no se toca lo de antes: sigue funcionando donde estaba
-            try:
-                shutil.rmtree(m) if os.path.isdir(m) else os.remove(m)
-            except Exception:
-                pass
-        return False
-
-
-def apply_pending_exe():
-    """Si hay un Gax.exe nuevo descargado y verificado, lo pone en lugar del actual y lo reabre.
-    El cambio lo hace un script temporal (deja de existir al terminar): no quedan copias ni carpetas.
-    Devuelve True si hay que cerrar este proceso."""
-    if not FROZEN:
-        return False
-    meta = _jload(_upd("exe.json"))
-    if not meta:
-        return False
-    try:
-        newp = str(meta.get("path") or "")
-        if int(meta.get("v") or 0) <= NATIVE_V or not os.path.isfile(newp) or os.path.basename(newp) != "Gax.new.exe" \
-                or _sha_file(newp) != meta.get("sha"):
-            _clear_exe()
-            return False
-        exe = os.path.abspath(sys.executable)
-        bat = os.path.join(tempfile.gettempdir(), "Gax-actualizar.bat")
-        lines = [
-            "@echo off",
-            "set n=0",
-            ":w",
-            "ping -n 2 127.0.0.1 >nul",
-            'move /y "%s" "%s" >nul 2>&1' % (newp, exe),
-            "if not errorlevel 1 goto ok",
-            "set /a n+=1",
-            "if %n% lss 30 goto w",
-            'del /f /q "%s" >nul 2>&1' % newp,
-            ":ok",
-            'del /f /q "%s" >nul 2>&1' % _upd("exe.json"),
-            'start "" "%s"' % exe,
-            '(goto) 2>nul & del "%~f0"',
-        ]
-        with open(bat, "w", encoding="mbcs" if os.name == "nt" else "utf-8", newline="\r\n") as f:
-            f.write("\n".join(lines) + "\n")
-        flags = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
-        subprocess.Popen(["cmd", "/c", bat], cwd=tempfile.gettempdir(), creationflags=flags, close_fds=True)
-        return True
-    except Exception:
-        return False
-
-
-def cleanup_old():
-    """Quita lo que dejaban las versiones anteriores al actualizar: la carpeta «actualizacion» y las copias .bak."""
-    try:
-        here = os.path.dirname(os.path.abspath(sys.executable)) if FROZEN else DATA
-        shutil.rmtree(os.path.join(here, "actualizacion"), ignore_errors=True)
-        for n in ("Gax.exe.bak",):
-            try:
-                os.remove(os.path.join(here, n))
-            except OSError:
-                pass
-        stale = os.path.join(here, "Gax.new.exe")
-        meta = _jload(_upd("exe.json")) or {}
-        if os.path.exists(stale) and os.path.abspath(str(meta.get("path") or "")) != os.path.abspath(stale):
-            os.remove(stale)
-        try:
-            os.remove(stale + ".part")
-        except OSError:
-            pass
-    except Exception:
-        pass
 
 
 def do_check_update(repo_in=None, mode=None):
@@ -900,42 +676,41 @@ def do_check_update(repo_in=None, mode=None):
         sha = str(meta["win"]).lower()
         if v <= 0 or not re.fullmatch(r"[0-9a-f]{64}", sha):
             raise ValueError("version.json no es valido")
-        native = meta.get("native") if isinstance(meta.get("native"), dict) else {}
+        nat = meta.get("program") if isinstance(meta.get("program"), dict) else {}
         nmin = int(meta.get("native_min") or 0)
-        exe_v = int(native.get("v") or 0)
-        exe_new = exe_v > NATIVE_V and FROZEN
+        prog_v = int(nat.get("v") or 0)
+        prog_new = prog_v > NATIVE_V and FROZEN
+        prog_msg = ("Hay un programa nuevo (Gax.exe versión %d). Descárgalo desde https://github.com/%s/releases/latest" % (prog_v, repo))
+        need_msg = "Hay una versión nueva que necesita actualizar el programa (Gax.exe). Descárgala desde https://github.com/%s/releases/latest" % repo
         staged = int((_jload(_upd("meta.json")) or {}).get("v") or 0) if os.path.exists(_upd("app.html")) else 0
         bad = int((_jload(_upd("bad.json")) or {}).get("v") or 0)
 
         if mode == "check":
             # la pantalla nueva solo sirve si este programa ya trae lo que ella necesita
             html_new = nmin <= NATIVE_V and v > cur and v > bad
-            if not (html_new or exe_new):
+            if not html_new:
+                if prog_new:
+                    return {"ok": True, "state": "none", "v": cur, "msg": prog_msg}
                 if nmin > NATIVE_V:
-                    return {"ok": True, "state": "none", "v": cur, "msg": "Hay una versión nueva que necesita actualizar el programa (Gax.exe). Descarga la versión nueva desde GitHub."}
+                    return {"ok": True, "state": "none", "v": cur, "msg": need_msg}
                 if v <= cur:
                     return {"ok": True, "state": "none", "v": cur, "msg": "Estás al día (versión %d)." % cur}
                 return {"ok": True, "state": "none", "v": cur, "msg": "La versión %d falló antes. Esperando una más nueva." % v}
-            done = _jload(_upd("exe.json")) or {}
-            exe_ok = (not exe_new) or (int(done.get("v") or 0) == exe_v and os.path.isfile(str(done.get("path") or "")))
-            html_ok = (not html_new) or staged >= v
             return {"ok": True, "state": "available", "v": max(v, cur), "cur": cur,
-                    "notes": _clean_notes(meta.get("notes")), "restart": bool(exe_new), "staged": bool(exe_ok and html_ok)}
-
-        exe_msg = ""
-        if exe_new and _stage_exe(repo, native):
-            exe_msg = "Programa nuevo (versión %d) listo. Se instala al reabrir la app." % exe_v
+                    "notes": _clean_notes(meta.get("notes")), "restart": False, "staged": staged >= v}
 
         def fin(d):
-            if exe_msg:
-                d = {"ok": True, "state": "ready", "v": d["v"], "msg": ((d["msg"] + " ") if d.get("state") == "ready" else "") + exe_msg}
+            # si ademas hay un programa nuevo, solo se avisa (el usuario lo descarga a mano de GitHub)
+            if prog_new:
+                if d.get("state") == "ready":
+                    d = dict(d, msg=((d.get("msg") or "") + " " + prog_msg).strip())
+                elif d.get("state") == "none":
+                    d = dict(d, msg=prog_msg)
             return d
 
         if nmin > NATIVE_V:
             # esta pantalla necesita un programa mas nuevo: no se aplica hasta que el .exe se actualice
-            if exe_msg:
-                return fin({"ok": True, "state": "none", "v": cur, "msg": ""})
-            return {"ok": True, "state": "none", "v": cur, "msg": "Hay una versión nueva que necesita actualizar el programa (Gax.exe). Descarga la versión nueva desde GitHub."}
+            return fin({"ok": True, "state": "none", "v": cur, "msg": need_msg})
         if v <= cur:
             return fin({"ok": True, "state": "none", "v": cur, "msg": "Estás al día (versión %d)." % cur})
         if v <= bad:
@@ -1273,18 +1048,8 @@ class Api:
                 "total": UPD_ST["total"], "result": UPD_ST["result"] if UPD_ST["phase"] == "done" else None}
 
     def apply_update(self):
-        """Aplica ya lo descargado: con Gax.exe nuevo se cierra y se reabre solo; si es solo la pantalla, se recarga."""
+        """Aplica ya lo descargado: recarga la pantalla nueva (el programa Gax.exe nunca se reemplaza solo)."""
         try:
-            if apply_pending_exe():
-                def bye():
-                    time.sleep(0.4)
-                    for w in list(webview.windows):
-                        try:
-                            w.destroy()
-                        except Exception:
-                            pass
-                threading.Thread(target=bye, daemon=True).start()
-                return {"ok": True, "restart": True}
             idx, RUN_V[0] = pick_index(BUNDLED[0])
             w = webview.windows[0]
             url = pathlib.Path(idx).resolve().as_uri()
@@ -1433,6 +1198,56 @@ class Api:
             api.close()
         return {"queues": out, "skipped": skipped}
 
+    def router_pppoe(self):
+        """Lee los clientes PPPoE (PPP > Secrets) con el plan de su Profile (rate-limit) y su IP."""
+        try:
+            api = connect(load_cfg())
+        except Exception as e:
+            return {"error": "no se pudo conectar al MikroTik: " + why(e)}
+        out = []
+        try:
+            rates = {}
+            for pr in api.path("ppp", "profile"):
+                rates[str(pr.get("name", "")).lower()] = str(pr.get("rate-limit", "") or "")
+            active = {}
+            try:
+                for ac in api.path("ppp", "active"):
+                    if ac.get("name") and ac.get("address"):
+                        active[str(ac["name"]).lower()] = ip_of(ac.get("address"))
+            except Exception:
+                pass  # sin permiso para ver las conexiones activas: se usa solo la IP del secret
+            for row in api.path("ppp", "secret"):
+                name = str(row.get("name", "") or "")
+                if not name:
+                    continue
+                if str(row.get("service", "any") or "any").lower() not in ("any", "pppoe"):
+                    continue  # ovpn, l2tp, sstp, pptp... no son clientes PPPoE
+                # rate-limit = "rx/tx [burst...]": el primer bloque es subida/bajada, igual que max-limit
+                rl = (rates.get(str(row.get("profile", "") or "").lower(), "") or "").split()
+                parts = rl[0].split("/") if rl else []
+                up = to_bps(parts[0]) if parts else None
+                down = (to_bps(parts[1]) if len(parts) > 1 else up) if parts else None
+                ip = ip_of(row.get("remote-address"))
+                if not IP_RE.match(ip):
+                    ip = active.get(name.lower(), "")  # remote-address vacio o es un pool: usa la IP de la sesion activa
+                cm = str(row.get("comment", "") or "").strip()
+                if cm.startswith(MARK):
+                    cm = ""
+                out.append({
+                    "name": name,
+                    "label": cm[:60] if cm and not cm.startswith("[") else "",
+                    "up": round(up / 1e6, 2) if up else 0,
+                    "down": round(down / 1e6, 2) if down else 0,
+                    "ip": ip,
+                    "profile": str(row.get("profile", "") or ""),
+                    "disabled": row.get("disabled") in (True, "true", "yes"),
+                })
+        except Exception as e:
+            return {"error": "no se pudo leer los PPPoE del MikroTik: " + str(e)}
+        finally:
+            api.close()
+        return {"pppoe": out}
+
 
 def main():
     # permite que los sonidos suenen sin un clic previo (entrada y pasar el mouse)
@@ -1442,11 +1257,6 @@ def main():
     index = os.path.join(RES, "static", "index.html")
     if not os.path.exists(index):
         index = os.path.join(RES, "index.html")
-    if ensure_home():
-        return
-    if apply_pending_exe():
-        return
-    cleanup_old()
     index, RUN_V[0] = pick_index(index)
     webview.create_window(
         "Gax · Panel de clientes", index, js_api=Api(),
@@ -1456,6 +1266,4 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--selftest" in sys.argv:  # lo usa la actualizacion para probar que el programa nuevo arranca
-        sys.exit(0)
     main()

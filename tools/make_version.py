@@ -1,5 +1,5 @@
-"""Genera version.json (version de la pantalla, novedades, hashes y datos del Gax.exe) para GitHub.
-Uso: python tools/make_version.py [--exe dist/Gax.exe --repo usuario/repo --tag v2]"""
+"""Genera version.json (version de la pantalla, novedades, hashes y datos del programa de Windows) para GitHub.
+Uso: python tools/make_version.py [--zip Gax-windows.zip --repo usuario/repo --tag v2]"""
 import argparse, hashlib, json, os, re, sys
 
 def sha(p):
@@ -16,7 +16,7 @@ def grab(path, rx):
     return int(m.group(1))
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--exe"); ap.add_argument("--repo"); ap.add_argument("--tag")
+ap.add_argument("--zip"); ap.add_argument("--repo"); ap.add_argument("--tag")
 ap.add_argument("--out", default="version.json")
 a = ap.parse_args()
 
@@ -60,14 +60,15 @@ if os.path.exists("novedades_apk.txt"):
             na.append(ln.lstrip("-*• \t").strip()[:240])
     if na:
         meta["notes_apk"] = na[:12]
-if a.exe:
+if a.zip:
     nv = grab("windows/app.py", r"(?m)^NATIVE_V\s*=\s*(\d+)")
-    meta["native"] = {"v": nv, "exe": "https://github.com/%s/releases/download/%s/Gax.exe" % (a.repo, a.tag), "sha256": sha(a.exe)}
-elif os.path.exists(a.out):  # conserva los datos del exe de la ultima release
+    # solo informa: la app avisa y la persona descarga el zip a mano (el programa nunca se reemplaza solo)
+    meta["program"] = {"v": nv, "zip": "https://github.com/%s/releases/download/%s/Gax-windows.zip" % (a.repo, a.tag), "sha256": sha(a.zip)}
+elif os.path.exists(a.out):  # conserva los datos del programa de la ultima release
     try:
         old = json.load(open(a.out))
-        if isinstance(old.get("native"), dict):
-            meta["native"] = old["native"]
+        if isinstance(old.get("program"), dict):
+            meta["program"] = old["program"]
     except Exception:
         pass
 json.dump(meta, open(a.out, "w"), indent=1)
