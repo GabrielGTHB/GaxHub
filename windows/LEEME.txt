@@ -22,7 +22,11 @@ REQUISITOS
 NOTAS
 - Cada cliente debe tener una simple queue con el mismo nombre que en el panel.
 - Cortar pone max-limit en 1k/1k. Reactivar lo devuelve al plan.
-- Los datos (clientes.db y config.json) se guardan en %LOCALAPPDATA%\\Gax (usa «Abrir carpeta de datos» en Ajustes): copiarlos de vez en cuando.
+- Gax es PORTABLE (v14 del programa): no se instala ni usa AppData. La primera vez que abres Gax.exe te pregunta donde guardar los datos
+  (por defecto tu carpeta Descargas) y crea ahi su propia carpeta «Gax-datos» con clientes*.db, config.json, datos-ventana y pantalla.
+  La eleccion queda anotada en gax-datos.txt, junto a Gax.exe. Para cambiarla: Ajustes > «Cambiar carpeta de datos» (copia los datos, no borra nada).
+  Si ya usabas una version anterior, copia solo tus datos de AppData\Local\Gax (o de junto al programa) a la carpeta nueva.
+  Copia la carpeta de datos de vez en cuando.
 - Las preferencias de Personalizar se guardan en la carpeta datos-ventana.
 
 SINCRONIZACION CON EL CELULAR (nuevo)
@@ -110,7 +114,7 @@ NOVEDADES v19
 
 NOVEDADES v21
 - Al actualizar ya no se crea la carpeta «actualizacion» ni se deja Gax.exe.bak: se muestra una barra de descarga, el programa nuevo
-  se prueba, reemplaza al viejo y se reabre solo. Las actualizaciones de pantalla se guardan en una carpeta oculta de Windows (AppData\Local\Gax).
+  se prueba, reemplaza al viejo y se reabre solo. Las actualizaciones de pantalla se guardan en la carpeta «pantalla» dentro de Gax-datos (desde v14; antes iban a AppData).
 - Al abrir, borra solo la carpeta «actualizacion» y los .bak que dejaron versiones anteriores.
 - Corregido el error «la descarga no coincide con version.json» (saltos de linea distintos o GitHub todavia publicando).
 
@@ -122,7 +126,7 @@ NOVEDADES v10 DEL PROGRAMA (sin falsos positivos de antivirus)
 - Se publica en modo carpeta (Gax-windows.zip) en vez de un solo .exe comprimido, y el .exe lleva su informacion de version.
 - Las actualizaciones de pantalla siguen siendo automaticas. Cuando hay un programa nuevo, Gax solo avisa y tu lo descargas de Releases.
 - Lo dicho en v15, v19 y v21 sobre actualizar/crear carpeta/acceso directo solos YA NO APLICA.
-- Si no se puede escribir junto al programa (por ejemplo Archivos de programa), los datos van a AppData\Local\Gax.
+- (Desde v14 los datos ya no van a AppData: Gax te pregunta la carpeta, ver NOTAS arriba.)
 
 FALSOS POSITIVOS (si Defender igual lo marca)
 - Descomprime Gax-windows.zip en una carpeta tuya (Documentos, Escritorio), no en Archivos de programa ni en Descargas.
@@ -164,3 +168,13 @@ NOVEDADES v35 (cortes automaticos, menu corto, carpeta propia)
 
 NOVEDADES v36
 - Corregido: «Cambiar de cuenta» abria la ventana de Cortes automaticos (compartian el mismo id interno).
+
+NOVEDADES v37 (programa v14: portable)
+- Gax ahora es portable: la primera vez te pregunta donde guardar tus datos (por defecto Descargas) y crea ahi la carpeta «Gax-datos».
+  Ya no escribe en AppData. Datos de versiones anteriores se COPIAN solos a la carpeta nueva (los originales no se borran).
+- Ajustes > «Cambiar carpeta de datos» para moverlos despues. Si borras o mueves esa carpeta, Gax vuelve a preguntar.
+- Panel de ajustes en el espacio libre de la pantalla (ventanas de mas de ~1260 px): conexion, sincronizacion, cortes automaticos,
+  privacidad, apariencia, grupos, herramientas y datos, cada uno en su propia tarjeta.
+- IP, usuario y clave del MikroTik fuera de «Avanzado» (queda solo el puerto y el repositorio). La IP del cliente sale de «Mas datos».
+- Buscador: ignora tildes, busca por palabras sueltas en cualquier orden, encuentra telefonos con o sin espacios, avisa si un filtro
+  o grupo esconde coincidencias y tiene atajos («/» o Ctrl+K). Tambien se aplico al buscador de acciones masivas y al de ARP.

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=36;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=37;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -478,6 +478,7 @@ if(u==='api/router/push')return a.router_push(body);
 if(u==='api/router/delete'){if(!a.router_delete)throw new Error('actualiza el programa de Windows (Gax.exe v14)');return a.router_delete(body)}
 if(u==='api/router/usage')return a.router_usage();
 if(u==='api/open_data')return typeof a.open_data==='function'?a.open_data():{ok:false};
+if(u==='api/change_data')return typeof a.change_data_dir==='function'?a.change_data_dir():{ok:false,msg:'Esta función necesita el programa de Windows actualizado (Gax.exe v14).'};
 if(u==='api/open_release')return typeof a.open_release==='function'?a.open_release():{ok:false};
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
 if(u==='api/sync')return a.sync_clients();
@@ -560,6 +561,27 @@ try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyPre
 function startEnter(){if(!P.anim)return;const h=document.documentElement;h.classList.add('enter');setTimeout(()=>h.classList.remove('enter'),3000)}
 if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');document.documentElement.dataset.intro=P.intro}else startEnter();
 </script>
+<style id="v37">
+/* v37: buscador con aviso, y panel de ajustes en el espacio libre de las pantallas anchas */
+.shint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 2px 12px;padding:9px 14px;border-radius:12px;background:var(--wnb);color:var(--wn);font-size:13px;font-weight:600}
+.shint[hidden]{display:none}.shint .sm{margin-left:auto}
+.gx-cols{display:block}#gxside{display:none}
+@media (min-width:1260px){
+html body .wrap{max-width:1450px}
+.gx-cols{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:22px;align-items:start}
+#gxside{display:flex;flex-direction:column;gap:12px;position:sticky;top:78px;max-height:calc(100vh - 98px);overflow-y:auto;padding:2px 4px 20px 2px;scrollbar-width:thin}
+}
+.sc{background:var(--s);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:11px}
+.sc h3{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--m)}
+.sc .r2{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+.sc .r2 label:first-child small,.sc .r2 small{display:block;font-weight:500;font-size:12px;color:var(--m);margin-top:1px}
+.sc .r2 .tg{flex:none}
+.sc .bt2{display:flex;flex-wrap:wrap;gap:8px}.sc .bt2 .sm{flex:1 1 auto;min-height:36px;font-weight:700}
+.sc select{width:100%}.sc input[type=range]{width:100%}
+.sc .big{font-size:18px;font-weight:800;letter-spacing:-.01em;display:block;word-break:break-all}
+.sc .gch{display:flex;flex-wrap:wrap;gap:6px}.sc .gch span{background:var(--s2);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600}.sc .gch i{font-style:normal;color:var(--m);margin-left:3px}
+.sc .syn{margin-left:0}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -587,6 +609,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <button class="gx-k de" data-f="deuda" aria-pressed="false" onclick="gxF('deuda')"><span class="kl">Deuda</span><b class="kv pr" id="k-d">$0</b><span class="ks" id="k-ds">Todos al día</span></button>
 </section>
 <label class="gx-search" id="gxfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre, IP o teléfono" oninput="renderSoon()" autocomplete="off" enterkeyhint="search" aria-label="Buscar cliente"></label>
+<div id="shint" class="shint" hidden role="status"></div>
 <div class="gx-bar"><div class="pills" id="pills" role="group" aria-label="Filtrar clientes"></div>
 <div class="gx-opts"><select id="gsel" onchange="setGrp(this.value)" aria-label="Grupo"></select>
 <button id="sob" class="sob" onclick="openSort(this)" aria-haspopup="true" aria-expanded="false" aria-label="Ordenar la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg><span class="sot"><em>Orden</em><b id="sol">Nombre</b></span><svg class="sod" id="sod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -641,16 +664,16 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="g">
 <div class="full"><label for="f-name">Nombre del cliente</label><input id="f-name" autocomplete="off" placeholder="Ej. Juan Pérez" aria-describedby="e-name"><small class="fe" id="e-name"></small></div>
 <div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue" autocomplete="off" aria-describedby="h-queue e-queue"><small class="fh" id="h-queue">Escríbelo igual que aparece en Winbox.</small><small class="fe" id="e-queue"></small></div>
+<div class="full"><label for="f-ip">IP del cliente</label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="h-ip e-ip"><small class="fh" id="h-ip">Gax la usa para crear al cliente en el MikroTik.</small><small class="fe" id="e-ip"></small></div>
 <div><label for="f-down">Bajada (Mbps)</label><input id="f-down" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-down"><small class="fe" id="e-down"></small></div>
 <div><label for="f-up">Subida (Mbps)</label><input id="f-up" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-up"><small class="fe" id="e-up"></small></div>
 <div class="full"><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date" aria-describedby="h-paid e-paid"><small class="fh" id="h-paid">El último día que ya tiene pagado. Si es nuevo, déjalo como está.</small><small class="fe" id="e-paid"></small></div>
 </div>
 <details id="fd-more">
-<summary><span>Más datos <em>precio, teléfono, IP y grupo</em></span></summary>
+<summary><span>Más datos <em>precio, teléfono y grupo</em></span></summary>
 <div class="g">
 <div class="full"><label for="f-price">Precio mensual</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="h-price e-price"><small class="fh" id="h-price">Es el monto que Gax te sugiere al cobrar.</small><small class="fe" id="e-price"></small></div>
 <div class="full"><label for="f-phone">Teléfono</label><input id="f-phone" inputmode="tel" autocomplete="off"></div>
-<div class="full"><label for="f-ip">IP del cliente</label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="h-ip e-ip"><small class="fh" id="h-ip">Hace falta solo si Gax debe crearlo en el MikroTik.</small><small class="fe" id="e-ip"></small></div>
 <div class="full"><label for="f-group">Grupo</label><select id="f-group" style="width:100%" onchange="grpNew()"></select><input id="f-gnew" hidden placeholder="Nombre del nuevo grupo" maxlength="30" style="margin-top:6px"></div>
 </div>
 </details>
@@ -690,13 +713,14 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="cst" id="cst"><i></i><span><b id="cst-u">…</b><small id="cst-h"></small></span></div>
 <div class="acb"><button class="sm" type="button" onclick="$('sd').close();openAccounts()">Cambiar de cuenta</button><button class="sm out" type="button" onclick="doLogout()">Cerrar sesión</button></div>
 <div class="g">
+<div class="full"><label for="c-host">IP de tu MikroTik</label><input id="c-host" inputmode="decimal" autocomplete="off" placeholder="192.168.88.1"></div>
+<div><label for="c-user">Usuario</label><input id="c-user" autocomplete="off" autocapitalize="off"></div>
+<div><label for="c-pass">Clave</label><input id="c-pass" type="password" autocomplete="off"></div>
 <div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar con el MikroTik<small class="hint">Así la PC y el celular ven lo mismo</small></label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
 <div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button><button class="sm" type="button" id="c-prog" hidden onclick="openProg()">Descargar programa nuevo</button><button class="sm" type="button" onclick="fetch('api/open_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)toast('Esta función necesita el programa de Windows actualizado (Gax.exe v13)',6000)}).catch(()=>{})">Abrir carpeta de datos</button></div>
+<div class="full upd"><span class="mu" id="c-dir" style="word-break:break-all"></span><button class="sm" type="button" id="c-dirb" onclick="changeData()">Cambiar carpeta de datos</button></div>
 <details class="full adv"><summary>Avanzado</summary><div class="g">
-<div><label for="c-host">IP</label><input id="c-host"></div>
-<div><label for="c-port">Puerto</label><input id="c-port" type="number"></div>
-<div><label for="c-user">Usuario</label><input id="c-user"></div>
-<div><label for="c-pass">Clave</label><input id="c-pass" type="password"></div>
+<div><label for="c-port">Puerto del API</label><input id="c-port" type="number"></div>
 <div class="full"><label for="c-repo">Actualizaciones (usuario/repositorio de GitHub)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 </div></details>
 </div>
@@ -832,6 +856,18 @@ return `<div class="row cl ${s} ${st}" data-id="${c.id}" data-i="${i}" data-sig=
 <div class="acts"><button class="cl-pay ${s==='activo'&&!soon?'soft':'go'}" title="Registrar el pago del mes" onclick="pay(${c.id})">Cobrar</button><button class="gx-mb" aria-label="Más acciones de ${esc(c.name)}" title="Más acciones" onclick="openRowMenu(${c.id},this)">${ICM}</button></div></div>`}
 let firstRender=true,revealNext=false,rio=null;
 let _rt=0,_bt=0,_pr=null,_prT=0;
+/* ===== buscador v37: sin tildes, por palabras sueltas y con teléfonos sin espacios ===== */
+const sN=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const sQ=raw=>{const n=sN(raw);return{n:n,t:n?n.split(' '):[]}};
+const sDg=s=>String(s==null?'':s).replace(/\D/g,'');
+const cParts=c=>[c.name,c.phone,c.queue,c.ip,c.group],cX=c=>[sDg(c.phone)];
+const HC=new WeakMap();
+function sHit(Q,parts,extra,key){if(!Q.t.length)return true;const sg=parts.join('\u0001');let h;
+if(key){const o=HC.get(key);if(o&&o.s===sg)h=o.h;else{h=sN(parts.join(' '))+' '+(extra||[]).join(' ');HC.set(key,{s:sg,h:h})}}else h=sN(parts.join(' '))+' '+(extra||[]).join(' ');
+for(let i=0;i<Q.t.length;i++)if(h.indexOf(Q.t[i])<0)return false;return true}
+function shint(found,list){const e=$('shint');if(!e)return;if(!found||found.length<=list.length){e.hidden=true;return}
+e.hidden=false;e.innerHTML='<span>'+(list.length?'Mostrando '+list.length+' de '+found.length+' coincidencias por el filtro o grupo activo.':'No hay coincidencias con el filtro o grupo activo, pero hay '+found.length+' entre todos tus clientes.')+'</span><button type="button" class="sm" onclick="gxAll()">Buscar en todos</button>'}
+function gxAll(){filt='todos';grp='*';revealNext=true;render()}
 function renderSoon(){clearTimeout(_rt);_rt=setTimeout(()=>render(true),140)}
 function bdSoon(){clearTimeout(_bt);_bt=setTimeout(bdRender,140)}
 function paintRows(list,mx){clearTimeout(_prT);_pr=null;const el=$('rows'),F=22;
@@ -871,7 +907,9 @@ $('k-ds').textContent=(n.vencido+n.cortado)?((n.vencido+n.cortado)+' sin pagar')
 document.querySelectorAll('.gx-k').forEach(b=>{const on=b.dataset.f===filt;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
 $('subl').textContent=clients.length+' cliente'+(clients.length===1?'':'s');document.body.classList.toggle('gx-none',!clients.length);
 $('pills').innerHTML=[['todos','Todos',S.length],['activo','Activos',n.activo],['porvencer','Por vencer',soon],['vencido','Vencidos',n.vencido],['cortado','Cortados',n.cortado]].concat(filt==='deuda'?[['deuda','Con deuda',n.vencido+n.cortado]]:[]).map(x=>`<button class="pill${filt===x[0]?' on':''}" onclick="setF('${x[0]}')">${x[1]}<i>${x[2]}</i></button>`).join('');
-const list=clients.filter(c=>inGrp(c)&&fOk(c)&&(!t||(c.name+' '+c.phone+' '+c.queue+' '+(c.ip||'')).toLowerCase().includes(t))).sort(cmp);
+const Q=sQ($('q').value),hit=c=>sHit(Q,cParts(c),cX(c),c),found=Q.t.length?clients.filter(hit):null;
+const list=clients.filter(c=>inGrp(c)&&fOk(c)&&(!found||hit(c))).sort(cmp);
+shint(found,list);
 const mx=Math.max(1,...clients.map(c=>+c.down||0));
 paintRows(list,mx);
 gxEmpty(list.length);
@@ -902,7 +940,7 @@ cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques.',
 const bf=c=>BK[bm].flag(c),bOff=c=>{const f=bf(c);return !!f&&f.w===2};
 function bulk(m){bm=m;const k=BK[m];$('bt').textContent=k.t;$('bdsc').textContent=k.d;$('bq').value='';$('bg').innerHTML=gOpts();$('bg').value=grp;$('bov').hidden=m!=='pay';
 bsel.clear();clients.filter(c=>inGrp(c)&&k.all(c)&&k.pre(c)).forEach(c=>bsel.add(c.id));$('bgo').className=k.cls;bdRender();$('bd').showModal()}
-function bdList(){const k=BK[bm],t=$('bq').value.toLowerCase(),g=$('bg').value;return clients.filter(c=>k.all(c)&&(g==='*'||(c.group||'')===g)&&(!t||(c.name+' '+(c.queue||'')+' '+(c.ip||'')).toLowerCase().includes(t))).sort(nm)}
+function bdList(){const k=BK[bm],t=sQ($('bq').value),g=$('bg').value;return clients.filter(c=>k.all(c)&&(g==='*'||(c.group||'')===g)&&sHit(t,cParts(c),cX(c),c)).sort(nm)}
 function bdRender(){const L=bdList();$('bl').innerHTML=L.length?L.map(c=>{const f=bf(c),off=bOff(c);return `<label class="bi${off?' off':''}"><input type="checkbox" data-id="${c.id}"${bsel.has(c.id)?' checked':''}${off?' disabled':''}><span class="nm">${esc(c.name)}<small class="mu">${esc(c.group||'')}</small></span>${f?`<em class="bf w${f.w}">${esc(f.x)}</em>`:'<span></span>'}<b class="pr">${esc(c.price||0)}</b></label>`}).join(''):'<p class="note" style="padding:12px">No hay clientes para esta acción.</p>';bdCount()}
 function bdSel(){return clients.filter(c=>bsel.has(c.id)&&BK[bm].all(c)&&!bOff(c))}
 function bdCount(){const l=bdSel(),k=BK[bm];$('bgo').textContent=k.ok(l.length);$('bgo').disabled=!l.length;$('bsum').innerHTML=bm==='pay'&&l.length?'Total a registrar: <b class="pr">'+l.reduce((a,c)=>a+(+c.price||0),0).toLocaleString('es')+'</b>':''}
@@ -982,7 +1020,7 @@ save();render();alert('Importados '+nw.length+' clientes ('+nq+' queues y '+np+'
 let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);
-e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';
+e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
 $('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
@@ -1141,7 +1179,7 @@ const escA=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;'
 function openArp(){$('arpd').showModal();loadArp()}
 function paintArp(){[].forEach.call(document.querySelectorAll('#arso .pill'),b=>{const on=b.dataset.k===ASORT;b.classList.toggle('on',on);let i=b.querySelector('i');if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=on?(ADIR>0?'▲':'▼'):''});
 const q=$('arq').value.trim().toLowerCase(),by={};clients.forEach(c=>{if(c.ip)by[c.ip]=c.name});
-const rows=ARP.filter(r=>!q||(r.address+' '+r.mac+' '+r.interface+' '+(by[r.address]||'')).toLowerCase().indexOf(q)>=0).sort(arpCmp(by));
+const rows=ARP.filter(r=>sHit(sQ($('arq').value),[r.address,r.mac,r.interface,by[r.address]],[String(r.mac||'').replace(/[^0-9a-f]/gi,'')],r)).sort(arpCmp(by));
 $('arl').innerHTML=rows.length?rows.map(r=>'<div class="ar"><b>'+escA(r.address)+'</b><span>'+escA(r.mac||'-')+'</span><i>'+escA(by[r.address]||r.interface)+'</i><em class="'+(r.status==='reachable'||r.status==='permanent'?'on':'')+'"></em></div>').join(''):'<p class="note">Sin resultados</p>'}
 function loadArp(){$('arl').innerHTML='<p class="note">Cargando…</p>';fetch('api/router/arp').then(r=>r.json()).then(d=>{if(d.error){$('arl').innerHTML='<p class="note">'+escA(d.error)+'</p>';return}ARP=d.arp||[];paintArp()}).catch(()=>{$('arl').innerHTML='<p class="note">No disponible. Si estás en Windows, actualiza el programa.</p>'})}
 $('arq').addEventListener('input',()=>{clearTimeout(window._arT);window._arT=setTimeout(paintArp,140)});
@@ -1866,7 +1904,7 @@ if(g('price')!==''&&!(+g('price')>=0))add('price','Escribe solo el número, por 
 var ip=g('ip');
 if(ip&&!(/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(ip)&&ip.split('/')[0].split('.').every(function(n){return +n<=255})))add('ip','Escríbela con números y puntos, por ejemplo 172.25.6.10.');
 if(er.length){er.forEach(function(x){$('e-'+x[0]).textContent=x[1];$('f-'+x[0]).setAttribute('aria-invalid','true')});
-if(er.some(function(x){return x[0]==='price'||x[0]==='ip'}))$('fd-more').open=true;
+if(er.some(function(x){return x[0]==='price'}))$('fd-more').open=true;
 var fe=$('ferr');fe.textContent=er.length===1?'Revisa el campo marcado en rojo.':'Revisa los '+er.length+' campos marcados en rojo.';fe.hidden=false;
 sfx('err');$('f-'+er[0][0]).focus();return}
 var qv=g('queue').toLowerCase();
@@ -1994,6 +2032,76 @@ else toast('Corte automático: no se pudo cortar a '+ids.size+' cliente(s). Revi
 catch(e){undo(new Set(L.map(c=>c.id)))}
 finally{autoBusy=false}}
 setTimeout(autoRun,25000);setInterval(autoRun,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRun,3000)});
+</script>
+<script>
+/* v37: panel de ajustes en el espacio libre (solo se ve en ventanas anchas) */
+(function(){
+const wrap=document.querySelector('.wrap'),hd=wrap&&wrap.querySelector('header');if(!hd)return;
+const main=document.createElement('div');main.className='gx-main';
+while(hd.nextSibling)main.appendChild(hd.nextSibling);
+const cols=document.createElement('div');cols.className='gx-cols';
+const side=document.createElement('aside');side.id='gxside';side.setAttribute('aria-label','Ajustes rápidos');
+cols.appendChild(main);cols.appendChild(side);wrap.appendChild(cols);
+const T=(id,l,h)=>'<div class="r2"><label for="'+id+'">'+l+(h?'<small>'+h+'</small>':'')+'</label><label class="tg"><input id="'+id+'" type="checkbox"><span></span></label></div>';
+const C=(id,t,b)=>'<section class="sc" id="'+id+'"><h3>'+t+'</h3>'+b+'</section>';
+const B=(t,f,id)=>'<button class="sm" type="button"'+(id?' id="'+id+'"':'')+' onclick="'+f+'">'+t+'</button>';
+const PV=[['names','Ocultar nombres'],['phones','Ocultar teléfonos'],['ips','Ocultar IPs'],['use','Ocultar consumo'],['price','Ocultar precios y montos']];
+side.innerHTML=
+C('sc-cx','Conexión con el MikroTik','<div class="r2"><span><b class="big" id="sx-ip">…</b><small id="sx-us"></small></span><span class="syn" id="sx-syn" hidden></span></div><div class="bt2">'+B('Editar conexión','openCfg()')+B('Cambiar de cuenta','openAccounts()')+'</div>')+
+C('sc-sy','Sincronización',T('sx-sync','Sincronizar con el MikroTik','Así la PC y el celular ven lo mismo'))+
+C('sc-au','Cortes automáticos',T('sx-auto','Cortar solos a los vencidos','Solo mientras Gax esté abierto')+'<div class="r2"><label for="sx-gr">Días de gracia</label><input id="sx-gr" type="number" min="0" max="30" inputmode="numeric" style="width:78px"></div>')+
+C('sc-pv','Privacidad',PV.map(x=>T('sx-h-'+x[0],x[1])).join('')+'<div class="bt2">'+B('Mostrar todo','setAllHide(false)')+B('Ocultar todo','setAllHide(true)')+'</div>')+
+C('sc-ap','Apariencia','<div class="r2"><label for="sx-theme">Tema</label></div><select id="sx-theme">'+$('p-theme').innerHTML+'</select><div class="r2"><label for="sx-zoom">Tamaño de letra</label></div><input id="sx-zoom" type="range" min=".85" max="1.25" step=".05">'+T('sx-anim','Animaciones')+T('sx-snd','Sonidos de la app')+'<div class="bt2">'+B('Más opciones de apariencia','openPrefs()')+'</div>')+
+C('sc-gr','Grupos de clientes','<div class="gch" id="sx-grl"></div><div class="bt2">'+B('Administrar grupos','openGrp()')+'</div>')+
+C('sc-hr','Herramientas','<div class="bt2">'+B('Importar clientes','importQ()')+B('Enviar clientes','sendAllRouter()')+B('ARP','openArp()')+B('Resumen del mes','openSum()')+B('Exportar a Excel','exportClients()')+B('Deshacer último cambio','undoLast()')+'</div>')+
+C('sc-dt','Datos y versión','<div class="r2"><span><b id="sx-ver"></b><small id="sx-um"></small></span></div><small class="mu" id="sx-dir" style="word-break:break-all"></small><div class="bt2">'+B('Buscar actualización','updCheck(true)')+B('Abrir carpeta de datos','openData()')+B('Cambiar carpeta de datos','changeData()','sx-dirb')+'</div>');
+
+const set=(id,prop,v)=>{const e=$(id);if(e&&document.activeElement!==e&&e[prop]!==v)e[prop]=v};
+function sideSync(){try{
+const a=autoGet();set('sx-auto','checked',a.on);set('sx-gr','value',String(a.grace));
+Object.keys(HK).forEach(k=>set('sx-h-'+k,'checked',!!HID[k]));
+set('sx-theme','value',P.theme);set('sx-zoom','value',String(P.zoom));set('sx-anim','checked',!!P.anim);set('sx-snd','checked',!!P.sndUi);
+const g=GR(),e=$('sx-grl'),h=g.length?g.map(x=>'<span>'+esc(x)+'<i>'+clients.filter(c=>c.group===x).length+'</i></span>').join(''):'<small class="mu">Aún no hay grupos. Crea uno al editar un cliente.</small>';
+if(e&&e._h!==h){e._h=h;e.innerHTML=h}}catch(e){}}
+function sideCfg(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;
+$('sx-ip').textContent=c.configured?c.host:'Sin conectar';
+$('sx-us').textContent=c.configured?'Usuario '+c.user:'Toca «Editar conexión» para conectarte';
+set('sx-sync','checked',c.sync!==false);$('sx-ver').textContent='Versión '+window.GAX_V;
+$('sx-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('sx-dirb').hidden=c.portable===false}).catch(()=>{})}
+
+$('sx-sync').onchange=function(){const v=this.checked,el=this;
+fetch('api/config').then(r=>r.json()).then(c=>{if(!c.configured){el.checked=!v;toast('Primero conecta tu MikroTik.',4000);return}
+return fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:c.host,port:c.port,user:c.user,sync:v})}).then(r=>r.json()).then(()=>{toast(v?'Sincronización activada.':'Sincronización desactivada.',4000);pollSync()})}).catch(()=>{el.checked=!v;toast('No se pudo cambiar la sincronización.',4000)})};
+const autoApply=async()=>{$('auto-on').checked=$('sx-auto').checked;$('auto-g').value=$('sx-gr').value;await autoSave();sideSync()};
+$('sx-auto').onchange=autoApply;
+$('sx-gr').onchange=()=>{if(autoGet().on)autoApply();else{autoPut({on:false,grace:Math.max(0,Math.min(30,parseInt($('sx-gr').value,10)||0))});sideSync()}};
+PV.forEach(x=>{$('sx-h-'+x[0]).onchange=function(){HID[x[0]]=this.checked;saveHide()}});
+$('sx-theme').onchange=e=>setPref('theme',e.target.value);
+$('sx-zoom').onchange=e=>setPref('zoom',+e.target.value);
+$('sx-anim').onchange=e=>setPref('anim',e.target.checked);
+$('sx-snd').onchange=e=>{setPref('sndUi',e.target.checked);if(e.target.checked)sfx('ok')};
+
+window.openData=function(){fetch('api/open_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)toast('Esta función necesita el programa de Windows actualizado (Gax.exe v13)',6000)}).catch(()=>{})};
+window.changeData=function(){fetch('api/change_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||d.cancel)return;
+toast(d.msg||(d.ok?'Listo.':'No se pudo cambiar la carpeta.'),d.ok?12000:7000);
+if(d.ok&&d.path){['sx-dir','c-dir'].forEach(i=>{const e=$(i);if(e)e.textContent='Datos en: '+d.path+(d.restart?' (se usará al reabrir Gax)':'')})}}).catch(()=>toast('Esta función necesita el programa de Windows actualizado (Gax.exe v14)',7000))};
+
+/* mantener el panel al día cuando cambian las cosas desde otro lado */
+const wr=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);after();return r}};
+wr('render',sideSync);wr('paintHide',sideSync);wr('syncPrefUI',sideSync);wr('autoPut',sideSync);
+const syn=$('syn'),sxs=$('sx-syn');
+const cp=()=>{sxs.hidden=syn.hidden;sxs.className=syn.className;sxs.textContent=syn.textContent};
+new MutationObserver(cp).observe(syn,{attributes:true,childList:true,characterData:true,subtree:true});cp();
+const cu=$('c-umsg');if(cu)new MutationObserver(()=>{$('sx-um').textContent=cu.textContent}).observe(cu,{childList:true,characterData:true,subtree:true});
+$('sd').addEventListener('close',sideCfg);
+sideSync();sideCfg();
+
+/* buscador: Enter busca ya; «/» o Ctrl+K lo enfocan */
+const q=$('q');q.addEventListener('search',()=>renderSoon());
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(_rt);render(true)}});
+addEventListener('keydown',e=>{const t=document.activeElement&&document.activeElement.tagName;
+if(((e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(t||''))||((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'))&&!document.querySelector('dialog[open]')){e.preventDefault();q.focus();q.select()}});
+})();
 </script>
 </body>
 </html>

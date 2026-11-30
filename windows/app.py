@@ -38,25 +38,180 @@ def _migrate_data(src, dst):
         pass  # si algo no se pudo copiar, el programa arranca igual (como instalacion nueva)
 
 
-def _data_dir():
-    """Los datos viven en su propia carpeta (%LOCALAPPDATA%\\Gax), NO junto a Gax.exe: asi no se ensucia la carpeta
-    donde se descargo el programa, no se pierden al actualizar y no dependen de donde lo descomprimas.
-    Lo que ya estaba junto al programa se copia solo la primera vez."""
-    if not FROZEN:
-        return HERE
-    exe_dir = os.path.dirname(sys.executable)
-    base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
-    d = os.path.join(base, "Gax")
+DATA_FOLDER = "Gax-datos"      # carpeta propia que Gax crea dentro de la ubicacion que elijas
+PTR_NAME = "gax-datos.txt"     # recuerda la ubicacion elegida; vive junto a Gax.exe (asi el programa es portable)
+_DATA_RE = r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json"
+
+
+def _downloads_dir():
+    """Carpeta Descargas real del usuario (puede estar movida de sitio)."""
+    try:
+        import ctypes
+
+        class GUID(ctypes.Structure):
+            _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_uint16), ("c", ctypes.c_uint16), ("d", ctypes.c_ubyte * 8)]
+
+        g = GUID(0x374DE290, 0x123F, 0x4565, (ctypes.c_ubyte * 8)(0x91, 0x64, 0x39, 0xC4, 0x92, 0x5E, 0x46, 0x7B))
+        out = ctypes.c_wchar_p()
+        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(g), 0, None, ctypes.byref(out)) == 0 and out.value:
+            return out.value
+    except Exception:
+        pass
+    return os.path.join(os.path.expanduser("~"), "Downloads")
+
+
+def _target(parent):
+    """Carpeta donde van los datos: <elegida>\\Gax-datos (si ya elegiste una llamada asi, se usa tal cual)."""
+    parent = os.path.abspath(os.path.expanduser(str(parent).strip()))
+    if os.path.basename(parent.rstrip("\\/")).lower() == DATA_FOLDER.lower():
+        return parent
+    return os.path.join(parent, DATA_FOLDER)
+
+
+def _writable(d):
     try:
         os.makedirs(d, exist_ok=True)
         probe = os.path.join(d, ".gax-escritura")
         with open(probe, "wb"):
             pass
         os.remove(probe)
+        return True
     except OSError:
-        d = exe_dir  # ultimo recurso: junto al programa
+        return False
+
+
+def _has_data(d):
+    try:
+        return any(re.fullmatch(_DATA_RE, n) for n in os.listdir(d))
+    except OSError:
+        return False
+
+
+def _read_ptr(exe_dir):
+    """Lee la ubicacion guardada. Linea 1: ruta completa. Linea 2 (opcional): ruta relativa a Gax.exe,
+    util si moviste Gax y su carpeta de datos juntos (por ejemplo a otra memoria USB)."""
+    try:
+        with open(os.path.join(exe_dir, PTR_NAME), encoding="utf-8") as f:
+            lines = [x.strip() for x in f.read().splitlines() if x.strip()]
+    except OSError:
+        return None
+    for x in lines:
+        p = os.path.normpath(os.path.join(exe_dir, x))
+        if os.path.isdir(p):
+            return p
+    return None
+
+
+def _write_ptr(exe_dir, d):
+    lines = [os.path.abspath(d)]
+    try:
+        if os.path.splitdrive(exe_dir)[0].lower() == os.path.splitdrive(os.path.abspath(d))[0].lower():
+            lines.append(os.path.relpath(d, exe_dir))
+    except ValueError:
+        pass
+    try:
+        with open(os.path.join(exe_dir, PTR_NAME), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return True
+    except OSError:
+        return False
+
+
+def _alert(text):
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(0, text, "Gax", 0x10)
+    except Exception:
+        pass
+
+
+def _ask_folder(default_parent, found_old):
+    """Ventana inicial: pregunta donde guardar los datos. Devuelve la carpeta elegida, o None si cierra la ventana."""
+    try:
+        import tkinter as tk
+        from tkinter import ttk, filedialog
+        root = tk.Tk()
+    except Exception:
+        return default_parent  # sin ventana disponible: se usa la carpeta sugerida
+    out = {"p": None}
+    root.title("Gax · ¿Dónde guardo tus datos?")
+    root.resizable(False, False)
+    var = tk.StringVar(value=default_parent)
+    dest = tk.StringVar()
+    ttk.Label(root, text="Gax es portable: no se instala.", font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=16, pady=(14, 2))
+    msg = ("Elige la carpeta donde quieres guardar tus clientes y ajustes.\n"
+           "Gax crea adentro su propia carpeta «%s», así no deja archivos sueltos en la que elijas." % DATA_FOLDER)
+    if found_old:
+        msg += "\n\nEncontré datos de una versión anterior: se copiarán a la carpeta nueva (los originales no se borran)."
+    ttk.Label(root, text=msg, justify="left", wraplength=470).pack(anchor="w", padx=16)
+    row = ttk.Frame(root)
+    row.pack(fill="x", padx=16, pady=(12, 2))
+    ent = ttk.Entry(row, textvariable=var, width=54)
+    ent.pack(side="left", fill="x", expand=True)
+
+    def browse():
+        cur = var.get().strip()
+        p = filedialog.askdirectory(initialdir=cur if os.path.isdir(cur) else default_parent,
+                                    title="Elige la carpeta donde guardar los datos", parent=root)
+        if p:
+            var.set(os.path.normpath(p))
+
+    ttk.Button(row, text="Examinar…", command=browse).pack(side="left", padx=(8, 0))
+    ttk.Label(root, textvariable=dest, foreground="#555555", wraplength=470, justify="left").pack(anchor="w", padx=16, pady=(2, 0))
+
+    def upd(*_):
+        dest.set("Se guardará en: " + _target(var.get().strip() or default_parent))
+
+    var.trace_add("write", upd)
+    upd()
+
+    def ok(*_):
+        p = var.get().strip()
+        if p:
+            out["p"] = p
+            root.destroy()
+
+    btns = ttk.Frame(root)
+    btns.pack(fill="x", padx=16, pady=14)
+    ttk.Button(btns, text="Aceptar", command=ok).pack(side="right")
+    ttk.Button(btns, text="Salir", command=root.destroy).pack(side="right", padx=8)
+    root.protocol("WM_DELETE_WINDOW", root.destroy)
+    root.bind("<Return>", ok)
+    root.update_idletasks()
+    w, h = root.winfo_width(), root.winfo_height()
+    root.geometry("+%d+%d" % ((root.winfo_screenwidth() - w) // 2, (root.winfo_screenheight() - h) // 3))
+    root.attributes("-topmost", True)
+    root.lift()
+    ent.focus_set()
+    root.mainloop()
+    return out["p"]
+
+
+def _data_dir():
+    """Gax es portable: no usa AppData. La primera vez pregunta donde guardar sus datos (por defecto Descargas) y crea
+    ahi una carpeta propia (Gax-datos). La eleccion queda anotada en gax-datos.txt, junto a Gax.exe.
+    Lo que ya existia (junto al programa o en AppData\\Local\\Gax de versiones anteriores) se COPIA, nunca se borra."""
+    if not FROZEN:
+        return HERE
+    exe_dir = os.path.dirname(sys.executable)
+    d = _read_ptr(exe_dir)
+    if d and _writable(d):
         return d
-    _migrate_data(exe_dir, d)
+    la = os.environ.get("LOCALAPPDATA")
+    found = [x for x in (exe_dir, os.path.join(la, "Gax") if la else None) if x and _has_data(x)]
+    default_parent = os.path.dirname(d) if d else _downloads_dir()
+    while True:
+        parent = _ask_folder(default_parent, bool(found))
+        if not parent:
+            sys.exit(0)  # cerro la ventana: no hay donde guardar, Gax no abre
+        d = _target(parent)
+        if _writable(d):
+            break
+        _alert("No se puede guardar en esa carpeta:\n%s\n\nElige otra." % d)
+        default_parent = _downloads_dir()
+    for x in found:
+        _migrate_data(x, d)
+    _write_ptr(exe_dir, d)
     return d
 
 
@@ -553,9 +708,8 @@ def _same_limit(a, b):
 
 # ===================== ACTUALIZACIONES AUTOMATICAS (GitHub) =====================
 def _upd_base():
-    """Donde se guardan las actualizaciones de la pantalla: carpeta oculta de Windows (AppData), no al lado de Gax."""
-    b = os.environ.get("LOCALAPPDATA")
-    return os.path.join(b, "Gax") if b else os.path.join(tempfile.gettempdir(), "Gax")
+    """Donde se guardan las actualizaciones de la pantalla: dentro de la carpeta de datos (portable), no en AppData."""
+    return os.path.join(DATA, "pantalla")
 
 
 UPD_DIR = _upd_base()
@@ -564,7 +718,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 13
+NATIVE_V = 14
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -905,6 +1059,7 @@ class Api:
             "host": c["host"], "port": c["port"], "user": c["user"],
             "has_pass": bool(c["pass"]), "configured": _signed(c),
             "sync": bool(c.get("sync", True)), "repo": str(c.get("repo") or ""),
+            "data_dir": DATA, "portable": FROZEN,
         }
 
     def setup_router(self, d):
@@ -1121,6 +1276,31 @@ class Api:
         try:
             os.startfile(DATA)
             return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)}
+
+    def change_data_dir(self):
+        """Elige otra carpeta para los datos: copia lo que hay, anota la nueva ubicacion y se usa al reabrir Gax."""
+        if not FROZEN:
+            return {"ok": False, "msg": "Solo funciona en el programa (Gax.exe), no ejecutando app.py."}
+        try:
+            try:
+                kind = webview.FileDialog.FOLDER
+            except AttributeError:
+                kind = webview.FOLDER_DIALOG
+            sel = webview.windows[0].create_file_dialog(kind, directory=os.path.dirname(DATA))
+            if not sel:
+                return {"ok": False, "cancel": True}
+            d = _target(sel[0] if isinstance(sel, (list, tuple)) else sel)
+            if os.path.normcase(os.path.abspath(d)) == os.path.normcase(os.path.abspath(DATA)):
+                return {"ok": True, "path": DATA, "msg": "Esa ya es la carpeta de datos de Gax."}
+            if not _writable(d):
+                return {"ok": False, "msg": "No se puede guardar en esa carpeta. Elige otra."}
+            _migrate_data(DATA, d)
+            if not _write_ptr(os.path.dirname(sys.executable), d):
+                return {"ok": False, "msg": "No se pudo anotar la carpeta nueva: no se puede escribir junto a Gax.exe."}
+            return {"ok": True, "path": d, "restart": True,
+                    "msg": "Listo. Cierra Gax y ábrelo otra vez para usar la carpeta nueva. La anterior no se borró."}
         except Exception as e:
             return {"ok": False, "msg": str(e)}
 

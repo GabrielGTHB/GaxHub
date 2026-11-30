@@ -25,7 +25,7 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 - La **pantalla** (win.html) se sigue actualizando sola desde GitHub, igual que antes.
 - El **programa** (Gax.exe) ya NO se descarga, reemplaza ni reabre solo: Gax solo AVISA que hay uno nuevo y muestra el enlace a
   `https://github.com/<usuario>/<repo>/releases/latest`. La persona baja `Gax-windows.zip`, lo descomprime y abre `Gax\Gax.exe`.
-  Sus datos viven en `%LOCALAPPDATA%\\Gax` (desde v13), no dentro de la carpeta del programa: no hay que copiar nada al actualizar.
+  Sus datos viven en la carpeta que la persona elige la primera vez (por defecto `Descargas\\Gax-datos`, desde programa v14; el puntero queda en `gax-datos.txt` junto a Gax.exe), no dentro de la carpeta del programa: no hay que copiar nada al actualizar. Gax es portable y ya no usa AppData.
 - Motivo: un .exe que se descarga otro .exe, escribe un .bat oculto, se borra a si mismo y se reabre es exactamente el
   comportamiento de un troyano, y Microsoft Defender lo manda a cuarentena. Por eso se quito (ver LEEME.txt > FALSOS POSITIVOS).
 

@@ -1,15 +1,19 @@
 {
- "v": 36,
- "win": "4d3f74f109b84928e4d78bfd3853016d5060b8d7a1dda36942b0e4a755f6d868",
- "apk": "0a92bfad49e8b20a100576c6bc09d97bedf88a7562445d0cf9a2bd625f8fbaf3",
+ "v": 37,
+ "win": "4c8402c515dc585f97aaf1a035b5e721ba6d80f9f3b0553ac6dabca5d1e79a78",
+ "apk": "d808cdea59a2542a68ef9c7eaea4b6c7688648e6a12578f4f02ff8584e35ef8c",
  "native_min": 9,
  "notes": [
-  "Arreglado: \u00abCambiar de cuenta\u00bb mostraba la ventana de Cortes autom\u00e1ticos en lugar de la lista de cuentas."
+  "Nuevo: Gax es portable. Al abrirlo por primera vez te pregunta d\u00f3nde guardar tus datos (por defecto Descargas) y crea ah\u00ed su propia carpeta \u00abGax-datos\u00bb. Ya no usa AppData (necesita el programa nuevo).",
+  "Nuevo: panel de ajustes en el espacio libre de la pantalla (ventanas anchas), con cada ajuste en su propia tarjeta: conexi\u00f3n, sincronizaci\u00f3n, cortes autom\u00e1ticos, privacidad, apariencia, grupos y herramientas.",
+  "La IP, el usuario y la clave del MikroTik ya no est\u00e1n escondidos en \u00abAvanzado\u00bb, ni la IP del cliente en \u00abM\u00e1s datos\u00bb.",
+  "Mejorado: el buscador ignora tildes y may\u00fasculas, busca por palabras sueltas, encuentra tel\u00e9fonos con o sin espacios y avisa si un filtro esconde coincidencias. Atajo: \u00ab/\u00bb o Ctrl+K.",
+  "Nuevo: bot\u00f3n \u00abCambiar carpeta de datos\u00bb en Ajustes (necesita el programa nuevo)."
  ],
  "notes_apk": [
   "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
  ],
  "program": {
-  "v": 13
+  "v": 14
  }
 }
