@@ -22,7 +22,7 @@ REQUISITOS
 NOTAS
 - Cada cliente debe tener una simple queue con el mismo nombre que en el panel.
 - Cortar pone max-limit en 1k/1k. Reactivar lo devuelve al plan.
-- Los datos quedan en clientes.db y config.json junto al programa: copiarlos de vez en cuando.
+- Los datos (clientes.db y config.json) se guardan en %LOCALAPPDATA%\\Gax (usa «Abrir carpeta de datos» en Ajustes): copiarlos de vez en cuando.
 - Las preferencias de Personalizar se guardan en la carpeta datos-ventana.
 
 SINCRONIZACION CON EL CELULAR (nuevo)
@@ -150,3 +150,14 @@ NOVEDADES v34 (usuario en otra PC y avisos de programa nuevo)
 - El comando para Winbox ahora usa el nombre de usuario correcto de esta PC y no toca la clave de «gax» de otra PC.
 - Actualizaciones: version.json ahora SIEMPRE incluye la version del programa, y Gax muestra un boton «Descargar programa nuevo»
   (Ajustes) que abre la pagina de descarga. Las pantallas nuevas ya no exigen programa nuevo si no lo necesitan.
+
+NOVEDADES v35 (cortes automaticos, menu corto, carpeta propia)
+- Cortes automaticos: Menu > Cortar o reactivar > Cortes automaticos. Activalos y pon los dias de gracia (0 = se corta al dia
+  siguiente del vencimiento). Solo funciona MIENTRAS GAX ESTE ABIERTO (al abrirlo y cada 10 minutos); no corta si la sincronizacion
+  no esta al dia (por si alguien ya pago desde el celular) y no corta de golpe si hay demasiados vencidos (te avisa).
+  Un cliente cuya queue no existe en el MikroTik se queda como estaba y se avisa.
+- Menu de los 3 puntitos mas corto: MikroTik (importar/enviar), Exportar a Excel, Deshacer y Personalizar (ahi esta Privacidad).
+- Datos en su propia carpeta: %LOCALAPPDATA%\\Gax. La primera vez que abres Gax.exe v13 copia ahi tus clientes*.db, config.json y
+  datos-ventana desde la carpeta del programa (no borra nada). Ya no hace falta copiar datos al actualizar el programa.
+- Defender: Gax.exe se compila con un bootloader propio (menos falsos positivos). Ver COMO-PUBLICAR.md para el tramite con Microsoft.
+- El APK ahora se llama simplemente Gax.apk.

@@ -21,21 +21,43 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = getattr(sys, "_MEIPASS", HERE)
 
 
+def _migrate_data(src, dst):
+    """Copia (no mueve) lo que Gax guardaba junto al programa (clientes, config, datos de la ventana) a su carpeta propia.
+    Solo copia lo que todavia no esta en la carpeta nueva, asi que se puede repetir sin riesgo."""
+    import shutil
+    try:
+        if os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(dst)):
+            return
+        for n in os.listdir(src):
+            if re.fullmatch(r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json", n) and not os.path.exists(os.path.join(dst, n)):
+                shutil.copy2(os.path.join(src, n), os.path.join(dst, n))
+        v = os.path.join(src, "datos-ventana")
+        if os.path.isdir(v) and not os.path.exists(os.path.join(dst, "datos-ventana")):
+            shutil.copytree(v, os.path.join(dst, "datos-ventana"))
+    except Exception:
+        pass  # si algo no se pudo copiar, el programa arranca igual (como instalacion nueva)
+
+
 def _data_dir():
-    """Datos junto al programa; si esa carpeta no deja escribir (p. ej. Archivos de programa), en AppData\\Local\\Gax."""
+    """Los datos viven en su propia carpeta (%LOCALAPPDATA%\\Gax), NO junto a Gax.exe: asi no se ensucia la carpeta
+    donde se descargo el programa, no se pierden al actualizar y no dependen de donde lo descomprimas.
+    Lo que ya estaba junto al programa se copia solo la primera vez."""
     if not FROZEN:
         return HERE
-    d = os.path.dirname(sys.executable)
+    exe_dir = os.path.dirname(sys.executable)
+    base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
+    d = os.path.join(base, "Gax")
     try:
+        os.makedirs(d, exist_ok=True)
         probe = os.path.join(d, ".gax-escritura")
         with open(probe, "wb"):
             pass
         os.remove(probe)
-        return d
     except OSError:
-        d2 = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "Gax")
-        os.makedirs(d2, exist_ok=True)
-        return d2
+        d = exe_dir  # ultimo recurso: junto al programa
+        return d
+    _migrate_data(exe_dir, d)
+    return d
 
 
 DATA = _data_dir()
@@ -542,7 +564,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 12
+NATIVE_V = 13
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -1093,6 +1115,14 @@ class Api:
             drop_conn()
         _reset_sync()
         return {"ok": True}
+
+    def open_data(self):
+        """Abre la carpeta donde Gax guarda sus datos (clientes.db, config.json)."""
+        try:
+            os.startfile(DATA)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)}
 
     def open_release(self):
         """Abre en el navegador la pagina de descarga del programa nuevo (solo la de releases del repositorio configurado)."""

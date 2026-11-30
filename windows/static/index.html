@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=34;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=35;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -477,6 +477,7 @@ if(u==='api/router/arp')return a.router_arp();
 if(u==='api/router/push')return a.router_push(body);
 if(u==='api/router/delete'){if(!a.router_delete)throw new Error('actualiza el programa de Windows (Gax.exe v14)');return a.router_delete(body)}
 if(u==='api/router/usage')return a.router_usage();
+if(u==='api/open_data')return typeof a.open_data==='function'?a.open_data():{ok:false};
 if(u==='api/open_release')return typeof a.open_release==='function'?a.open_release():{ok:false};
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
 if(u==='api/sync')return a.sync_clients();
@@ -600,11 +601,15 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 </div>
 
 <div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
-<dialog id="cutd"><h2>Cortar o reactivar</h2><div class="pick"><button onclick="$('cutd').close();bulk('cut')"><b>Cortar vencidos</b><span>Suspende a los que no han pagado.</span></button><button onclick="$('cutd').close();bulk('back')"><b>Reactivar cortados</b><span>Devuelve su plan a los clientes cortados.</span></button></div><div class="foot"><button onclick="$('cutd').close()">Cancelar</button></div></dialog>
+<dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los PPPoE que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
+<dialog id="acd"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="ac-on">Cortar solos a los vencidos</label><input type="checkbox" id="ac-on"></div><div class="opt"><label for="ac-g">Días de gracia</label><input id="ac-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div></div>
+<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada 10 minutos). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="ac-s"></p>
+<div class="foot"><button onclick="$('acd').close()">Cancelar</button><button class="pri" onclick="acSave()">Guardar</button></div></dialog>
+<dialog id="cutd"><h2>Cortar o reactivar</h2><div class="pick"><button onclick="$('cutd').close();bulk('cut')"><b>Cortar vencidos</b><span>Suspende a los que no han pagado.</span></button><button onclick="$('cutd').close();bulk('back')"><b>Reactivar cortados</b><span>Devuelve su plan a los clientes cortados.</span></button><button onclick="$('cutd').close();openAuto()"><b>Cortes automáticos</b><span>Corta solo a los vencidos mientras Gax esté abierto.</span></button></div><div class="foot"><button onclick="$('cutd').close()">Cancelar</button></div></dialog>
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
 <button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<div id="mmx" hidden><button onclick="mmGo(importQ)">Importar del MikroTik</button><button onclick="mmGo(sendAllRouter)">Enviar clientes al MikroTik</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button id="hipb" onclick="mmGo(openHide)">Privacidad</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
+<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -686,7 +691,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="acb"><button class="sm" type="button" onclick="$('sd').close();openAccounts()">Cambiar de cuenta</button><button class="sm out" type="button" onclick="doLogout()">Cerrar sesión</button></div>
 <div class="g">
 <div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar con el MikroTik<small class="hint">Así la PC y el celular ven lo mismo</small></label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
-<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button><button class="sm" type="button" id="c-prog" hidden onclick="openProg()">Descargar programa nuevo</button></div>
+<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button><button class="sm" type="button" id="c-prog" hidden onclick="openProg()">Descargar programa nuevo</button><button class="sm" type="button" onclick="fetch('api/open_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)toast('Esta función necesita el programa de Windows actualizado (Gax.exe v13)',6000)}).catch(()=>{})">Abrir carpeta de datos</button></div>
 <details class="full adv"><summary>Avanzado</summary><div class="g">
 <div><label for="c-host">IP</label><input id="c-host"></div>
 <div><label for="c-port">Puerto</label><input id="c-port" type="number"></div>
@@ -730,6 +735,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <dialog id="pd">
 <h2>Personalizar</h2>
 <div class="opts">
+<div class="opt"><label>Privacidad</label><button class="sm" type="button" id="hipb" onclick="$('pd').close();openHide()">Privacidad</button></div>
 <div class="sec">Apariencia</div>
 <div class="opt"><label for="p-name">Nombre</label><input id="p-name" maxlength="20" placeholder="Gax" autocomplete="off"></div>
 <div class="opt"><label for="p-theme">Tema</label><select id="p-theme"><option value="auto">Automático (según el sistema)</option><optgroup label="Claros"><option value="light">Claro</option><option value="nieve">Nieve</option><option value="menta">Menta</option><option value="lavanda">Lavanda</option><option value="sepia">Sepia</option></optgroup><optgroup label="Oscuros"><option value="dark">Oscuro</option><option value="oled">OLED</option><option value="midnight">Medianoche</option><option value="bosque">Bosque</option><option value="atardecer">Atardecer</option><option value="dracula">Dracula</option><option value="oceano">Océano</option><option value="nord">Nord</option><option value="carbon">Carbón</option><option value="cereza">Cereza</option></optgroup></select></div>
@@ -1188,7 +1194,7 @@ fetch('api/clients').then(r=>r.json()).then(d=>{clients=d;if(window.rsInit)rsIni
 paintHide();setTimeout(pollUse,300);setInterval(pollUse,5000);
 let synBusy=false,synV=null;
 const noTs=c=>{const o=Object.assign({},c);delete o.ts;return o};
-function setSyn(d){const el=$('syn');el.hidden=false;el.className='syn'+(d&&d.off?' off':d&&d.ok?' ok':'');
+function setSyn(d){window.__syn={ok:!!(d&&d.ok),off:!!(d&&d.off),t:Date.now()};const el=$('syn');el.hidden=false;el.className='syn'+(d&&d.off?' off':d&&d.ok?' ok':'');
 el.textContent=d&&d.off?'Sincronización apagada':d&&d.ok?'Sincronizado':'Sin sincronizar';el.title=(d&&d.msg)||'Los clientes se comparten entre la PC y el celular a través del MikroTik'}
 function pollSync(){if(document.hidden||synBusy)return;synBusy=true;const n0=putN;
 fetch('api/sync').then(r=>r.json()).then(d=>{setSyn(d);
@@ -1962,6 +1968,32 @@ function welNext(){if(WEL<2)welShow(WEL+1);else welEnd()}
 function welEnd(){P.wel=true;try{savePrefs()}catch(e){}$('wel').close();fetch('api/config').then(r=>r.json()).then(c=>{if(!c||!c.configured)wzOpen()}).catch(()=>wzOpen())}
 function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-u').textContent=ok?c.user:'Sin sesión';$('cst-h').textContent=ok?c.host:'Toca «Cambiar de cuenta» para entrar'}).catch(()=>{$('cst').className='cst no';$('cst-u').textContent='Sin conexión';$('cst-h').textContent=''})}
 (function(){const o=openCfg;openCfg=function(){o.apply(this,arguments);cstRefresh()}})();
+</script>
+<script>
+/* ===== v35: cortes automaticos (solo mientras Gax esta abierto) ===== */
+const AC_K='gax.autocut';let acBusy=false,acWarn=0;const acBad=new Set();
+function acGet(){try{const o=JSON.parse(localStorage.getItem(AC_K)||'{}');return{on:!!o.on,grace:Math.max(0,Math.min(30,parseInt(o.grace,10)||0))}}catch(e){return{on:false,grace:0}}}
+function acPut(o){try{localStorage.setItem(AC_K,JSON.stringify(o))}catch(e){}}
+const acDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
+const acList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&!acBad.has(c.id)&&status(c)==='vencido'&&acDays(c)>g);
+function openAuto(){const o=acGet();$('ac-on').checked=o.on;$('ac-g').value=o.grace;$('ac-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+acList(o.grace).length+' clientes.':'Desactivados.';$('acd').showModal()}
+async function acSave(){const on=$('ac-on').checked,g=Math.max(0,Math.min(30,parseInt($('ac-g').value,10)||0));
+if(on){const n=acList(g).length;if(n&&!await ask('Activar cortes automáticos','Ahora mismo hay '+n+(n==1?' cliente vencido que se cortará':' clientes vencidos que se cortarán')+' enseguida. Después Gax cortará solo a los que venzan, mientras esté abierto.','Activar y cortar'))return}
+acPut({on:on,grace:g});$('acd').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia).':'Cortes automáticos desactivados.',5000);if(on)setTimeout(acRun,400)}
+async function acRun(){const o=acGet();if(!o.on||acBusy||!clients.length||document.querySelector('dialog[open]'))return;
+const s=window.__syn;if(!s||(!s.off&&!(s.ok&&Date.now()-s.t<180000)))return;
+const L=acList(o.grace);if(!L.length)return;
+if(L.length>Math.max(10,clients.length*0.5)){if(acWarn!==L.length){acWarn=L.length;toast('Cortes automáticos: hay '+L.length+' vencidos, son demasiados para cortar solos. Revísalos en «Cortar o reactivar».',10000)}return}
+acBusy=true;const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
+const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];acBad.add(k.id)}});save();render()};
+try{const d=await fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(L.map(cutItem))}).then(r=>r.json());
+const bad=d.results.filter(x=>!x.ok),ids=new Set(L.filter(c=>bad.some(x=>x.queue===c.queue)).map(c=>c.id));
+if(ids.size)undo(ids);const n=L.length-ids.size;
+if(n){sfx('cut');toast('Corte automático: se cortó a '+n+(n==1?' cliente':' clientes')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa que tengan su queue en el MikroTik).':'.'),10000)}
+else toast('Corte automático: no se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik.',10000)}
+catch(e){undo(new Set(L.map(c=>c.id)))}
+finally{acBusy=false}}
+setTimeout(acRun,25000);setInterval(acRun,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(acRun,3000)});
 </script>
 </body>
 </html>

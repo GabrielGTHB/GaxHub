@@ -25,7 +25,7 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 - La **pantalla** (win.html) se sigue actualizando sola desde GitHub, igual que antes.
 - El **programa** (Gax.exe) ya NO se descarga, reemplaza ni reabre solo: Gax solo AVISA que hay uno nuevo y muestra el enlace a
   `https://github.com/<usuario>/<repo>/releases/latest`. La persona baja `Gax-windows.zip`, lo descomprime y abre `Gax\Gax.exe`.
-  Sus datos (`clientes*.db`, `config.json`, `datos-ventana`) se copian dentro de la carpeta nueva.
+  Sus datos viven en `%LOCALAPPDATA%\\Gax` (desde v13), no dentro de la carpeta del programa: no hay que copiar nada al actualizar.
 - Motivo: un .exe que se descarga otro .exe, escribe un .bat oculto, se borra a si mismo y se reabre es exactamente el
   comportamiento de un troyano, y Microsoft Defender lo manda a cuarentena. Por eso se quito (ver LEEME.txt > FALSOS POSITIVOS).
 
@@ -35,6 +35,7 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 3. Lo que mas reduce los avisos de forma duradera es **firmar el .exe** (certificado de firma de codigo, Azure Trusted Signing o SignPath para proyectos abiertos).
 
 ## Celular (APK)
+- El archivo se llama `apk/Gax.apk` (sin numero de version). Deja solo ese en la carpeta `apk/`.
 - La logica de la app del celular vive en `apk.html`, asi que se actualiza sola igual que arriba.
 - Un APK nuevo solo hace falta si cambias la parte nativa (permisos, icono). Ponlo en la carpeta `apk/` antes de crear
   la etiqueta y se adjunta a la release. Para instalarlo/actualizarlo en el celular sin hacerlo a mano usa la app Obtainium

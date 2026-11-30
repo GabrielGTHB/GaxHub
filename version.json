@@ -1,19 +1,18 @@
 {
- "v": 34,
- "win": "49a1b7a4e85c8ef4f8b528f24603eaa0958f5a361d6dfafc63f87100782be31a",
- "apk": "a9a2e45d42ef0895cc22b29aa4fc6b14a46fc4b04aefc4ee43bfb15a07e770c4",
+ "v": 35,
+ "win": "9be0ef44faf13ac042222f3c32ade5603025b3e98e5f5b261ecf275d08312092",
+ "apk": "aaad6a8e14f2935f642bc95c719dadc76c851f9e5985d80fb2d7b65de209ebf5",
  "native_min": 9,
  "notes": [
-  "Importar del MikroTik tambi\u00e9n trae a los clientes PPPoE (PPP > Secrets), con su velocidad tomada del perfil, su IP y el comentario como nombre.",
-  "Conectar desde otra PC ya no cambia la clave del usuario \u00abgax\u00bb de la primera: cada PC usa el suyo, o entras con \u00abgax\u00bb y su clave y se guarda tal cual.",
-  "Si el usuario no se puede crear, ahora dice qu\u00e9 paso fall\u00f3, y el comando de Winbox ya no pisa la clave de otra PC.",
-  "Si hay un programa nuevo (Gax.exe) aparece un bot\u00f3n \u00abDescargar programa nuevo\u00bb que abre la p\u00e1gina de descarga.",
-  "Gax.exe v12 es opcional: con el programa viejo todo funciona igual, menos importar PPPoE y el asistente mejorado."
+  "Nuevo: Cortes autom\u00e1ticos (Men\u00fa \u22ef > Cortar o reactivar > Cortes autom\u00e1ticos). Cortan solos a los vencidos, con d\u00edas de gracia opcionales, mientras Gax est\u00e9 abierto.",
+  "Men\u00fa de los 3 puntitos m\u00e1s corto: \u00abImportar\u00bb y \u00abEnviar\u00bb ahora est\u00e1n juntos en \u00abMikroTik\u00bb, y \u00abPrivacidad\u00bb pas\u00f3 dentro de \u00abPersonalizar\u00bb.",
+  "Gax ahora guarda sus datos en su propia carpeta (AppData\\Local\\Gax) y ya no ensucia la carpeta donde lo descargaste. Tus clientes se copian solos. Nuevo bot\u00f3n \u00abAbrir carpeta de datos\u00bb en Ajustes.",
+  "Gax.exe v13: se compila de otra forma para que Microsoft Defender lo marque menos como virus."
  ],
  "notes_apk": [
   "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
  ],
  "program": {
-  "v": 12
+  "v": 13
  }
 }
