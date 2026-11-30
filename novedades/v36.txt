@@ -1,0 +1,1 @@
+Arreglado: «Cambiar de cuenta» mostraba la ventana de Cortes automáticos en lugar de la lista de cuentas.

@@ -161,3 +161,6 @@ NOVEDADES v35 (cortes automaticos, menu corto, carpeta propia)
   datos-ventana desde la carpeta del programa (no borra nada). Ya no hace falta copiar datos al actualizar el programa.
 - Defender: Gax.exe se compila con un bootloader propio (menos falsos positivos). Ver COMO-PUBLICAR.md para el tramite con Microsoft.
 - El APK ahora se llama simplemente Gax.apk.
+
+NOVEDADES v36
+- Corregido: «Cambiar de cuenta» abria la ventana de Cortes automaticos (compartian el mismo id interno).

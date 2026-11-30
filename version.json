@@ -1,13 +1,10 @@
 {
- "v": 35,
- "win": "9be0ef44faf13ac042222f3c32ade5603025b3e98e5f5b261ecf275d08312092",
- "apk": "aaad6a8e14f2935f642bc95c719dadc76c851f9e5985d80fb2d7b65de209ebf5",
+ "v": 36,
+ "win": "4d3f74f109b84928e4d78bfd3853016d5060b8d7a1dda36942b0e4a755f6d868",
+ "apk": "0a92bfad49e8b20a100576c6bc09d97bedf88a7562445d0cf9a2bd625f8fbaf3",
  "native_min": 9,
  "notes": [
-  "Nuevo: Cortes autom\u00e1ticos (Men\u00fa \u22ef > Cortar o reactivar > Cortes autom\u00e1ticos). Cortan solos a los vencidos, con d\u00edas de gracia opcionales, mientras Gax est\u00e9 abierto.",
-  "Men\u00fa de los 3 puntitos m\u00e1s corto: \u00abImportar\u00bb y \u00abEnviar\u00bb ahora est\u00e1n juntos en \u00abMikroTik\u00bb, y \u00abPrivacidad\u00bb pas\u00f3 dentro de \u00abPersonalizar\u00bb.",
-  "Gax ahora guarda sus datos en su propia carpeta (AppData\\Local\\Gax) y ya no ensucia la carpeta donde lo descargaste. Tus clientes se copian solos. Nuevo bot\u00f3n \u00abAbrir carpeta de datos\u00bb en Ajustes.",
-  "Gax.exe v13: se compila de otra forma para que Microsoft Defender lo marque menos como virus."
+  "Arreglado: \u00abCambiar de cuenta\u00bb mostraba la ventana de Cortes autom\u00e1ticos en lugar de la lista de cuentas."
  ],
  "notes_apk": [
   "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."

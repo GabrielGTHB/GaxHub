@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=35;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=36;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -602,9 +602,9 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 
 <div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
 <dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los PPPoE que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
-<dialog id="acd"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="ac-on">Cortar solos a los vencidos</label><input type="checkbox" id="ac-on"></div><div class="opt"><label for="ac-g">Días de gracia</label><input id="ac-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div></div>
-<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada 10 minutos). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="ac-s"></p>
-<div class="foot"><button onclick="$('acd').close()">Cancelar</button><button class="pri" onclick="acSave()">Guardar</button></div></dialog>
+<dialog id="autod"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="auto-on">Cortar solos a los vencidos</label><input type="checkbox" id="auto-on"></div><div class="opt"><label for="auto-g">Días de gracia</label><input id="auto-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div></div>
+<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada 10 minutos). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="auto-s"></p>
+<div class="foot"><button onclick="$('autod').close()">Cancelar</button><button class="pri" onclick="autoSave()">Guardar</button></div></dialog>
 <dialog id="cutd"><h2>Cortar o reactivar</h2><div class="pick"><button onclick="$('cutd').close();bulk('cut')"><b>Cortar vencidos</b><span>Suspende a los que no han pagado.</span></button><button onclick="$('cutd').close();bulk('back')"><b>Reactivar cortados</b><span>Devuelve su plan a los clientes cortados.</span></button><button onclick="$('cutd').close();openAuto()"><b>Cortes automáticos</b><span>Corta solo a los vencidos mientras Gax esté abierto.</span></button></div><div class="foot"><button onclick="$('cutd').close()">Cancelar</button></div></dialog>
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
@@ -1971,29 +1971,29 @@ function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&
 </script>
 <script>
 /* ===== v35: cortes automaticos (solo mientras Gax esta abierto) ===== */
-const AC_K='gax.autocut';let acBusy=false,acWarn=0;const acBad=new Set();
-function acGet(){try{const o=JSON.parse(localStorage.getItem(AC_K)||'{}');return{on:!!o.on,grace:Math.max(0,Math.min(30,parseInt(o.grace,10)||0))}}catch(e){return{on:false,grace:0}}}
-function acPut(o){try{localStorage.setItem(AC_K,JSON.stringify(o))}catch(e){}}
-const acDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
-const acList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&!acBad.has(c.id)&&status(c)==='vencido'&&acDays(c)>g);
-function openAuto(){const o=acGet();$('ac-on').checked=o.on;$('ac-g').value=o.grace;$('ac-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+acList(o.grace).length+' clientes.':'Desactivados.';$('acd').showModal()}
-async function acSave(){const on=$('ac-on').checked,g=Math.max(0,Math.min(30,parseInt($('ac-g').value,10)||0));
-if(on){const n=acList(g).length;if(n&&!await ask('Activar cortes automáticos','Ahora mismo hay '+n+(n==1?' cliente vencido que se cortará':' clientes vencidos que se cortarán')+' enseguida. Después Gax cortará solo a los que venzan, mientras esté abierto.','Activar y cortar'))return}
-acPut({on:on,grace:g});$('acd').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia).':'Cortes automáticos desactivados.',5000);if(on)setTimeout(acRun,400)}
-async function acRun(){const o=acGet();if(!o.on||acBusy||!clients.length||document.querySelector('dialog[open]'))return;
+const AUTO_K='gax.autocut';let autoBusy=false,autoWarn=0;const autoBad=new Set();
+function autoGet(){try{const o=JSON.parse(localStorage.getItem(AUTO_K)||'{}');return{on:!!o.on,grace:Math.max(0,Math.min(30,parseInt(o.grace,10)||0))}}catch(e){return{on:false,grace:0}}}
+function autoPut(o){try{localStorage.setItem(AUTO_K,JSON.stringify(o))}catch(e){}}
+const autoDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
+const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&!autoBad.has(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
+function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').value=o.grace;$('auto-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+autoList(o.grace).length+' clientes.':'Desactivados.';$('autod').showModal()}
+async function autoSave(){const on=$('auto-on').checked,g=Math.max(0,Math.min(30,parseInt($('auto-g').value,10)||0));
+if(on){const n=autoList(g).length;if(n&&!await ask('Activar cortes automáticos','Ahora mismo hay '+n+(n==1?' cliente vencido que se cortará':' clientes vencidos que se cortarán')+' enseguida. Después Gax cortará solo a los que venzan, mientras esté abierto.','Activar y cortar'))return}
+autoPut({on:on,grace:g});$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia).':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
+async function autoRun(){const o=autoGet();if(!o.on||autoBusy||!clients.length||document.querySelector('dialog[open]'))return;
 const s=window.__syn;if(!s||(!s.off&&!(s.ok&&Date.now()-s.t<180000)))return;
-const L=acList(o.grace);if(!L.length)return;
-if(L.length>Math.max(10,clients.length*0.5)){if(acWarn!==L.length){acWarn=L.length;toast('Cortes automáticos: hay '+L.length+' vencidos, son demasiados para cortar solos. Revísalos en «Cortar o reactivar».',10000)}return}
-acBusy=true;const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
-const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];acBad.add(k.id)}});save();render()};
+const L=autoList(o.grace);if(!L.length)return;
+if(L.length>Math.max(10,clients.length*0.5)){if(autoWarn!==L.length){autoWarn=L.length;toast('Cortes automáticos: hay '+L.length+' vencidos, son demasiados para cortar solos. Revísalos en «Cortar o reactivar».',10000)}return}
+autoBusy=true;const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
+const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];autoBad.add(k.id)}});save();render()};
 try{const d=await fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(L.map(cutItem))}).then(r=>r.json());
 const bad=d.results.filter(x=>!x.ok),ids=new Set(L.filter(c=>bad.some(x=>x.queue===c.queue)).map(c=>c.id));
 if(ids.size)undo(ids);const n=L.length-ids.size;
 if(n){sfx('cut');toast('Corte automático: se cortó a '+n+(n==1?' cliente':' clientes')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa que tengan su queue en el MikroTik).':'.'),10000)}
 else toast('Corte automático: no se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik.',10000)}
 catch(e){undo(new Set(L.map(c=>c.id)))}
-finally{acBusy=false}}
-setTimeout(acRun,25000);setInterval(acRun,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(acRun,3000)});
+finally{autoBusy=false}}
+setTimeout(autoRun,25000);setInterval(autoRun,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRun,3000)});
 </script>
 </body>
 </html>
