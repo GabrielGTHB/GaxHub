@@ -1,0 +1,2 @@
+Cambio: el panel de al lado del programa ahora solo trae lo esencial: conexión con el MikroTik, sincronización y cortes automáticos. El resto sigue en «Ajustes» y en el menú ⋯.
+Nuevo: botón «Privacidad» al lado de «Nuevo cliente» para ocultar o mostrar nombres, teléfonos, IPs, consumo y montos de un toque (muestra un punto cuando hay algo oculto).

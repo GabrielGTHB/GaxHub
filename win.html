@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=37;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=38;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -578,6 +578,9 @@ html body .wrap{max-width:1450px}
 .sc .r2 .tg{flex:none}
 .sc .bt2{display:flex;flex-wrap:wrap;gap:8px}.sc .bt2 .sm{flex:1 1 auto;min-height:36px;font-weight:700}
 .sc select{width:100%}.sc input[type=range]{width:100%}
+.btns .prvb{display:inline-flex;align-items:center;gap:7px}.btns .prvb svg{width:17px;height:17px;flex:none}
+.btns .prvb.on{border-color:var(--a);color:var(--a)}.btns .prvb.on span::after{content:" ●"}
+@media (max-width:760px){.btns .prvb span{display:none}.btns .prvb{width:36px;height:36px;padding:0;justify-content:center}}
 .sc .big{font-size:18px;font-weight:800;letter-spacing:-.01em;display:block;word-break:break-all}
 .sc .gch{display:flex;flex-wrap:wrap;gap:6px}.sc .gch span{background:var(--s2);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600}.sc .gch i{font-style:normal;color:var(--m);margin-left:3px}
 .sc .syn{margin-left:0}
@@ -600,7 +603,7 @@ html body .wrap{max-width:1450px}
 <div class="brand"><div class="logo"><svg viewBox="0 0 512 512"><g fill="none" stroke="var(--at)" stroke-width="40" stroke-linecap="round"><path d="M100 210a230 230 0 0 1 312 0"/><path d="M160 278a145 145 0 0 1 192 0"/></g><circle cx="256" cy="352" r="30" fill="var(--at)"/></svg></div>
 <div><h1 id="appname">Gax</h1><p class="sub"><span id="subl">Tus clientes</span><span class="syn" id="syn" hidden></span></p></div></div>
 <nav class="gx-tabs" aria-label="Secciones"><button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg>Clientes</button><button onclick="gxGo('sum')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen del mes</button><button onclick="gxGo('arp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg>Red (ARP)</button></nav>
-<div class="btns"><button class="pri" onclick="openForm()">＋ Nuevo cliente</button><button class="arpb" onclick="openArp()" title="ARP del MikroTik" aria-label="ARP del MikroTik">ARP</button><button class="more" onclick="openMore(this)" aria-label="Más opciones" title="Más"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>
+<div class="btns"><button class="pri" onclick="openForm()">＋ Nuevo cliente</button><button class="prvb" id="prvb" type="button" onclick="openHide()" title="Privacidad: ocultar nombres, teléfonos, IPs y montos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Privacidad</span></button><button class="arpb" onclick="openArp()" title="ARP del MikroTik" aria-label="ARP del MikroTik">ARP</button><button class="more" onclick="openMore(this)" aria-label="Más opciones" title="Más"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>
 </header>
 <section class="gx-sum" aria-label="Resumen">
 <button class="gx-k ok" data-f="activo" aria-pressed="false" onclick="gxF('activo')"><span class="kl">Activos</span><b class="kv" id="k-a">0</b><span class="ks">con el pago al día</span></button>
@@ -824,7 +827,7 @@ const HK={names:'hn',phones:'hp',ips:'hi',use:'hu',price:'hc'};
 let HID={names:false,phones:false,ips:false,use:false,price:false};
 try{const o=JSON.parse(localStorage.getItem('gax_hide')||'{}');Object.keys(HK).forEach(k=>{HID[k]=!!o[k]});if(localStorage.getItem('gax_hideip')==='1')HID.ips=true}catch(e){}
 const maskIp=ip=>ip;
-function paintHide(){const h=document.documentElement;let n=0;Object.keys(HK).forEach(k=>{h.classList.toggle(HK[k],HID[k]);if(HID[k])n++;const i=document.querySelector('[data-h="'+k+'"]');if(i)i.checked=HID[k]});$('hipb').textContent=n?'Privacidad ●':'Privacidad'}
+function paintHide(){const h=document.documentElement;let n=0;Object.keys(HK).forEach(k=>{h.classList.toggle(HK[k],HID[k]);if(HID[k])n++;const i=document.querySelector('[data-h="'+k+'"]');if(i)i.checked=HID[k]});$('hipb').textContent=n?'Privacidad ●':'Privacidad';const pb=$('prvb');if(pb){pb.classList.toggle('on',n>0);pb.setAttribute('aria-pressed',String(n>0))}}
 function saveHide(){try{localStorage.setItem('gax_hide',JSON.stringify(HID))}catch(e){}paintHide()}
 function setAllHide(v){Object.keys(HK).forEach(k=>{HID[k]=v});saveHide();sfx('ok')}
 function openHide(){paintHide();$('vd').showModal()}
@@ -2045,29 +2048,19 @@ cols.appendChild(main);cols.appendChild(side);wrap.appendChild(cols);
 const T=(id,l,h)=>'<div class="r2"><label for="'+id+'">'+l+(h?'<small>'+h+'</small>':'')+'</label><label class="tg"><input id="'+id+'" type="checkbox"><span></span></label></div>';
 const C=(id,t,b)=>'<section class="sc" id="'+id+'"><h3>'+t+'</h3>'+b+'</section>';
 const B=(t,f,id)=>'<button class="sm" type="button"'+(id?' id="'+id+'"':'')+' onclick="'+f+'">'+t+'</button>';
-const PV=[['names','Ocultar nombres'],['phones','Ocultar teléfonos'],['ips','Ocultar IPs'],['use','Ocultar consumo'],['price','Ocultar precios y montos']];
 side.innerHTML=
 C('sc-cx','Conexión con el MikroTik','<div class="r2"><span><b class="big" id="sx-ip">…</b><small id="sx-us"></small></span><span class="syn" id="sx-syn" hidden></span></div><div class="bt2">'+B('Editar conexión','openCfg()')+B('Cambiar de cuenta','openAccounts()')+'</div>')+
 C('sc-sy','Sincronización',T('sx-sync','Sincronizar con el MikroTik','Así la PC y el celular ven lo mismo'))+
-C('sc-au','Cortes automáticos',T('sx-auto','Cortar solos a los vencidos','Solo mientras Gax esté abierto')+'<div class="r2"><label for="sx-gr">Días de gracia</label><input id="sx-gr" type="number" min="0" max="30" inputmode="numeric" style="width:78px"></div>')+
-C('sc-pv','Privacidad',PV.map(x=>T('sx-h-'+x[0],x[1])).join('')+'<div class="bt2">'+B('Mostrar todo','setAllHide(false)')+B('Ocultar todo','setAllHide(true)')+'</div>')+
-C('sc-ap','Apariencia','<div class="r2"><label for="sx-theme">Tema</label></div><select id="sx-theme">'+$('p-theme').innerHTML+'</select><div class="r2"><label for="sx-zoom">Tamaño de letra</label></div><input id="sx-zoom" type="range" min=".85" max="1.25" step=".05">'+T('sx-anim','Animaciones')+T('sx-snd','Sonidos de la app')+'<div class="bt2">'+B('Más opciones de apariencia','openPrefs()')+'</div>')+
-C('sc-gr','Grupos de clientes','<div class="gch" id="sx-grl"></div><div class="bt2">'+B('Administrar grupos','openGrp()')+'</div>')+
-C('sc-hr','Herramientas','<div class="bt2">'+B('Importar clientes','importQ()')+B('Enviar clientes','sendAllRouter()')+B('ARP','openArp()')+B('Resumen del mes','openSum()')+B('Exportar a Excel','exportClients()')+B('Deshacer último cambio','undoLast()')+'</div>')+
-C('sc-dt','Datos y versión','<div class="r2"><span><b id="sx-ver"></b><small id="sx-um"></small></span></div><small class="mu" id="sx-dir" style="word-break:break-all"></small><div class="bt2">'+B('Buscar actualización','updCheck(true)')+B('Abrir carpeta de datos','openData()')+B('Cambiar carpeta de datos','changeData()','sx-dirb')+'</div>');
+C('sc-au','Cortes automáticos',T('sx-auto','Cortar solos a los vencidos','Solo mientras Gax esté abierto')+'<div class="r2"><label for="sx-gr">Días de gracia</label><input id="sx-gr" type="number" min="0" max="30" inputmode="numeric" style="width:78px"></div>');
 
 const set=(id,prop,v)=>{const e=$(id);if(e&&document.activeElement!==e&&e[prop]!==v)e[prop]=v};
 function sideSync(){try{
 const a=autoGet();set('sx-auto','checked',a.on);set('sx-gr','value',String(a.grace));
-Object.keys(HK).forEach(k=>set('sx-h-'+k,'checked',!!HID[k]));
-set('sx-theme','value',P.theme);set('sx-zoom','value',String(P.zoom));set('sx-anim','checked',!!P.anim);set('sx-snd','checked',!!P.sndUi);
-const g=GR(),e=$('sx-grl'),h=g.length?g.map(x=>'<span>'+esc(x)+'<i>'+clients.filter(c=>c.group===x).length+'</i></span>').join(''):'<small class="mu">Aún no hay grupos. Crea uno al editar un cliente.</small>';
-if(e&&e._h!==h){e._h=h;e.innerHTML=h}}catch(e){}}
+}catch(e){}}
 function sideCfg(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;
 $('sx-ip').textContent=c.configured?c.host:'Sin conectar';
 $('sx-us').textContent=c.configured?'Usuario '+c.user:'Toca «Editar conexión» para conectarte';
-set('sx-sync','checked',c.sync!==false);$('sx-ver').textContent='Versión '+window.GAX_V;
-$('sx-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('sx-dirb').hidden=c.portable===false}).catch(()=>{})}
+set('sx-sync','checked',c.sync!==false)}).catch(()=>{})}
 
 $('sx-sync').onchange=function(){const v=this.checked,el=this;
 fetch('api/config').then(r=>r.json()).then(c=>{if(!c.configured){el.checked=!v;toast('Primero conecta tu MikroTik.',4000);return}
@@ -2075,11 +2068,6 @@ return fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/jso
 const autoApply=async()=>{$('auto-on').checked=$('sx-auto').checked;$('auto-g').value=$('sx-gr').value;await autoSave();sideSync()};
 $('sx-auto').onchange=autoApply;
 $('sx-gr').onchange=()=>{if(autoGet().on)autoApply();else{autoPut({on:false,grace:Math.max(0,Math.min(30,parseInt($('sx-gr').value,10)||0))});sideSync()}};
-PV.forEach(x=>{$('sx-h-'+x[0]).onchange=function(){HID[x[0]]=this.checked;saveHide()}});
-$('sx-theme').onchange=e=>setPref('theme',e.target.value);
-$('sx-zoom').onchange=e=>setPref('zoom',+e.target.value);
-$('sx-anim').onchange=e=>setPref('anim',e.target.checked);
-$('sx-snd').onchange=e=>{setPref('sndUi',e.target.checked);if(e.target.checked)sfx('ok')};
 
 window.openData=function(){fetch('api/open_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)toast('Esta función necesita el programa de Windows actualizado (Gax.exe v13)',6000)}).catch(()=>{})};
 window.changeData=function(){fetch('api/change_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||d.cancel)return;
@@ -2092,7 +2080,6 @@ wr('render',sideSync);wr('paintHide',sideSync);wr('syncPrefUI',sideSync);wr('aut
 const syn=$('syn'),sxs=$('sx-syn');
 const cp=()=>{sxs.hidden=syn.hidden;sxs.className=syn.className;sxs.textContent=syn.textContent};
 new MutationObserver(cp).observe(syn,{attributes:true,childList:true,characterData:true,subtree:true});cp();
-const cu=$('c-umsg');if(cu)new MutationObserver(()=>{$('sx-um').textContent=cu.textContent}).observe(cu,{childList:true,characterData:true,subtree:true});
 $('sd').addEventListener('close',sideCfg);
 sideSync();sideCfg();
 
