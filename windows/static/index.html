@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=33;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=34;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -477,6 +477,7 @@ if(u==='api/router/arp')return a.router_arp();
 if(u==='api/router/push')return a.router_push(body);
 if(u==='api/router/delete'){if(!a.router_delete)throw new Error('actualiza el programa de Windows (Gax.exe v14)');return a.router_delete(body)}
 if(u==='api/router/usage')return a.router_usage();
+if(u==='api/open_release')return typeof a.open_release==='function'?a.open_release():{ok:false};
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
@@ -662,7 +663,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <button class="sm" type="button" id="wz-sv" hidden onclick="$('wz').close();openAccounts()">Usar una cuenta guardada</button>
 <div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Conectar automáticamente</button></div></div>
 <div class="wzs" id="wz2" hidden><div class="wzsp"></div><p class="wzp" id="wz-s" style="text-align:center">Conectando…</p></div>
-<div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br>Creó su propio usuario «gax» en tu MikroTik. Tu clave de admin no se guardó.</p>
+<div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br>Gax ya tiene su propio usuario en tu MikroTik. Tu clave de admin no se guardó.</p>
 <div class="foot"><button class="pri" type="button" onclick="$('wz').close();location.reload()">Empezar</button></div></div>
 <div class="wzs" id="wz4" hidden><p class="wzp bad" id="wz-err"></p>
 <p class="wzp"><b>No pasa nada, se arregla en 30 segundos:</b></p>
@@ -685,7 +686,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="acb"><button class="sm" type="button" onclick="$('sd').close();openAccounts()">Cambiar de cuenta</button><button class="sm out" type="button" onclick="doLogout()">Cerrar sesión</button></div>
 <div class="g">
 <div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar con el MikroTik<small class="hint">Así la PC y el celular ven lo mismo</small></label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
-<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button></div>
+<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button><button class="sm" type="button" id="c-prog" hidden onclick="openProg()">Descargar programa nuevo</button></div>
 <details class="full adv"><summary>Avanzado</summary><div class="g">
 <div><label for="c-host">IP</label><input id="c-host"></div>
 <div><label for="c-port">Puerto</label><input id="c-port" type="number"></div>
@@ -1308,9 +1309,14 @@ if(a&&a.ok)return;
 s.textContent='Instalada. Se usa la próxima vez que abras Gax.';go.hidden=true;no.disabled=false;no.textContent='Cerrar'}
 catch(e){updBar(false);s.textContent=String(e&&e.message||e);go.disabled=false;go.textContent='Reintentar';no.disabled=false}
 finally{UPDI.busy=false}}
+let PROGN=0;
+function progNote(d,manual){const b=$('c-prog');if(!b)return;if(d&&d.prog_url){b.hidden=false;b.textContent='Descargar programa nuevo'+(d.prog_v?' (v'+d.prog_v+')':'');
+if(manual){if(confirm('Hay un programa nuevo de Gax'+(d.prog_v?' (versión '+d.prog_v+')':'')+'. ¿Abrir la página de descarga?'))openProg()}
+else if(PROGN!==(d.prog_v||1)){PROGN=d.prog_v||1;toast('Hay un programa nuevo de Gax. Descárgalo en Ajustes > «Descargar programa nuevo».',10000)}}else b.hidden=true}
+function openProg(){fetch('api/open_release',{method:'POST'}).then(r=>r.json()).catch(()=>null).then(r=>{if(!r||!r.ok)toast('Abre la página de Releases de tu repositorio en GitHub y baja Gax-windows.zip',9000)})}
 function updCheck(manual){UPDI.last=Date.now();const u=$('c-umsg');if(manual&&u)u.textContent='Buscando...';
 const req=manual?updReq('check',($('c-repo').value||'').trim()):updReq('check');
-return req.then(d=>{if(!d)return;
+return req.then(d=>{if(!d)return;progNote(d,manual);
 if(d.state==='available'){if(u)u.textContent='Hay una versión nueva ('+d.v+').';if(manual||(!UPDI.open&&UPDI.skip!==d.v))updShow(d);return d}
 const m=d.state==='ready'?(d.msg||('Versión '+d.v+' lista. Se aplica al reabrir la app.')):(d.msg||'');
 if(u)u.textContent=m;if(d.state==='ready')toast(m,9000);else if(manual)toast(m,6000);return d}).catch(()=>{if(u)u.textContent='';if(manual)toast('No se pudo buscar actualizaciones')})}
@@ -1445,17 +1451,17 @@ html[data-intro=aurora] .it span{display:inline-block;animation:aurLet .6s cubic
 </style>
 <script>
 /* ===== v25: asistente de conexion automatica ===== */
-let WZP='';
+let WZP='',WZU='gax';
 function wzShow(n){for(let i=1;i<=4;i++)$('wz'+i).hidden=i!==n}
 function wzPass(){const s='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<12;i++)a[i]=Math.random()*256;let p='';a.forEach(b=>{p+=s[b%s.length]});return p}
-function wzCmd(pw){return ':do {/user group add name=gax policy=read,write,api,rest-api,policy,test} on-error={:do {/user group add name=gax policy=read,write,api,policy,test} on-error={}}; :do {/user add name=gax group=gax password="'+pw+'"} on-error={/user set [find name=gax] group=gax password="'+pw+'"}; /ip service set api disabled=no; /ip service set www disabled=no'}
+function wzCmd(pw,u){u=u||'gax';return ':do {/user group add name=gax policy=read,write,api,rest-api,policy,test} on-error={:do {/user group add name=gax policy=read,write,api,policy,test} on-error={}}; :do {/user add name='+u+' group=gax password="'+pw+'"} on-error={/user set [find name='+u+'] group=gax password="'+pw+'"}; /ip service set api disabled=no; /ip service set www disabled=no'}
 function wzOpen(fresh){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(!fresh&&c&&c.configured&&c.host)$('wz-h').value=c.host}).catch(()=>{});if(fresh===true){$('wz-h').value='192.168.88.1';$('wz-u').value='admin';$('wz-p').value=''}$('wz-sv').hidden=true;fetch('api/accounts').then(r=>r.json()).then(d=>{if(d&&d.ok&&d.accounts&&d.accounts.length)$('wz-sv').hidden=false}).catch(()=>{});$('wz-e').textContent='';wzShow(1);if(!$('wz').open)$('wz').showModal()}
-function wzFail(m){$('wz-err').textContent=m;$('wz-cmd').value=wzCmd(WZP);$('wz-e2').textContent='';$('wz-cp').textContent='Copiar comando';wzShow(4)}
+function wzFail(m,u){WZU=u||'gax';$('wz-err').textContent=m;$('wz-cmd').value=wzCmd(WZP,WZU);$('wz-e2').textContent='';$('wz-cp').textContent='Copiar comando';wzShow(4)}
 function wzGo(){const h=$('wz-h').value.trim();if(!h){$('wz-e').textContent='Escribe la IP de tu MikroTik.';return}
 WZP=wzPass();wzShow(2);$('wz-s').textContent='Conectando y preparando tu MikroTik…';
-fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value,gpass:WZP})}).then(r=>r.json()).then(d=>{if(d&&d.ok){sfx('ok');wzShow(3)}else wzFail((d&&d.msg)||'No se pudo conectar.')}).catch(()=>wzFail('No se pudo conectar con tu MikroTik.'))}
+fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value,gpass:WZP})}).then(r=>r.json()).then(d=>{if(d&&d.ok){sfx('ok');wzShow(3)}else wzFail((d&&d.msg)||'No se pudo conectar.',d&&d.user)}).catch(()=>wzFail('No se pudo conectar con tu MikroTik.'))}
 function wzCopy(){const t=$('wz-cmd'),b=$('wz-cp'),ok=()=>{b.textContent='¡Copiado!'};t.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(()=>{try{document.execCommand('copy')&&ok()}catch(e){}});else try{document.execCommand('copy')&&ok()}catch(e){}}
-function wzDone(){$('wz-e2').textContent='Probando conexión…';fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:$('wz-h').value.trim(),user:'gax',pass:WZP})}).then(r=>r.json()).then(d=>{if(d.ok){sfx('ok');wzShow(3)}else $('wz-e2').textContent=d.msg||'Todavía no conecta. Revisa que el comando se haya pegado completo.'}).catch(()=>{$('wz-e2').textContent='No se pudo probar.'})}
+function wzDone(){$('wz-e2').textContent='Probando conexión…';fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:$('wz-h').value.trim(),user:WZU,pass:WZP})}).then(r=>r.json()).then(d=>{if(d.ok){sfx('ok');wzShow(3)}else $('wz-e2').textContent=d.msg||'Todavía no conecta. Revisa que el comando se haya pegado completo.'}).catch(()=>{$('wz-e2').textContent='No se pudo probar.'})}
 </script>
 <style id="v27">
 /* v27: Gax renovado - mas limpio, mas aire, jerarquia clara */

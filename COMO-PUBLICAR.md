@@ -13,7 +13,8 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 
 ## Cambios del programa de Windows (app.py)
 1. Cambia lo que necesites en `windows/app.py` y sube `NATIVE_V` (ej. de 10 a 11). Sube tambien `filevers`/`prodvers`/`FileVersion`/`ProductVersion` en `windows/version_info.txt` al mismo numero (1, 0, N, 0).
-2. Si la pantalla nueva USA algo nuevo de app.py, escribe en `native_min.txt` ese mismo numero (ej. 11).
+2. Escribe en `native_min.txt` un numero SOLO si la pantalla nueva no funciona nada sin lo nuevo de app.py. Si la pantalla puede avisar "actualiza el programa" y seguir (como la importacion PPPoE), NO lo subas: cada vez que lo subes, todas las PCs con el programa viejo se quedan sin la pantalla nueva hasta bajar el zip a mano.
+   `make_version.py` ya escribe solo la version del programa (`program.v`, sale de `NATIVE_V`) en `version.json`; Gax usa ese dato para mostrar el boton «Descargar programa nuevo».
    Asi las PCs con el programa viejo no aplican la pantalla nueva hasta actualizar el programa.
 3. Sube los cambios a `main` y crea la release:
    `git tag v11` y `git push origin v11`  (o en GitHub: Actions > Release > Run workflow).

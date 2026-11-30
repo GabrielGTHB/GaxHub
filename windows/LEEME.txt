@@ -139,3 +139,14 @@ NOVEDADES v33 (clientes PPPoE)
 - Solo se leen secrets con service pppoe o any (ovpn, l2tp, etc. se ignoran). Si un usuario ya existe como cliente no se duplica.
 - El usuario del MikroTik necesita permiso read (y api) para leer /ppp.
 - Requiere el programa de Windows v11 (Gax.exe).
+
+NOVEDADES v34 (usuario en otra PC y avisos de programa nuevo)
+- Asistente de conexion: si ya existe el usuario «gax» en el MikroTik (creado desde otra PC o el celular) YA NO se le cambia la clave
+  (antes eso dejaba sin conexion a la otra PC y al celular). Esta PC crea su propio usuario: gax-nombredelpc.
+- Si en el asistente escribes el usuario «gax» (o gax-...) con su clave, solo se comprueba y se guarda; no hace falta ser admin.
+- Si ya habias conectado esta PC a ese mismo MikroTik con una cuenta gax, se reutiliza sin crear nada.
+- Los errores dicen en que paso fallaron (conectar, ver usuarios, crear usuario, entrar con el nuevo, guardar configuracion).
+  El usuario con el que entras al asistente debe ser del grupo full para poder crear usuarios.
+- El comando para Winbox ahora usa el nombre de usuario correcto de esta PC y no toca la clave de «gax» de otra PC.
+- Actualizaciones: version.json ahora SIEMPRE incluye la version del programa, y Gax muestra un boton «Descargar programa nuevo»
+  (Ajustes) que abre la pagina de descarga. Las pantallas nuevas ya no exigen programa nuevo si no lo necesitan.

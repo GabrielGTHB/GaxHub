@@ -71,6 +71,11 @@ elif os.path.exists(a.out):  # conserva los datos del programa de la ultima rele
             meta["program"] = old["program"]
     except Exception:
         pass
+# la version del programa SIEMPRE va en version.json (sale de NATIVE_V en app.py), aunque se suba a mano sin correr el CI:
+# asi las PCs con un Gax.exe viejo siempre se enteran de que hay uno nuevo y no dependen de que quede el dato de la release anterior.
+nvp = grab("windows/app.py", r"(?m)^NATIVE_V\s*=\s*(\d+)")
+if not (isinstance(meta.get("program"), dict) and meta["program"].get("v") == nvp):
+    meta["program"] = {"v": nvp}
 json.dump(meta, open(a.out, "w"), indent=1)
 open(a.out, "a").write("\n")
 print(open(a.out).read())

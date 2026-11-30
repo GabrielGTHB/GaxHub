@@ -542,7 +542,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 11
+NATIVE_V = 12
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -682,6 +682,12 @@ def do_check_update(repo_in=None, mode=None):
         prog_new = prog_v > NATIVE_V and FROZEN
         prog_msg = ("Hay un programa nuevo (Gax.exe versión %d). Descárgalo desde https://github.com/%s/releases/latest" % (prog_v, repo))
         need_msg = "Hay una versión nueva que necesita actualizar el programa (Gax.exe). Descárgala desde https://github.com/%s/releases/latest" % repo
+        prog_url = ("https://github.com/%s/releases/latest" % repo) if (prog_new or nmin > NATIVE_V) else ""
+
+        def P(d):
+            # si hay un programa nuevo, la pantalla ofrece un boton que abre la pagina de descarga
+            return dict(d, prog_url=prog_url, prog_v=prog_v) if prog_url else d
+
         staged = int((_jload(_upd("meta.json")) or {}).get("v") or 0) if os.path.exists(_upd("app.html")) else 0
         bad = int((_jload(_upd("bad.json")) or {}).get("v") or 0)
 
@@ -690,14 +696,14 @@ def do_check_update(repo_in=None, mode=None):
             html_new = nmin <= NATIVE_V and v > cur and v > bad
             if not html_new:
                 if prog_new:
-                    return {"ok": True, "state": "none", "v": cur, "msg": prog_msg}
+                    return P({"ok": True, "state": "none", "v": cur, "msg": prog_msg})
                 if nmin > NATIVE_V:
-                    return {"ok": True, "state": "none", "v": cur, "msg": need_msg}
+                    return P({"ok": True, "state": "none", "v": cur, "msg": need_msg})
                 if v <= cur:
                     return {"ok": True, "state": "none", "v": cur, "msg": "Estás al día (versión %d)." % cur}
                 return {"ok": True, "state": "none", "v": cur, "msg": "La versión %d falló antes. Esperando una más nueva." % v}
-            return {"ok": True, "state": "available", "v": max(v, cur), "cur": cur,
-                    "notes": _clean_notes(meta.get("notes")), "restart": False, "staged": staged >= v}
+            return P({"ok": True, "state": "available", "v": max(v, cur), "cur": cur,
+                      "notes": _clean_notes(meta.get("notes")), "restart": False, "staged": staged >= v})
 
         def fin(d):
             # si ademas hay un programa nuevo, solo se avisa (el usuario lo descarga a mano de GitHub)
@@ -706,7 +712,7 @@ def do_check_update(repo_in=None, mode=None):
                     d = dict(d, msg=((d.get("msg") or "") + " " + prog_msg).strip())
                 elif d.get("state") == "none":
                     d = dict(d, msg=prog_msg)
-            return d
+            return P(d)
 
         if nmin > NATIVE_V:
             # esta pantalla necesita un programa mas nuevo: no se aplica hasta que el .exe se actualice
@@ -744,6 +750,12 @@ def do_check_update(repo_in=None, mode=None):
         return {"ok": False, "state": "error", "v": cur, "msg": str(e)}
     except Exception as e:
         return {"ok": False, "state": "error", "v": cur, "msg": "No se pudo actualizar: " + str(e)}
+
+
+def _pc_user():
+    """Usuario propio de esta PC en el MikroTik (gax-nombredelpc), para no pisar la clave del «gax» de otra PC."""
+    h = re.sub(r"[^a-z0-9]", "", (socket.gethostname() or "").lower())[:12] or "pc"
+    return "gax-" + h
 
 
 class Api:
@@ -874,7 +886,10 @@ class Api:
         }
 
     def setup_router(self, d):
-        """Asistente: con el usuario de Winbox crea el usuario «gax», activa el API y guarda las claves nuevas."""
+        """Asistente: con el usuario de Winbox crea el usuario de Gax, activa el API y guarda las claves nuevas.
+        - Si ya existe el usuario «gax» (de otra PC o del celular) NO se le cambia la clave: se crea uno propio de esta PC.
+        - Si el usuario que escribieron ya es uno de Gax (gax o gax-...), solo se comprueba y se guarda.
+        - Cada paso que falla dice cual fue, en vez de un error generico."""
         d = d or {}
         c = dict(load_cfg())
         c["host"] = str(d.get("host") or c["host"]).strip()
@@ -882,11 +897,67 @@ class Api:
         c["pass"] = str(d.get("pass") or "")
         gp = str(d.get("gpass") or "")
         if not re.match(r"^[A-Za-z0-9]{8,32}$", gp):
-            return {"ok": False, "msg": "Clave generada invalida"}
+            return {"ok": False, "msg": "Clave generada invalida", "user": "gax"}
+
+        def fail(msg, user="gax"):
+            return {"ok": False, "msg": msg, "user": user}
+
+        def finish(user, pw):
+            """Guarda la cuenta (aqui, a veces, fallaba al escribir config.json) y reinicia la sincronizacion."""
+            try:
+                nc = load_cfg()
+                if _signed(nc):
+                    adopt(nc)  # anota la cuenta que tenia antes, para poder volver a ella
+                nc.pop("out", None)
+                nc.update({"host": c["host"], "port": c["port"], "user": user, "pass": pw})
+                adopt(nc)
+                save_cfg(nc)
+            except Exception as e:
+                return fail("El usuario quedo listo en el MikroTik, pero no pude guardar la configuracion en esta PC (" + str(e) + "). "
+                            "Copia la carpeta de Gax a un lugar donde puedas escribir.", user)
+            with _lock:
+                drop_conn()
+            _reset_sync()
+            return {"ok": True, "msg": "Listo", "user": user}
+
+        def check(user, pw):
+            """Prueba entrar con ese usuario; reintenta porque el MikroTik tarda un instante en aceptar un usuario nuevo."""
+            t = dict(c, user=user, **{"pass": pw})
+            err = None
+            for k in range(3):
+                try:
+                    a = connect(t)
+                    try:
+                        next(iter(a.path("system", "identity")), None)  # que de verdad pueda leer
+                    finally:
+                        a.close()
+                    c["port"] = t["port"]
+                    return None
+                except Exception as e:
+                    err = e
+                    time.sleep(1.2)
+            return err
+
+        # 1) cuenta de Gax ya guardada en esta PC para este MikroTik: se reutiliza tal cual
+        for a in _accts(load_cfg()):
+            if _hkey(a) == _hkey(c) and _ukey(a).startswith("gax") and a.get("pass") and a.get("user") != c["user"]:
+                if check(a["user"], a["pass"]) is None:
+                    c["user"], c["pass"] = a["user"], a["pass"]
+                    return finish(a["user"], a["pass"])
+
+        # 2) escribieron un usuario de Gax (p. ej. «gax» y su clave, porque ya lo crearon en otra PC): solo se guarda
+        if c["user"].lower().startswith("gax"):
+            e = check(c["user"], c["pass"])
+            if e is not None:
+                return fail(why(e), c["user"])
+            return finish(c["user"], c["pass"])
+
+        # 3) con un usuario del grupo full se crea el de Gax
         try:
             api = connect(c)
         except Exception as e:
-            return {"ok": False, "msg": why(e)}
+            return fail(why(e))
+        name = "gax"
         try:
             try:
                 for it in list(api.path("ip", "service")):
@@ -894,46 +965,46 @@ class Api:
                         api.path("ip", "service").update(**{".id": it[".id"], "disabled": False})
             except Exception:
                 pass  # solo sirve para el celular; no es critico
-            grp = api.path("user", "group")
+            try:
+                users = list(api.path("user"))
+                groups = list(api.path("user", "group"))
+            except Exception as e:
+                return fail("Entre al MikroTik, pero ese usuario no puede ver los usuarios (debe ser del grupo full). "
+                            "Si ya existe un usuario «gax», escribe gax y su clave en Usuario y Clave. Detalle: " + why(e))
             gname = "gax"
-            if not any(g.get("name") == "gax" for g in list(grp)):
+            if not any(g.get("name") == "gax" for g in groups):
+                last = None
                 for pol in ("read,write,api,rest-api,policy,test", "read,write,api,policy,test"):
                     try:
-                        grp.add(name="gax", policy=pol)
+                        api.path("user", "group").add(name="gax", policy=pol)
+                        last = None
                         break
-                    except Exception:
-                        continue
+                    except Exception as e:
+                        last = e
+                if last is not None:
+                    gname = "full"  # no deja crear el grupo (o es otra version de RouterOS): se usa full
+            names = {u.get("name") for u in users}
+            if "gax" in names:
+                # ya hay un «gax» (otra PC o el celular): NO se le toca la clave, esta PC usa el suyo
+                name = _pc_user()
+            ex = [u for u in users if u.get("name") == name]
+            try:
+                if ex:
+                    api.path("user").update(**{".id": ex[0][".id"], "password": gp, "group": gname})
                 else:
-                    gname = "full"
-            us = api.path("user")
-            ex = [u for u in list(us) if u.get("name") == "gax"]
-            if ex:
-                us.update(**{".id": ex[0][".id"], "password": gp, "group": gname})
-            else:
-                us.add(name="gax", password=gp, group=gname)
-        except Exception as e:
-            return {"ok": False, "msg": "Conecte, pero ese usuario no puede crear usuarios (debe ser del grupo full): " + why(e)}
+                    api.path("user").add(name=name, password=gp, group=gname)
+            except Exception as e:
+                return fail("No pude crear el usuario «" + name + "»: " + why(e) + ". Casi siempre es porque el usuario con el que entraste no es del grupo full. "
+                            "Si ya existe un usuario «gax», escribe gax y su clave en Usuario y Clave.", name)
         finally:
             try:
                 api.close()
             except Exception:
                 pass
-        c["user"], c["pass"] = "gax", gp
-        try:
-            connect(c).close()
-        except Exception as e:
-            return {"ok": False, "msg": why(e)}
-        nc = load_cfg()
-        if _signed(nc):
-            adopt(nc)  # anota la cuenta que tenia antes, para poder volver a ella
-        nc.pop("out", None)
-        nc.update({"host": c["host"], "port": c["port"], "user": "gax", "pass": gp})
-        adopt(nc)
-        save_cfg(nc)
-        with _lock:
-            drop_conn()
-        _reset_sync()
-        return {"ok": True, "msg": "Listo"}
+        e = check(name, gp)
+        if e is not None:
+            return fail("Cree el usuario «" + name + "», pero no pude entrar con el: " + why(e), name)
+        return finish(name, gp)
 
     def put_config(self, d):
         d = d or {}
@@ -1022,6 +1093,18 @@ class Api:
             drop_conn()
         _reset_sync()
         return {"ok": True}
+
+    def open_release(self):
+        """Abre en el navegador la pagina de descarga del programa nuevo (solo la de releases del repositorio configurado)."""
+        repo = str(load_cfg().get("repo") or "").strip()
+        if not REPO_RE.match(repo):
+            return {"ok": False}
+        try:
+            import webbrowser
+            webbrowser.open("https://github.com/%s/releases/latest" % repo)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)}
 
     def check_update(self, repo=None, mode=None):
         return do_check_update(repo, mode)

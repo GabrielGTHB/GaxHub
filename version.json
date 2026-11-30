@@ -1,13 +1,19 @@
 {
- "v": 33,
- "win": "f880299843a63cc78af735912433c8ba2bd0db1751b500c9a38d6f03067c45e9",
- "apk": "60161a8e899d4f638afd76747eb8f6d44b00ea759ab1721c0516270a539f1375",
- "native_min": 11,
+ "v": 34,
+ "win": "49a1b7a4e85c8ef4f8b528f24603eaa0958f5a361d6dfafc63f87100782be31a",
+ "apk": "a9a2e45d42ef0895cc22b29aa4fc6b14a46fc4b04aefc4ee43bfb15a07e770c4",
+ "native_min": 9,
  "notes": [
-  "Importar del MikroTik ahora tambi\u00e9n trae a los clientes PPPoE (PPP > Secrets), con su velocidad tomada del perfil, su IP y el comentario como nombre.",
-  "Requiere el programa de Windows actualizado (Gax.exe v11)."
+  "Importar del MikroTik tambi\u00e9n trae a los clientes PPPoE (PPP > Secrets), con su velocidad tomada del perfil, su IP y el comentario como nombre.",
+  "Conectar desde otra PC ya no cambia la clave del usuario \u00abgax\u00bb de la primera: cada PC usa el suyo, o entras con \u00abgax\u00bb y su clave y se guarda tal cual.",
+  "Si el usuario no se puede crear, ahora dice qu\u00e9 paso fall\u00f3, y el comando de Winbox ya no pisa la clave de otra PC.",
+  "Si hay un programa nuevo (Gax.exe) aparece un bot\u00f3n \u00abDescargar programa nuevo\u00bb que abre la p\u00e1gina de descarga.",
+  "Gax.exe v12 es opcional: con el programa viejo todo funciona igual, menos importar PPPoE y el asistente mejorado."
  ],
  "notes_apk": [
   "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
- ]
+ ],
+ "program": {
+  "v": 12
+ }
 }

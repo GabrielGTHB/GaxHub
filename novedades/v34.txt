@@ -1,0 +1,5 @@
+Importar del MikroTik también trae a los clientes PPPoE (PPP > Secrets), con su velocidad tomada del perfil, su IP y el comentario como nombre.
+Conectar desde otra PC ya no cambia la clave del usuario «gax» de la primera: cada PC usa el suyo, o entras con «gax» y su clave y se guarda tal cual.
+Si el usuario no se puede crear, ahora dice qué paso falló, y el comando de Winbox ya no pisa la clave de otra PC.
+Si hay un programa nuevo (Gax.exe) aparece un botón «Descargar programa nuevo» que abre la página de descarga.
+Gax.exe v12 es opcional: con el programa viejo todo funciona igual, menos importar PPPoE y el asistente mejorado.
