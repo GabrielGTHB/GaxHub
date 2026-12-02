@@ -178,3 +178,13 @@ NOVEDADES v37 (programa v14: portable)
 - IP, usuario y clave del MikroTik fuera de «Avanzado» (queda solo el puerto y el repositorio). La IP del cliente sale de «Mas datos».
 - Buscador: ignora tildes, busca por palabras sueltas en cualquier orden, encuentra telefonos con o sin espacios, avisa si un filtro
   o grupo esconde coincidencias y tiene atajos («/» o Ctrl+K). Tambien se aplico al buscador de acciones masivas y al de ARP.
+
+NOVEDADES v39 (programa v40)
+- Gax.exe ya no tiene el asistente «¿Dónde guardo tus datos?»: crea solo su carpeta «Gax-datos» y listo.
+- Importar clientes: eliges queues, PPPoE Secrets, conexiones activas o solo queues. Ahora trae a TODOS los PPP (sin filtrar por servicio ni estado).
+- Menu ⋯ > «Fecha de pago única»: misma fecha de pago para todos los clientes (o un grupo). Tambien se puede elegir al importar.
+- Nuevo cliente: «Traer del MikroTik» desde queues, PPP o los dos. Con el programa viejo, PPP solo funciona con PPPoE Secrets (actualiza a v40 para conexiones activas).
+- Se quito el APK del repositorio y de las releases.
+
+NOVEDADES v40 (programa v40)
+- Nuevo cliente: apartado «Crear usuario PPP en el MikroTik» (Name, Password, Service, Profile, Caller ID, Local/Remote Address, Comment). Crea el PPP Secret al guardar. Si ya existe, no lo toca.

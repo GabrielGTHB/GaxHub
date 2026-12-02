@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=38;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=40;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -480,6 +480,9 @@ if(u==='api/router/usage')return a.router_usage();
 if(u==='api/open_data')return typeof a.open_data==='function'?a.open_data():{ok:false};
 if(u==='api/change_data')return typeof a.change_data_dir==='function'?a.change_data_dir():{ok:false,msg:'Esta función necesita el programa de Windows actualizado (Gax.exe v14).'};
 if(u==='api/open_release')return typeof a.open_release==='function'?a.open_release():{ok:false};
+if(u==='api/router/ppp'){if(typeof a.router_ppp==='function')return a.router_ppp(body);if(body&&body.source==='secrets'&&a.router_pppoe)return a.router_pppoe();throw new Error('actualiza el programa de Windows (Gax.exe v40)')}
+if(u==='api/router/ppp_profiles'){if(typeof a.router_ppp_profiles!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v40)');return a.router_ppp_profiles()}
+if(u==='api/router/ppp_add'){if(typeof a.router_ppp_add!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v40)');return a.router_ppp_add(body)}
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
@@ -585,6 +588,17 @@ html body .wrap{max-width:1450px}
 .sc .gch{display:flex;flex-wrap:wrap;gap:6px}.sc .gch span{background:var(--s2);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600}.sc .gch i{font-style:normal;color:var(--m);margin-left:3px}
 .sc .syn{margin-left:0}
 </style>
+<style id="v39">
+.ppbox{margin-top:10px}.chk{display:flex;gap:8px;align-items:center;font-weight:600}.chk input{width:auto}.pp-f[hidden]{display:none}
+.fopt{font-style:normal;font-weight:500;color:var(--m);font-size:12px;margin-left:6px}
+.seg{display:flex;width:100%;box-sizing:border-box;gap:4px;padding:3px;background:var(--s2);border:1px solid var(--b);border-radius:12px;margin:4px 0 8px}
+.seg button{flex:1 1 0;white-space:nowrap;padding:7px 10px;border:0;background:transparent;box-shadow:none;font-size:13px;border-radius:9px;color:var(--m)}
+.seg button.on{background:var(--a);color:var(--at)}
+.fsrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fsrow input{flex:1 1 140px;min-width:0}
+#f-sl{width:100%;margin-top:8px;font-weight:500}
+@media (prefers-color-scheme:dark){.seg{background:var(--s2)}}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -628,6 +642,17 @@ html body .wrap{max-width:1450px}
 
 <div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
 <dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los PPPoE que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
+<dialog id="impd"><h2>Importar clientes</h2><p class="note">Trae del MikroTik a los clientes que todavía no están en Gax. Los que ya existen no se duplican.</p>
+<div class="opts"><div class="opt"><label for="imp-q">Simple queues</label><input type="checkbox" id="imp-q" checked></div>
+<div class="opt"><label for="imp-p">PPP</label><select id="imp-p"><option value="secrets">PPPoE Secrets (todos)</option><option value="active">Conexiones activas</option><option value="none">Ninguno, solo queues</option></select></div>
+<div class="opt"><label for="imp-d1">Una sola fecha de pago</label><input type="checkbox" id="imp-d1" onchange="impDate()"></div>
+<div class="opt" id="imp-dr" hidden><label for="imp-d">Pagado hasta</label><input type="date" id="imp-d"></div></div>
+<p class="note">«PPPoE Secrets» trae a todos los usuarios de PPP &gt; Secrets, estén activos o no. «Conexiones activas» trae a los que están conectados ahora (sirve si tus clientes no tienen secret, por ejemplo con RADIUS).</p>
+<div class="foot"><button onclick="$('impd').close()">Cancelar</button><button class="pri" onclick="impGo()">Buscar clientes</button></div></dialog>
+<dialog id="pdd"><h2>Fecha de pago única</h2><p class="note">Pone la misma fecha de «Pagado hasta» a todos tus clientes para que todos paguen el mismo día.</p>
+<div class="opts"><div class="opt"><label for="pd-d">Pagado hasta</label><input type="date" id="pd-d" oninput="pdInfo()"></div><div class="opt"><label for="pd-g">Clientes</label><select id="pd-g" onchange="pdInfo()"></select></div></div>
+<p class="note" id="pd-n"></p>
+<div class="foot"><button onclick="$('pdd').close()">Cancelar</button><button class="pri" onclick="pdGo()">Aplicar</button></div></dialog>
 <dialog id="autod"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="auto-on">Cortar solos a los vencidos</label><input type="checkbox" id="auto-on"></div><div class="opt"><label for="auto-g">Días de gracia</label><input id="auto-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div></div>
 <p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada 10 minutos). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="auto-s"></p>
 <div class="foot"><button onclick="$('autod').close()">Cancelar</button><button class="pri" onclick="autoSave()">Guardar</button></div></dialog>
@@ -635,7 +660,7 @@ html body .wrap{max-width:1450px}
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
 <button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
+<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -665,6 +690,11 @@ html body .wrap{max-width:1450px}
 <h2 id="ft">Nuevo cliente</h2>
 <p class="fd-lead" id="fd-lead">Llena estos datos y toca «Guardar». Lo demás es opcional.</p>
 <div class="g">
+<div class="full" id="f-src"><label>Traer del MikroTik <em class="fopt">opcional</em></label>
+<div class="seg" id="f-seg" role="group" aria-label="De dónde traer al cliente"><button type="button" data-v="q" class="on" onclick="srcMode('q')">Queues</button><button type="button" data-v="p" onclick="srcMode('p')">PPP</button><button type="button" data-v="b" onclick="srcMode('b')">Los dos</button></div>
+<div class="fsrow"><select id="f-pk" hidden aria-label="Qué PPP leer" onchange="srcMode(SRC.mode)"><option value="secrets">PPPoE Secrets</option><option value="active">Conexiones activas</option></select><input id="f-sq" placeholder="Buscar por nombre o IP…" autocomplete="off" oninput="srcPaint()" hidden><button type="button" class="sm" id="f-sb" onclick="srcLoad()">Cargar lista</button></div>
+<select id="f-sl" size="6" hidden aria-label="Clientes del MikroTik" onchange="srcPick()"></select>
+<small class="fh" id="f-sh">Elige uno de la lista y Gax llena nombre, queue, IP y velocidad. O escribe los datos tú.</small></div>
 <div class="full"><label for="f-name">Nombre del cliente</label><input id="f-name" autocomplete="off" placeholder="Ej. Juan Pérez" aria-describedby="e-name"><small class="fe" id="e-name"></small></div>
 <div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue" autocomplete="off" aria-describedby="h-queue e-queue"><small class="fh" id="h-queue">Escríbelo igual que aparece en Winbox.</small><small class="fe" id="e-queue"></small></div>
 <div class="full"><label for="f-ip">IP del cliente</label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="h-ip e-ip"><small class="fh" id="h-ip">Gax la usa para crear al cliente en el MikroTik.</small><small class="fe" id="e-ip"></small></div>
@@ -680,6 +710,19 @@ html body .wrap{max-width:1450px}
 <div class="full"><label for="f-group">Grupo</label><select id="f-group" style="width:100%" onchange="grpNew()"></select><input id="f-gnew" hidden placeholder="Nombre del nuevo grupo" maxlength="30" style="margin-top:6px"></div>
 </div>
 </details>
+<details id="f-pp" class="ppbox"><summary><span>Crear usuario PPP en el MikroTik <em>PPP &gt; Secrets</em></span></summary>
+<div class="g">
+<div class="full"><label class="chk"><input type="checkbox" id="pp-on" onchange="ppToggle()"> Crear el secret al guardar este cliente</label></div>
+<div class="full pp-f"><label class="chk"><input type="checkbox" id="pp-en" checked> Enabled</label></div>
+<div class="full pp-f"><label for="pp-cm">Comment</label><input id="pp-cm" autocomplete="off"></div>
+<div class="full pp-f"><label for="pp-nm">Name</label><input id="pp-nm" autocomplete="off" autocapitalize="off"></div>
+<div class="full pp-f"><label for="pp-pw">Password</label><input id="pp-pw" autocomplete="off"></div>
+<div class="pp-f"><label for="pp-sv">Service</label><select id="pp-sv" style="width:100%"><option>any</option><option>pppoe</option><option>l2tp</option><option>ovpn</option><option>pptp</option><option>sstp</option><option>async</option></select></div>
+<div class="pp-f"><label for="pp-pf">Profile</label><select id="pp-pf" style="width:100%"><option>default</option></select></div>
+<div class="full pp-f"><label for="pp-ci">Caller ID</label><input id="pp-ci" autocomplete="off"></div>
+<div class="pp-f"><label for="pp-la">Local Address</label><input id="pp-la" autocomplete="off" inputmode="decimal"></div>
+<div class="pp-f"><label for="pp-ra">Remote Address</label><input id="pp-ra" autocomplete="off" inputmode="decimal"></div>
+</div></details>
 <p id="ferr" class="fe ferr" role="alert" hidden></p>
 </div>
 <div class="foot sh-foot"><button type="button" onclick="document.getElementById('fd').close()">Cancelar</button><button type="button" class="pri" onclick="gxSaveForm()">Guardar cliente</button></div>
@@ -994,7 +1037,7 @@ const m='¿Borrar a '+c.name+'?'+(q?(shared?'\n\nOtro cliente usa la misma queue
 if(!confirm(m))return;clients=clients.filter(x=>x.id!==id);save();render();if(q&&!shared&&window.rsDel)rsDel(q,id)}
 const FK=['name','phone','ip','queue','down','up','price','paid'];
 function openForm(id){editId=id||null;const c=id?get(id):{name:'',phone:'',ip:'',queue:'',down:'',up:'',price:'',paid:addMonth(today())};
-$('ft').textContent=id?'Editar cliente':'Nuevo cliente';
+$('ft').textContent=id?'Editar cliente':'Nuevo cliente';$('f-src').hidden=!!id;if(!id){srcReset();ppReset()}$('f-pp').hidden=!!id;
 FK.forEach(k=>$('f-'+k).value=(k==='down'||k==='up')?(c[k]||''):(c[k]==null?'':c[k]));
 fillGF(c.group||'');$('ferr').hidden=true;$('fd').showModal()}
 function saveForm(){const v={};FK.forEach(k=>v[k]=$('f-'+k).value.trim());
@@ -1003,23 +1046,79 @@ v.down=+v.down;v.up=+v.up;v.price=+v.price||0;v.group=grpVal();
 if(clients.some(x=>x.id!==editId&&(x.queue||'').toLowerCase()===v.queue.toLowerCase())&&!confirm('Ya hay otro cliente con la queue «'+v.queue+'». ¿Guardar igual?'))return;
 if(editId){const o0=get(editId);if(o0.queue&&o0.queue!==v.queue&&window.RN)RN[editId]=RN[editId]||o0.queue;Object.assign(o0,v)}else{v.id=Date.now();v.cut=false;clients.push(v)}
 save();render();sfx('ok');$('fd').close()}
-function importQ(){Promise.all([fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})),fetch('api/router/pppoe').then(r=>r.json()).catch(e=>({error:String(e&&e.message||e)}))]).then(([d,pp])=>{
-const qs=d.error?[]:d.queues,ps=pp.error?[]:(pp.pppoe||[]);
-if(d.error&&pp.error){alert(d.error);return}
-const have={};clients.forEach(c=>have[c.queue.toLowerCase()]=c);
+function pppFetch(src){return fetch('api/router/ppp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:src})}).then(r=>r.json()).catch(e=>({error:String(e&&e.message||e)}))}
+function importQ(){$('imp-d').value=$('imp-d').value||addMonth(today());impDate();$('impd').showModal()}
+function impDate(){$('imp-dr').hidden=!$('imp-d1').checked}
+function impGo(){const o={q:$('imp-q').checked,p:$('imp-p').value,date:$('imp-d1').checked?$('imp-d').value:''};
+if(!o.q&&o.p==='none'){alert('Elige al menos una fuente: queues o PPP.');return}
+if($('imp-d1').checked&&!o.date){alert('Elige la fecha de pago que tendrán todos.');return}
+$('impd').close();importRun(o)}
+function importRun(o){const noQ={queues:[],skipped:0},noP={pppoe:[]};
+Promise.all([o.q?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):noQ,o.p!=='none'?pppFetch(o.p):noP]).then(([d,pp])=>{
+const qs=d.error?[]:(d.queues||[]),ps=pp.error?[]:(pp.pppoe||[]);
+if((o.q?!!d.error:true)&&(o.p!=='none'?!!pp.error:true)){alert((o.q&&d.error)||pp.error);return}
+const have={};clients.forEach(c=>have[(c.queue||'').toLowerCase()]=c);
 let filled=0;const seen={};
 const all=[];qs.forEach(q=>{seen[q.name.toLowerCase()]=1;all.push(q)});
 ps.forEach(p=>{const k=p.name.toLowerCase();if(seen[k])return;seen[k]=1;all.push({name:p.name,label:p.label,up:p.up,down:p.down,cut:false,ip:p.ip,pppoe:true,off:p.disabled})});
 all.forEach(q=>{const c=have[q.name.toLowerCase()];if(c&&!c.ip&&q.ip){c.ip=q.ip;filled++}});
 const nw=all.filter(q=>!have[q.name.toLowerCase()]);
-const nq=nw.filter(q=>!q.pppoe).length,np=nw.length-nq;
-const aviso=(d.error?'\n\nNo se pudieron leer las queues: '+d.error:'')+(pp.error?'\n\nPPPoE no disponible: '+pp.error:'');
-if(!nw.length){if(filled){save();render()}alert('No hay clientes nuevos para importar.'+(filled?' Se completó la IP de '+filled+' clientes.':'')+' Omitidas por no tener límite: '+(d.skipped||0)+aviso);return}
+const nq=nw.filter(q=>!q.pppoe).length,np=nw.length-nq,pn=o.p==='active'?'PPP activos':'PPP';
+const aviso=(o.q&&d.error?'\n\nNo se pudieron leer las queues: '+d.error:'')+(o.p!=='none'&&pp.error?'\n\nPPP no disponible: '+pp.error:'');
+if(!nw.length){if(filled){save();render()}alert('No hay clientes nuevos para importar.'+(filled?' Se completó la IP de '+filled+' clientes.':'')+(o.q?' Queues omitidas por no tener límite: '+(d.skipped||0):'')+aviso);return}
 const cut=nw.filter(q=>q.cut).length,sp=nw.filter(q=>q.pppoe&&!(q.down>0&&q.up>0)).length,off=nw.filter(q=>q.off).length;
-if(!confirm('Se encontraron '+nw.length+' clientes nuevos: '+nq+' queues y '+np+' PPPoE'+(cut?'\n- '+cut+' queues están cortadas a 1k y quedarán sin plan: después tendrás que ponerles su velocidad':'')+(sp?'\n- '+sp+' PPPoE no tienen velocidad en su perfil y quedarán sin plan':'')+(off?'\n- '+off+' PPPoE están desactivados en el MikroTik':'')+aviso+'\n\n¿Importarlos?')){if(filled){save();render()}return}
-const id=Date.now();
-nw.forEach((q,i)=>clients.push({id:id+i,name:q.label||q.name,phone:'',ip:q.ip||'',queue:q.name,down:q.cut?0:q.down,up:q.cut?0:q.up,price:0,paid:today(),cut:q.cut}));
-save();render();alert('Importados '+nw.length+' clientes ('+nq+' queues y '+np+' PPPoE). Revisa nombres, precios y fechas de pago.')})}
+if(!confirm('Se encontraron '+nw.length+' clientes nuevos: '+nq+' queues y '+np+' '+pn+(cut?'\n- '+cut+' queues están cortadas a 1k y quedarán sin plan: después tendrás que ponerles su velocidad':'')+(sp?'\n- '+sp+' PPP no tienen velocidad y quedarán sin plan':'')+(off?'\n- '+off+' PPP están desactivados en el MikroTik':'')+(o.date?'\n- Todos quedarán con fecha de pago '+fmtDate(o.date):'')+aviso+'\n\n¿Importarlos?')){if(filled){save();render()}return}
+snapBefore();const id=Date.now();
+nw.forEach((q,i)=>clients.push({id:id+i,name:q.label||q.name,phone:'',ip:q.ip||'',queue:q.name,down:q.cut?0:q.down,up:q.cut?0:q.up,price:0,paid:o.date||today(),cut:q.cut}));
+save();render();alert('Importados '+nw.length+' clientes ('+nq+' queues y '+np+' '+pn+'). Revisa nombres, precios y fechas de pago.')})}
+/* ===== v39: fecha de pago única ===== */
+function openOneDate(){const g=$('pd-g');g.innerHTML=gOpts();g.value='*';if(!$('pd-d').value)$('pd-d').value=addMonth(today());pdInfo();$('pdd').showModal()}
+function pdList(){const g=$('pd-g').value;return clients.filter(c=>g==='*'||(c.group||'')===g)}
+function pdInfo(){const d=$('pd-d').value,L=pdList(),n=d?L.filter(c=>c.paid!==d).length:0;$('pd-n').textContent=!d?'Elige la fecha.':(n?n+' de '+L.length+' clientes cambiarán a «Pagado hasta '+fmtDate(d)+'».':'Todos esos clientes ya tienen esa fecha.')}
+async function pdGo(){const d=$('pd-d').value,L=pdList().filter(c=>c.paid!==d);if(!d||!L.length)return;
+if(!await ask('Fecha de pago única',L.length+(L.length>1?' clientes quedarán':' cliente quedará')+' pagados hasta el '+fmtDate(d)+'. Cada pago que registres les suma un mes, así seguirán pagando el mismo día. No se corta ni reactiva a nadie.','Aplicar a todos'))return;
+$('pdd').close();snapBefore();L.forEach(c=>{c.paid=d});save();render();sfx('ok')}
+
+/* ===== v39: nuevo cliente desde queues o PPP ===== */
+let SRC={mode:'q',items:[],shown:[]};
+const sNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function srcReset(){SRC={mode:'q',items:[],shown:[]};$('f-sq').value='';srcMode('q')}
+function srcMode(v){SRC.mode=v;SRC.items=[];SRC.shown=[];document.querySelectorAll('#f-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+$('f-pk').hidden=v==='q';$('f-sl').hidden=true;$('f-sq').hidden=true;$('f-sb').textContent='Cargar lista';
+$('f-sh').textContent=v==='q'?'Trae las simple queues que todavía no son clientes.':v==='p'?'Trae a los usuarios PPP que todavía no son clientes.':'Trae las queues y los usuarios PPP que todavía no son clientes.'}
+async function srcLoad(){const m=SRC.mode;$('f-sh').textContent='Leyendo el MikroTik…';$('f-sb').disabled=true;
+try{const [d,pp]=await Promise.all([m!=='p'?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):{queues:[]},m!=='q'?pppFetch($('f-pk').value):{pppoe:[]}]);
+const bq=m!=='p'&&d.error,bp=m!=='q'&&pp.error;
+if((m==='q'&&bq)||(m==='p'&&bp)||(m==='b'&&bq&&bp)){$('f-sh').textContent=(bq?d.error:pp.error);return}
+const have={};clients.forEach(c=>have[(c.queue||'').toLowerCase()]=1);const seen={},L=[];
+(d.queues||[]).forEach(q=>{seen[q.name.toLowerCase()]=1;L.push({kind:'Queue',name:q.name,label:'',ip:q.ip||'',up:q.up,down:q.down,cut:!!q.cut})});
+(pp.pppoe||[]).forEach(p=>{const k=p.name.toLowerCase();if(seen[k])return;seen[k]=1;L.push({kind:'PPP',name:p.name,label:p.label||'',ip:p.ip||'',up:p.up,down:p.down,cut:false})});
+SRC.items=L.filter(x=>!have[x.name.toLowerCase()]).sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true}));
+$('f-sq').hidden=false;$('f-sb').textContent='Volver a cargar';srcPaint(true);
+if(bq||bp)$('f-sh').textContent+=' ('+(bq?'No se pudieron leer las queues':'No se pudieron leer los PPP')+')'}
+finally{$('f-sb').disabled=false}}
+function srcPaint(first){const t=sNorm($('f-sq').value).split(' ').filter(Boolean),l=$('f-sl');
+const L=SRC.items.filter(x=>{const h=sNorm(x.name+' '+x.label+' '+x.ip);return t.every(w=>h.indexOf(w)>=0)});SRC.shown=L.slice(0,300);
+l.innerHTML=SRC.shown.map((x,i)=>'<option value="'+i+'">'+esc(x.name+(x.label?' · '+x.label:'')+(x.ip?' · '+x.ip:'')+' · '+(x.down>0?x.down+'↓/'+x.up+'↑':'sin plan')+' · '+x.kind)+'</option>').join('');
+l.hidden=!SRC.shown.length;
+if(first||$('f-sq').value)$('f-sh').textContent=SRC.items.length?(L.length?'Hay '+L.length+' disponibles'+(L.length>300?' (se muestran 300, usa el buscador)':'')+'. Toca uno para llenar el formulario.':'Ninguno coincide con la búsqueda.'):'No hay clientes nuevos en el MikroTik: todos ya están en Gax.'}
+function srcPick(){const x=SRC.shown[+$('f-sl').value];if(!x)return;
+const set=(k,v)=>{$('f-'+k).value=v;$('f-'+k).removeAttribute('aria-invalid');const m=$('e-'+k);if(m)m.textContent=''};
+set('name',x.label||x.name);set('queue',x.name);set('ip',x.ip||'');
+if(!x.cut&&x.down>0)set('down',x.down);if(!x.cut&&x.up>0)set('up',x.up);
+$('f-sh').textContent='Datos de «'+x.name+'» cargados. '+(x.down>0&&x.up>0&&!x.cut?'Revisa y toca «Guardar cliente».':'No trae velocidad: escríbela antes de guardar.')}
+
+/* ===== v40: crear PPP secret ===== */
+let PPL=0;
+function ppToggle(){const on=$('pp-on').checked;document.querySelectorAll('#f-pp .pp-f').forEach(e=>e.hidden=!on);
+if(on){if(!$('pp-nm').value)$('pp-nm').value=$('f-queue').value;if(!$('pp-cm').value)$('pp-cm').value=$('f-name').value;if(!$('pp-ra').value)$('pp-ra').value=$('f-ip').value;
+if(!PPL){PPL=1;fetch('api/router/ppp_profiles').then(r=>r.json()).catch(()=>({})).then(d=>{if(d&&d.profiles&&d.profiles.length){$('pp-pf').innerHTML=d.profiles.map(p=>'<option>'+esc(p)+'</option>').join('');if(d.profiles.indexOf('default')>=0)$('pp-pf').value='default'}else PPL=0})}}}
+function ppReset(){$('pp-on').checked=false;['cm','nm','pw','ci','la','ra'].forEach(k=>$('pp-'+k).value='');$('pp-en').checked=true;$('pp-sv').value='any';$('f-pp').open=false;ppToggle()}
+async function ppCreate(){if(!$('pp-on').checked||$('f-src').hidden)return true;
+const nm=$('pp-nm').value.trim();if(!nm){$('ferr').textContent='Escribe el Name del usuario PPP.';$('ferr').hidden=false;$('f-pp').open=true;return false}
+let r;try{r=await fetch('api/router/ppp_add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:$('pp-en').checked,comment:$('pp-cm').value,name:nm,password:$('pp-pw').value,service:$('pp-sv').value,caller_id:$('pp-ci').value,profile:$('pp-pf').value,local:$('pp-la').value,remote:$('pp-ra').value})}).then(x=>x.json())}catch(e){r={ok:false,error:String(e&&e.message||e)}}
+if(!r||!r.ok){$('ferr').textContent='No se creó el usuario PPP: '+((r&&r.error)||'error')+'. El cliente no se guardó.';$('ferr').hidden=false;$('f-pp').open=true;sfx('err');return false}
+if(r.exists)toast('El usuario PPP «'+nm+'» ya existía en el MikroTik; no se cambió.');return true}
 let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);
@@ -1913,6 +2012,7 @@ sfx('err');$('f-'+er[0][0]).focus();return}
 var qv=g('queue').toLowerCase();
 if(clients.some(function(x){return x.id!==editId&&(x.queue||'').toLowerCase()===qv})){
 if(!await ask('Esa queue ya la usa otro cliente','«'+g('queue')+'» ya está en otro cliente. Si guardas igual, al cortar o activar a uno también se cortará o activará al otro.','Guardar igual'))return}
+if(!(await ppCreate()))return;
 var oc=window.confirm;window.confirm=function(){return true};try{window.saveForm()}finally{window.confirm=oc}}
 $('fd').addEventListener('input',function(e){var t=e.target;if(t.id&&t.id.indexOf('f-')===0){t.removeAttribute('aria-invalid');var m=$('e-'+t.id.slice(2));if(m)m.textContent=''}});
 $('fd').addEventListener('close',function(){if($('cf').open)cfRender(true)});

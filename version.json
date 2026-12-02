@@ -1,16 +1,15 @@
 {
- "v": 38,
- "win": "0a1d22513c470180f77c58c2d78df0376734dedabcdb9f063ef1ebe5240c7318",
- "apk": "c23a82144c2666c06e802d1e85d981026d85e2bbcd17efb315d0e77022a4b2e6",
+ "v": 40,
+ "win": "ce52a3de49c5e8f3928b26a2c8d523fdcabcd28af9d4dda3963d1b7bb2c8d4d9",
+ "apk": "fa970e5469d1b8e1cad9d72059baaf7c8ff31388232785923f35b87ee972ef35",
  "native_min": 9,
  "notes": [
-  "Cambio: el panel de al lado del programa ahora solo trae lo esencial: conexi\u00f3n con el MikroTik, sincronizaci\u00f3n y cortes autom\u00e1ticos. El resto sigue en \u00abAjustes\u00bb y en el men\u00fa \u22ef.",
-  "Nuevo: bot\u00f3n \u00abPrivacidad\u00bb al lado de \u00abNuevo cliente\u00bb para ocultar o mostrar nombres, tel\u00e9fonos, IPs, consumo y montos de un toque (muestra un punto cuando hay algo oculto)."
+  "Nuevo: en \u00abNuevo cliente\u00bb hay un apartado \u00abCrear usuario PPP en el MikroTik\u00bb (como el panel de Winbox) que crea el PPP Secret al guardar. Necesita el programa v40."
  ],
  "notes_apk": [
   "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
  ],
  "program": {
-  "v": 14
+  "v": 40
  }
 }

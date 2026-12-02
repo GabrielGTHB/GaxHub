@@ -38,8 +38,8 @@ def _migrate_data(src, dst):
         pass  # si algo no se pudo copiar, el programa arranca igual (como instalacion nueva)
 
 
-DATA_FOLDER = "Gax-datos"      # carpeta propia que Gax crea dentro de la ubicacion que elijas
-PTR_NAME = "gax-datos.txt"     # recuerda la ubicacion elegida; vive junto a Gax.exe (asi el programa es portable)
+DATA_FOLDER = "Gax-datos"      # carpeta propia que Gax crea solo, junto a Gax.exe
+PTR_NAME = "gax-datos.txt"     # solo existe si cambias la carpeta de datos desde Ajustes; vive junto a Gax.exe
 _DATA_RE = r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json"
 
 
@@ -117,80 +117,11 @@ def _write_ptr(exe_dir, d):
         return False
 
 
-def _alert(text):
-    try:
-        import ctypes
-        ctypes.windll.user32.MessageBoxW(0, text, "Gax", 0x10)
-    except Exception:
-        pass
-
-
-def _ask_folder(default_parent, found_old):
-    """Ventana inicial: pregunta donde guardar los datos. Devuelve la carpeta elegida, o None si cierra la ventana."""
-    try:
-        import tkinter as tk
-        from tkinter import ttk, filedialog
-        root = tk.Tk()
-    except Exception:
-        return default_parent  # sin ventana disponible: se usa la carpeta sugerida
-    out = {"p": None}
-    root.title("Gax · ¿Dónde guardo tus datos?")
-    root.resizable(False, False)
-    var = tk.StringVar(value=default_parent)
-    dest = tk.StringVar()
-    ttk.Label(root, text="Gax es portable: no se instala.", font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=16, pady=(14, 2))
-    msg = ("Elige la carpeta donde quieres guardar tus clientes y ajustes.\n"
-           "Gax crea adentro su propia carpeta «%s», así no deja archivos sueltos en la que elijas." % DATA_FOLDER)
-    if found_old:
-        msg += "\n\nEncontré datos de una versión anterior: se copiarán a la carpeta nueva (los originales no se borran)."
-    ttk.Label(root, text=msg, justify="left", wraplength=470).pack(anchor="w", padx=16)
-    row = ttk.Frame(root)
-    row.pack(fill="x", padx=16, pady=(12, 2))
-    ent = ttk.Entry(row, textvariable=var, width=54)
-    ent.pack(side="left", fill="x", expand=True)
-
-    def browse():
-        cur = var.get().strip()
-        p = filedialog.askdirectory(initialdir=cur if os.path.isdir(cur) else default_parent,
-                                    title="Elige la carpeta donde guardar los datos", parent=root)
-        if p:
-            var.set(os.path.normpath(p))
-
-    ttk.Button(row, text="Examinar…", command=browse).pack(side="left", padx=(8, 0))
-    ttk.Label(root, textvariable=dest, foreground="#555555", wraplength=470, justify="left").pack(anchor="w", padx=16, pady=(2, 0))
-
-    def upd(*_):
-        dest.set("Se guardará en: " + _target(var.get().strip() or default_parent))
-
-    var.trace_add("write", upd)
-    upd()
-
-    def ok(*_):
-        p = var.get().strip()
-        if p:
-            out["p"] = p
-            root.destroy()
-
-    btns = ttk.Frame(root)
-    btns.pack(fill="x", padx=16, pady=14)
-    ttk.Button(btns, text="Aceptar", command=ok).pack(side="right")
-    ttk.Button(btns, text="Salir", command=root.destroy).pack(side="right", padx=8)
-    root.protocol("WM_DELETE_WINDOW", root.destroy)
-    root.bind("<Return>", ok)
-    root.update_idletasks()
-    w, h = root.winfo_width(), root.winfo_height()
-    root.geometry("+%d+%d" % ((root.winfo_screenwidth() - w) // 2, (root.winfo_screenheight() - h) // 3))
-    root.attributes("-topmost", True)
-    root.lift()
-    ent.focus_set()
-    root.mainloop()
-    return out["p"]
-
-
 def _data_dir():
-    """Gax es portable: no usa AppData. La primera vez pregunta donde guardar sus datos (por defecto Descargas) y crea
-    ahi una carpeta propia (Gax-datos). La eleccion queda anotada en gax-datos.txt, junto a Gax.exe.
-    Lo que ya existia (junto al programa o en AppData\\Local\\Gax de versiones anteriores) se COPIA, nunca se borra."""
+    """Sin instalador ni preguntas: Gax.exe crea solo su carpeta «Gax-datos» junto al programa y guarda ahi todo.
+    Si junto al programa no se puede escribir (Archivos de programa, por ejemplo), usa %LOCALAPPDATA%\\Gax\\Gax-datos.
+    Lo que ya existia (junto al programa, en AppData\\Local\\Gax o en Descargas\\Gax-datos de versiones anteriores) se COPIA, nunca se borra.
+    Si ya habias elegido otra carpeta (gax-datos.txt junto a Gax.exe, o desde Ajustes), se respeta."""
     if not FROZEN:
         return HERE
     exe_dir = os.path.dirname(sys.executable)
@@ -198,20 +129,16 @@ def _data_dir():
     if d and _writable(d):
         return d
     la = os.environ.get("LOCALAPPDATA")
-    found = [x for x in (exe_dir, os.path.join(la, "Gax") if la else None) if x and _has_data(x)]
-    default_parent = os.path.dirname(d) if d else _downloads_dir()
-    while True:
-        parent = _ask_folder(default_parent, bool(found))
-        if not parent:
-            sys.exit(0)  # cerro la ventana: no hay donde guardar, Gax no abre
-        d = _target(parent)
-        if _writable(d):
-            break
-        _alert("No se puede guardar en esa carpeta:\n%s\n\nElige otra." % d)
-        default_parent = _downloads_dir()
-    for x in found:
-        _migrate_data(x, d)
-    _write_ptr(exe_dir, d)
+    d = os.path.join(exe_dir, DATA_FOLDER)
+    if not _writable(d):
+        d = os.path.join(la, "Gax", DATA_FOLDER) if la else os.path.join(os.path.expanduser("~"), "Gax", DATA_FOLDER)
+        _writable(d)
+    olds = [exe_dir, os.path.join(_downloads_dir(), DATA_FOLDER)]
+    if la:
+        olds += [os.path.join(la, "Gax"), os.path.join(la, "Gax", DATA_FOLDER)]
+    for x in olds:
+        if os.path.isdir(x) and _has_data(x):
+            _migrate_data(x, d)
     return d
 
 
@@ -718,7 +645,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 14
+NATIVE_V = 40
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -1492,12 +1419,78 @@ class Api:
         return {"queues": out, "skipped": skipped}
 
     def router_pppoe(self):
-        """Lee los clientes PPPoE (PPP > Secrets) con el plan de su Profile (rate-limit) y su IP."""
+        """Compatibilidad con pantallas anteriores: lee los PPP > Secrets."""
+        return self.router_ppp({"source": "secrets"})
+
+    def router_ppp_profiles(self):
+        """Nombres de los Profiles de PPP para elegirlos al crear un secret."""
+        try:
+            api = connect(load_cfg())
+        except Exception as e:
+            return {"error": "no se pudo conectar al MikroTik: " + why(e)}
+        try:
+            return {"profiles": [str(p.get("name")) for p in api.path("ppp", "profile") if p.get("name")]}
+        except Exception as e:
+            return {"error": "no se pudo leer los perfiles: " + str(e)}
+        finally:
+            api.close()
+
+    def router_ppp_add(self, d):
+        """Crea un PPP > Secret en el MikroTik (como el panel New PPP Secret de Winbox)."""
+        d = d or {}
+        name = str(d.get("name") or "").strip()
+        pw = str(d.get("password") or "")
+        if not name:
+            return {"ok": False, "error": "falta el nombre (usuario PPP)"}
+        service = str(d.get("service") or "any").lower()
+        if service not in ("any", "pppoe", "async", "l2tp", "ovpn", "pptp", "sstp", "isdn"):
+            service = "any"
+        kw = {"name": name, "password": pw, "service": service,
+              "disabled": "no" if d.get("enabled", True) else "yes"}
+        for src, dst in (("profile", "profile"), ("caller_id", "caller-id"), ("local", "local-address"),
+                         ("remote", "remote-address"), ("comment", "comment")):
+            v = str(d.get(src) or "").strip()
+            if v:
+                kw[dst] = v
+        try:
+            api = connect(load_cfg())
+        except Exception as e:
+            return {"ok": False, "error": "no se pudo conectar al MikroTik: " + why(e)}
+        try:
+            sec = api.path("ppp", "secret")
+            if any(str(r.get("name", "")).lower() == name.lower() for r in sec):
+                return {"ok": True, "exists": True}  # ya existe: no se toca ni se duplica
+            sec.add(**kw)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+        finally:
+            api.close()
+
+    def router_ppp(self, d=None):
+        """Lee los clientes PPP del MikroTik, TODOS sin filtrar por servicio ni por estado.
+        source = "secrets": PPP > Secrets (plan = rate-limit de su Profile; IP = remote-address o la de su sesion activa).
+        source = "active":  PPP > Active (las conexiones que estan arriba ahora, tengan o no secret, por ejemplo con RADIUS)."""
+        src = str((d or {}).get("source") or "secrets").lower()
+        if src not in ("secrets", "active"):
+            return {"pppoe": []}
         try:
             api = connect(load_cfg())
         except Exception as e:
             return {"error": "no se pudo conectar al MikroTik: " + why(e)}
         out = []
+
+        def plan(rl):
+            # rate-limit / max-limit = "rx/tx [burst...]": el primer bloque es subida/bajada
+            parts = (str(rl or "").split() or [""])[0].split("/")
+            up = to_bps(parts[0]) if parts[0] else None
+            down = (to_bps(parts[1]) if len(parts) > 1 else up) if up else None
+            return (round(up / 1e6, 2) if up else 0), (round(down / 1e6, 2) if down else 0)
+
+        def label(cm):
+            cm = str(cm or "").strip()
+            return cm[:60] if cm and not cm.startswith("[") else ""
+
         try:
             rates = {}
             for pr in api.path("ppp", "profile"):
@@ -1505,38 +1498,64 @@ class Api:
             active = {}
             try:
                 for ac in api.path("ppp", "active"):
-                    if ac.get("name") and ac.get("address"):
-                        active[str(ac["name"]).lower()] = ip_of(ac.get("address"))
-            except Exception:
-                pass  # sin permiso para ver las conexiones activas: se usa solo la IP del secret
-            for row in api.path("ppp", "secret"):
+                    if ac.get("name"):
+                        active[str(ac["name"]).lower()] = ac
+            except Exception as e:
+                if src == "active":
+                    return {"error": "no se pudo leer PPP > Active: " + str(e)}
+                # sin permiso para ver las conexiones activas: se usa solo la IP del secret
+            secrets = {}
+            try:
+                for row in api.path("ppp", "secret"):
+                    if row.get("name"):
+                        secrets[str(row["name"]).lower()] = row
+            except Exception as e:
+                if src == "secrets":
+                    return {"error": "no se pudo leer PPP > Secrets: " + str(e)}
+            if src == "secrets":
+                rows = list(secrets.values())
+            else:
+                rows = list(active.values())
+            dyn = {}
+            if src == "active":
+                try:  # plan de quien no tiene secret: la queue dinamica que crea el MikroTik para su sesion
+                    for q in api.path("queue", "simple").select("name", "max-limit", "dynamic"):
+                        if q.get("dynamic") in (True, "true", "yes"):
+                            dyn[str(q.get("name", "")).lower()] = str(q.get("max-limit", "") or "")
+                except Exception:
+                    pass
+            seen = set()
+            for row in rows:
                 name = str(row.get("name", "") or "")
-                if not name:
+                k = name.lower()
+                if not name or k in seen:
                     continue
-                if str(row.get("service", "any") or "any").lower() not in ("any", "pppoe"):
-                    continue  # ovpn, l2tp, sstp, pptp... no son clientes PPPoE
-                # rate-limit = "rx/tx [burst...]": el primer bloque es subida/bajada, igual que max-limit
-                rl = (rates.get(str(row.get("profile", "") or "").lower(), "") or "").split()
-                parts = rl[0].split("/") if rl else []
-                up = to_bps(parts[0]) if parts else None
-                down = (to_bps(parts[1]) if len(parts) > 1 else up) if parts else None
-                ip = ip_of(row.get("remote-address"))
-                if not IP_RE.match(ip):
-                    ip = active.get(name.lower(), "")  # remote-address vacio o es un pool: usa la IP de la sesion activa
-                cm = str(row.get("comment", "") or "").strip()
-                if cm.startswith(MARK):
-                    cm = ""
+                seen.add(k)
+                sec = secrets.get(k) or {}
+                ac = active.get(k) or {}
+                prof = str(sec.get("profile", "") or row.get("profile", "") or "")
+                up, down = plan(rates.get(prof.lower(), ""))
+                if not (up and down):
+                    for dn in ("<pppoe-%s>" % name, "<ppp-%s>" % name, "<l2tp-%s>" % name, "<ovpn-%s>" % name, "<sstp-%s>" % name, "<pptp-%s>" % name):
+                        if dyn.get(dn.lower()):
+                            up, down = plan(dyn[dn.lower()])
+                            break
+                ip = ip_of(sec.get("remote-address")) if src == "secrets" else ""
+                if not IP_RE.match(ip or ""):
+                    ip = ip_of(ac.get("address")) if ac.get("address") else ""
+                    if not IP_RE.match(ip or ""):
+                        ip = ""
+                cm = str(sec.get("comment", "") or "").strip()
                 out.append({
                     "name": name,
-                    "label": cm[:60] if cm and not cm.startswith("[") else "",
-                    "up": round(up / 1e6, 2) if up else 0,
-                    "down": round(down / 1e6, 2) if down else 0,
-                    "ip": ip,
-                    "profile": str(row.get("profile", "") or ""),
-                    "disabled": row.get("disabled") in (True, "true", "yes"),
+                    "label": "" if cm.startswith(MARK) else label(cm),
+                    "up": up, "down": down, "ip": ip, "profile": prof,
+                    "service": str(row.get("service", "") or sec.get("service", "") or ""),
+                    "disabled": sec.get("disabled") in (True, "true", "yes"),
+                    "active": k in active,
                 })
         except Exception as e:
-            return {"error": "no se pudo leer los PPPoE del MikroTik: " + str(e)}
+            return {"error": "no se pudo leer los PPP del MikroTik: " + str(e)}
         finally:
             api.close()
         return {"pppoe": out}
