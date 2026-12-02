@@ -34,9 +34,13 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 2. Cada release nueva es un archivo desconocido para Defender; la reputacion se gana con el tiempo y con descargas.
 3. Lo que mas reduce los avisos de forma duradera es **firmar el .exe** (certificado de firma de codigo, Azure Trusted Signing o SignPath para proyectos abiertos).
 
-## Celular
-- Ya no se publica ningun APK en las releases ni en el repo (se quito la carpeta `apk/`).
-- La app del celular sigue siendo `apk.html`, que se actualiza sola igual que arriba.
+## Celular (APK)
+- `apk/Gax.apk` es el instalador del celular y **debe estar siempre en la misma version que la PC**. Trae adentro `apk.html` (la pantalla) y la version base en `index.html` (`var B=`).
+- Cada vez que subas `GAX_V`, reconstruye y firma el APK con tu llave (el MISMO `gax-firma.p12`, si no el celular no lo instala encima del anterior):
+  `python tools/build_apk.py --p12 gax-firma.p12 --pass TU_CLAVE`   (necesita `pip install cryptography`)
+  Eso cambia `app.html` e `index.html` dentro de `apk/Gax.apk`, lo alinea y lo firma (v1 + v2).
+- Sube `apk/Gax.apk` junto con los html en el mismo commit. **Nunca subas el .p12 ni su clave** (el .gitignore ya ignora `*.p12`).
+- Aun asi la app del celular se sigue actualizando sola desde GitHub (`apk.html`); el APK nuevo solo sirve para instalar de cero ya en la ultima version.
 
 ## Archivos ocultos (los que empiezan con punto)
 `.github`, `.gitattributes` y `.gitignore` son carpetas/archivos ocultos. Al subir a GitHub desde la web, actívalos en tu explorador

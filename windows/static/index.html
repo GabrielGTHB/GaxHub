@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=43;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=44;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -643,13 +643,10 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 </div>
 
 <div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
-<dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los PPPoE que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
-<dialog id="impd"><h2>Importar clientes</h2><p class="note">Trae del MikroTik a los clientes que todavía no están en Gax. Los que ya existen no se duplican.</p>
-<div class="opts"><div class="opt"><label for="imp-q">Simple queues</label><input type="checkbox" id="imp-q" checked></div>
-<div class="opt"><label for="imp-p">PPP</label><select id="imp-p"><option value="secrets">PPPoE Secrets (todos)</option><option value="active">Conexiones activas</option><option value="none">Ninguno, solo queues</option></select></div>
-<div class="opt"><label for="imp-d1">Una sola fecha de pago</label><input type="checkbox" id="imp-d1" onchange="impDate()"></div>
+<dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los usuarios PPP que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button><button onclick="$('mkd').close();bulk('unimp')"><b>Quitar clientes de Gax</b><span>Los quita solo de Gax. No borra nada del MikroTik ni del PPP.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
+<dialog id="impd"><h2>Importar clientes</h2><p class="note">Trae del MikroTik las queues y los usuarios PPP que todavía no están en Gax. Los que ya existen no se duplican.</p>
+<div class="opts"><div class="opt"><label for="imp-d1">Una sola fecha de pago</label><input type="checkbox" id="imp-d1" onchange="impDate()"></div>
 <div class="opt" id="imp-dr" hidden><label for="imp-d">Pagado hasta</label><input type="date" id="imp-d"></div></div>
-<p class="note">«PPPoE Secrets» trae a todos los usuarios de PPP &gt; Secrets, estén activos o no. «Conexiones activas» trae a los que están conectados ahora (sirve si tus clientes no tienen secret, por ejemplo con RADIUS).</p>
 <div class="foot"><button onclick="$('impd').close()">Cancelar</button><button class="pri" onclick="impGo()">Buscar clientes</button></div></dialog>
 <dialog id="pdd"><h2>Fecha de pago única</h2><p class="note">Pone la misma fecha de «Pagado hasta» a todos tus clientes para que todos paguen el mismo día.</p>
 <div class="opts"><div class="opt"><label for="pd-d">Pagado hasta</label><input type="date" id="pd-d" oninput="pdInfo()"></div><div class="opt"><label for="pd-g">Clientes</label><select id="pd-g" onchange="pdInfo()"></select></div></div>
@@ -846,8 +843,8 @@ const LBLDIR={nombre:['A → Z','Z → A'],ip:['Menor a mayor','Mayor a menor'],
 if(!(sortBy in SORTS))sortBy='nombre';
 if(sortDir!==1&&sortDir!==-1)sortDir=1;
 function cmp(a,b){if(sortBy==='ip'){const ea=!a.ip,eb=!b.ip;if(ea!==eb)return ea?1:-1}return sortDir*(SORTS[sortBy](a,b)||0)||nm(a,b)}
-const cutItem=c=>({queue:c.queue,limit:'1k/1k'});
-const restoreItem=c=>({queue:c.queue,limit:c.up+'M/'+c.down+'M'});
+const cutItem=c=>({queue:c.queue,ip:c.ip||'',limit:'1k/1k'});
+const restoreItem=c=>({queue:c.queue,ip:c.ip||'',limit:c.up+'M/'+c.down+'M'});
 let putN=0;
 function save(){putN++;fetch('api/clients',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(clients)}).catch(()=>alert('No se pudo guardar: sin conexión con el servidor'));if(window.rsKick)rsKick()}
 function setF(f){filt=f;revealNext=true;render()}
@@ -985,6 +982,8 @@ function bdAll(v){bdList().forEach(c=>{if(v&&!bOff(c))bsel.add(c.id);else bsel.d
 function bdOver(){bsel.clear();bdList().forEach(c=>{if(status(c)!=='activo'&&!bOff(c))bsel.add(c.id)});bdRender()}
 $('bl').onchange=e=>{const i=e.target;if(i.dataset.id){i.checked?bsel.add(+i.dataset.id):bsel.delete(+i.dataset.id);bdCount()}};
 async function bdGo(){const sel=bdSel();if(!sel.length)return;
+if(bm==='unimp'){if(!await ask('Quitar '+sel.length+(sel.length>1?' clientes':' cliente')+' de Gax','Solo se quitan de Gax. No se borra nada del MikroTik: sus queues y usuarios PPP se quedan como están. Los puedes volver a importar cuando quieras.','Sí, quitar'))return;
+$('bd').close();snapBefore();const ids=new Set(sel.map(c=>c.id));clients=clients.filter(c=>!ids.has(c.id));ids.forEach(id=>{if(window.rsForget)rsForget(id)});save();render();sfx('del');toast(sel.length+(sel.length>1?' clientes quitados':' cliente quitado')+' de Gax. El MikroTik no se tocó.',6000);return}
 if(bm==='pay'){const d=sel.filter(c=>dupWarn(c));if(d.length&&!await ask('Posibles pagos repetidos',d.length+(d.length>1?' clientes ya tienen':' cliente ya tiene')+' un pago vigente: '+d.slice(0,4).map(c=>c.name).join(', ')+(d.length>4?'…':'')+'. ¿Registrarlos de todos modos?','Sí, registrar todos'))return}
 $('bd').close();const u={};sel.forEach(c=>u[c.id]=c.cut);
 if(bm==='pay'){const r=sel.filter(c=>doPay(c));sfx('payAll');save();render();
@@ -1011,7 +1010,7 @@ function gxClear(){$('q').value='';filt='todos';revealNext=true;render()}
 function gxEmpty(n){const e=$('empty');e.hidden=n>0;if(n>0)return;
 e.innerHTML=clients.length?'<div class="gx-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><b>No encontramos clientes</b><p>Prueba con otro nombre o quita el filtro para ver a todos.</p><div class="gx-ea"><button class="pri" onclick="gxClear()">Ver todos los clientes</button></div></div>':'<div class="gx-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><b>Aún no tienes clientes</b><p>Toca <b style="display:inline">＋</b> para agregar el primero, o trae los que ya tienes en tu MikroTik.</p><div class="gx-ea"><button class="pri" onclick="openForm()">＋ Agregar cliente</button><button onclick="importQ()">Traer del MikroTik</button></div></div>'}
 function openRowMenu(id,b){const c=get(id),m=$('rm');if(!c)return;if(!m.hidden&&m.dataset.id==String(id)){m.hidden=true;return}$('mm').hidden=true;m.dataset.id=id;
-m.innerHTML=`<button onclick="rmGo(()=>openHist(${id}))">Ver ficha y pagos</button><button onclick="rmGo(()=>openForm(${id}))">Editar datos</button>${c.hid?'':`<button onclick="rmGo(()=>toggleCut(${id}))">${c.cut?'Reactivar servicio':'Cortar servicio'}</button>`}<button onclick="rmGo(()=>toggleHid(${id}))">${c.hid?'Dejar de ocultar':'Ocultar cliente'}</button><button class="bad" onclick="rmGo(()=>del(${id}))">Borrar cliente</button>`;
+m.innerHTML=`<button onclick="rmGo(()=>openHist(${id}))">Ver ficha y pagos</button><button onclick="rmGo(()=>openForm(${id}))">Editar datos</button>${c.hid?'':`<button onclick="rmGo(()=>toggleCut(${id}))">${c.cut?'Reactivar servicio':'Cortar servicio'}</button>`}<button onclick="rmGo(()=>toggleHid(${id}))">${c.hid?'Dejar de ocultar':'Ocultar cliente'}</button><button onclick="rmGo(()=>unimport(${id}))">Quitar de Gax</button><button class="bad" onclick="rmGo(()=>del(${id}))">Borrar cliente</button>`;
 m.hidden=false;const r=b.getBoundingClientRect(),h=m.offsetHeight||190;m.style.right=Math.max(8,innerWidth-r.right)+'px';
 if(r.bottom+h+12>innerHeight){m.style.top='auto';m.style.bottom=(innerHeight-r.top+6)+'px'}else{m.style.bottom='auto';m.style.top=(r.bottom+6)+'px'}}
 function rmGo(f){$('rm').hidden=true;f()}
@@ -1038,14 +1037,14 @@ if(clients.some(x=>x.id!==editId&&(x.queue||'').toLowerCase()===v.queue.toLowerC
 if(editId){const o0=get(editId);if(o0.queue&&o0.queue!==v.queue&&window.RN)RN[editId]=RN[editId]||o0.queue;Object.assign(o0,v)}else{v.id=Date.now();v.cut=false;clients.push(v)}
 save();render();sfx('ok');$('fd').close()}
 function pppFetch(src){return fetch('api/router/ppp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:src})}).then(r=>r.json()).catch(e=>({error:String(e&&e.message||e)}))}
+function pppAll(){return Promise.all([pppFetch('secrets'),pppFetch('active')]).then(function(r){var a=r[0],b=r[1];if(a.error&&b.error)return {error:a.error};var seen={},L=[];(a.pppoe||[]).concat(b.pppoe||[]).forEach(function(p){var k=String(p.name||'').toLowerCase();if(!k||seen[k])return;seen[k]=1;L.push(p)});return {pppoe:L}})}
 function importQ(){$('imp-d').value=$('imp-d').value||addMonth(today());impDate();$('impd').showModal()}
 function impDate(){$('imp-dr').hidden=!$('imp-d1').checked}
-function impGo(){const o={q:$('imp-q').checked,p:$('imp-p').value,date:$('imp-d1').checked?$('imp-d').value:''};
-if(!o.q&&o.p==='none'){alert('Elige al menos una fuente: queues o PPP.');return}
+function impGo(){const o={q:true,p:'both',date:$('imp-d1').checked?$('imp-d').value:''};
 if($('imp-d1').checked&&!o.date){alert('Elige la fecha de pago que tendrán todos.');return}
 $('impd').close();importRun(o)}
 function importRun(o){const noQ={queues:[],skipped:0},noP={pppoe:[]};
-Promise.all([o.q?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):noQ,o.p!=='none'?pppFetch(o.p):noP]).then(([d,pp])=>{
+Promise.all([o.q?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):noQ,o.p!=='none'?pppAll():noP]).then(([d,pp])=>{
 const qs=d.error?[]:(d.queues||[]),ps=pp.error?[]:(pp.pppoe||[]);
 if((o.q?!!d.error:true)&&(o.p!=='none'?!!pp.error:true)){alert((o.q&&d.error)||pp.error);return}
 const have={};clients.forEach(c=>have[(c.queue||'').toLowerCase()]=c);
@@ -1054,7 +1053,7 @@ const all=[];qs.forEach(q=>{seen[q.name.toLowerCase()]=1;all.push(q)});
 ps.forEach(p=>{const k=p.name.toLowerCase();if(seen[k])return;seen[k]=1;all.push({name:p.name,label:p.label,up:p.up,down:p.down,cut:false,ip:p.ip,pppoe:true,off:p.disabled})});
 all.forEach(q=>{const c=have[q.name.toLowerCase()];if(c&&!c.ip&&q.ip){c.ip=q.ip;filled++}});
 const nw=all.filter(q=>!have[q.name.toLowerCase()]);
-const nq=nw.filter(q=>!q.pppoe).length,np=nw.length-nq,pn=o.p==='active'?'PPP activos':'PPP';
+const nq=nw.filter(q=>!q.pppoe).length,np=nw.length-nq,pn='PPP';
 const aviso=(o.q&&d.error?'\n\nNo se pudieron leer las queues: '+d.error:'')+(o.p!=='none'&&pp.error?'\n\nPPP no disponible: '+pp.error:'');
 if(!nw.length){if(filled){save();render()}alert('No hay clientes nuevos para importar.'+(filled?' Se completó la IP de '+filled+' clientes.':'')+(o.q?' Queues omitidas por no tener límite: '+(d.skipped||0):'')+aviso);return}
 const cut=nw.filter(q=>q.cut).length,sp=nw.filter(q=>q.pppoe&&!(q.down>0&&q.up>0)).length,off=nw.filter(q=>q.off).length;
@@ -1368,6 +1367,7 @@ else if(d.results.some(x=>x.action==='borrada'))toast('Queue borrada en el Mikro
 catch(e){if(show)toast('MikroTik: no se pudo borrar la queue ('+String(e&&e.message||'sin conexión')+'). Se reintentará.',true)}
 finally{dbusy=false}}
 window.rsDel=function(q,id){if(RS)delete RS[id];delete window.RN[id];store();if(DP.indexOf(q)<0)DP.push(q);dstore();dflush(true)};
+window.rsForget=function(id){if(RS)delete RS[id];delete window.RN[id];store()};
 setInterval(()=>{if(DP.length&&!document.hidden)dflush(false)},60000);
 window.rsRebase=function(oldL,newL){if(!RS)RS={};const o={};oldL.forEach(c=>{o[c.id]=JSON.stringify(Object.assign({},c,{ts:0}))});
 newL.forEach(c=>{if(o[c.id]!==JSON.stringify(Object.assign({},c,{ts:0})))RS[c.id]=rsig(c)});store()};
@@ -1439,7 +1439,10 @@ else if(PROGN!==(d.prog_v||1)){PROGN=d.prog_v||1;toast('Hay un programa nuevo de
 function openProg(){fetch('api/open_release',{method:'POST'}).then(r=>r.json()).catch(()=>null).then(r=>{if(!r||!r.ok)toast('Abre la página de Releases de tu repositorio en GitHub y baja Gax-windows.zip',9000)})}
 function updCheck(manual){UPDI.last=Date.now();const u=$('c-umsg');if(manual&&u)u.textContent='Buscando...';
 const req=manual?updReq('check',($('c-repo').value||'').trim()):updReq('check');
-return req.then(d=>{if(!d)return;progNote(d,manual);
+return req.then(d=>{if(!d)return;
+/* v44: el aviso de «programa nuevo» solo sale si la pantalla nueva NO funciona sin él; si ya estás en la última versión, no molesta */
+if(d.prog_url&&!/necesita actualizar el programa/.test(d.msg||'')){delete d.prog_url;delete d.prog_v;if(/programa nuevo/i.test(d.msg||''))d.msg='Estás al día (versión '+d.v+').';else if(d.msg)d.msg=d.msg.replace(/\s*Hay un programa nuevo[^]*$/,'').trim()}
+progNote(d,manual);
 if(d.state==='available'){if(u)u.textContent='Hay una versión nueva ('+d.v+').';if(manual||(!UPDI.open&&UPDI.skip!==d.v))updShow(d);return d}
 const m=d.state==='ready'?(d.msg||('Versión '+d.v+' lista. Se aplica al reabrir la app.')):(d.msg||'');
 if(u)u.textContent=m;if(d.state==='ready')toast(m,9000);else if(manual)toast(m,6000);return d}).catch(()=>{if(u)u.textContent='';if(manual)toast('No se pudo buscar actualizaciones')})}
@@ -1883,7 +1886,7 @@ return '<div class="cf-h"><span class="av" style="--h:'+hue(c.name)+'">'+esc(ini
 +'<div class="cf-acts">'+acts+'</div>'
 +'<div class="cf-sum"><div><span>Total pagado</span><b class="pr">'+mon$(tot)+'</b><small>'+(l.length?l.length+' pago'+(l.length>1?'s':''):'Sin pagos aún')+'</small></div><div'+(d<0&&pr?' class="debt"':'')+'><span>Deuda actual</span><b class="pr">'+debtV+'</b><small>'+esc(debtS)+'</small></div></div>'
 +'<h3 class="cf-h3">Pagos</h3>'+hl
-+'<div class="cf-danger"><button type="button" onclick="cfDelete()">Borrar cliente</button></div>'}
++'<div class="cf-danger"><button type="button" onclick="unimport(\'+c.id+\')">Quitar de Gax</button></div><div class="cf-danger"><button type="button" onclick="cfDelete()">Borrar cliente</button></div>'}
 
 function cfPay(c){
 var after=addMonth((c.paid||today())),pr=+c.price||0,w=dupWarn(c);
@@ -2224,6 +2227,13 @@ delete c.hid}
 var cf=document.getElementById('cf');if(cf&&cf.open)cf.close();
 save();render();sfx('ok')};
 if(typeof BK!=='undefined')Object.keys(BK).forEach(function(k){var f=BK[k].all;BK[k].all=function(c){return !c.hid&&f(c)}});
+</script>
+<script>
+window.unimport=async function(id){var c=get(id);if(!c)return;
+if(!await ask('¿Quitar a '+c.name+' de Gax?','Solo se quita de Gax. En el MikroTik no se borra nada: su queue y su usuario PPP se quedan como están. Lo puedes volver a importar cuando quieras.','Sí, quitar'))return;
+var cf=document.getElementById('cf');if(cf&&cf.open)cf.close();
+snapBefore();clients=clients.filter(function(x){return x.id!==id});if(window.rsForget)rsForget(id);save();render();sfx('del');toast('Quitado de Gax. El MikroTik no se tocó.',6000)};
+BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik: ni queues ni usuarios PPP.',cls:'r-cut',ok:function(n){return 'Quitar '+n+' cliente'+(n==1?'':'s')},all:function(c){return true},pre:function(c){return false},flag:function(c){return null}};
 </script>
 </body>
 </html>

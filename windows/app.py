@@ -320,6 +320,21 @@ def ip_of(t):
     return t[:-3] if t.endswith("/32") else t
 
 
+def _idnum(r):
+    try:
+        return int(str(r.get(".id", "")).lstrip("*"), 16)
+    except Exception:
+        return 1 << 60
+
+
+def _group(rows, name, ip):
+    """Queues estaticas del mismo cliente: mismo nombre (sin importar mayusculas ni espacios) o misma IP. La mas antigua va primero."""
+    n = str(name or "").strip().lower()
+    g = [r for r in rows if str(r.get("name", "")).strip().lower() == n or (ip and ip_of(r.get("target")) == ip)]
+    g.sort(key=_idnum)
+    return g
+
+
 def to_bps(s):
     m = re.match(r"^(\d+(?:\.\d+)?)([kKmMgG]?)$", str(s).strip())
     if not m:
@@ -874,11 +889,16 @@ class Api:
         try:
             q = api.path("queue", "simple")
             rows = {}
-            byip = {}
+            byip, dynn, dynip, low = {}, set(), set(), {}
             for r in q.select(".id", "name", "target", "max-limit", "comment", "dynamic"):
                 if r.get("name") and r["name"] not in rows:
                     rows[r["name"]] = r
+                if r.get("name") and r.get("dynamic") in (True, "true", "yes"):
+                    dynn.add(r["name"])
+                    if ip_of(r.get("target")):
+                        dynip.add(ip_of(r.get("target")))
                 if r.get("name") and r.get("dynamic") not in (True, "true", "yes"):
+                    low.setdefault(str(r["name"]).strip().lower(), r)
                     k = ip_of(r.get("target"))
                     if k and k not in byip:
                         byip[k] = r
@@ -897,7 +917,7 @@ class Api:
                         res["skip"] = True
                         continue
                     target = (ip if "/" in ip else ip + "/32") if ip else ""
-                    row = rows.get(name)
+                    row = rows.get(name) or low.get(name.lower())
                     if row is None and old and old != name and old in rows:
                         r2 = rows[old]
                         q.update(**{".id": r2[".id"], "name": name})
@@ -913,6 +933,10 @@ class Api:
                             r3["name"] = name
                             rows[name] = r3
                             row = r3
+                    if row is None and (limit.replace(" ", "") == "1k/1k" or name in dynn or (target and ip_of(target) in dynip)):
+                        res["error"] = "no se creo otra queue: ya tiene una o esta cortado"
+                        res["skip"] = True
+                        continue
                     if row is None:
                         if not target:
                             res["error"] = "sin IP: no se creo la queue en Winbox"
@@ -1371,32 +1395,49 @@ class Api:
             return {"results": results}
         try:
             queues = api.path("queue", "simple")
-            by = {}
-            for r in queues.select(".id", "name", "dynamic"):
-                if r.get("dynamic") in (True, "true", "yes") or not r.get("name"):
+            by, low, byip, dynn, dynip, srows = {}, {}, {}, set(), set(), []
+            for r in queues.select(".id", "name", "dynamic", "target"):
+                if not r.get("name"):
                     continue
+                k = ip_of(r.get("target"))
+                if r.get("dynamic") in (True, "true", "yes"):
+                    dynn.add(r["name"])
+                    if k:
+                        dynip.add(k)
+                    continue
+                srows.append(r)
                 by.setdefault(r["name"], []).append(r)
+                low.setdefault(str(r["name"]).strip().lower(), []).append(r)
+                if k and k not in byip:
+                    byip[k] = r
             for it in items:
                 name = str(it.get("queue", ""))
                 limit = str(it.get("limit", ""))
+                ip = ip_of(it.get("ip", ""))
                 res = {"queue": name, "limit": limit, "ok": False, "error": "", "dup": 0}
                 if not name or not LIMIT_RE.match(limit) or not all(float(p[:-1]) > 0 for p in limit.split("/")):
                     res["error"] = "datos invalidos"
                 else:
                     try:
-                        rows = by.get(name, [])
+                        rows = _group(srows, name, ip)
+                        same = bool(rows)
                         if not rows:
-                            res["error"] = "no existe una queue con ese nombre"
+                            if name in dynn or any(("<%s-%s>" % (t, name)) in dynn for t in ("pppoe", "ppp", "l2tp", "ovpn", "sstp", "pptp")) or (ip and ip in dynip):
+                                res["error"] = "su queue es dinamica (PPP) y no se puede cambiar; cambia el rate-limit del Profile del PPP"
+                            else:
+                                res["error"] = "no existe una queue con ese nombre ni con esa IP"
                         else:
                             queues.update(**{".id": rows[0][".id"], "max-limit": limit})
                             res["ok"] = True
-                            for extra in rows[1:]:
-                                try:
-                                    queues.remove(extra[".id"])
-                                    res["dup"] += 1
-                                except Exception:
-                                    pass
-                            del rows[1:]
+                            if same:
+                                for extra in rows[1:]:
+                                    try:
+                                        queues.remove(extra[".id"])
+                                        res["dup"] += 1
+                                        srows.remove(extra)
+                                    except Exception:
+                                        pass
+                                del rows[1:]
                     except Exception as e:
                         res["error"] = str(e)
                 results.append(res)

@@ -1,0 +1,3 @@
+El menú de importar es más simple: un solo botón «Importar clientes» que trae queues y PPP (secrets y activos) juntos.
+Ya no sale el aviso de «programa nuevo» cuando tu Gax está en la última versión; solo avisa si la versión nueva no funciona sin actualizar el programa.
+La app del celular (APK) ahora viene ya en la última versión, igual que la de PC.

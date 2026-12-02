@@ -1,23 +1,16 @@
 {
- "v": 43,
- "win": "3221e13ccad23a84746c538cd160069e4cdfa73337b8af8c2aced291272c9c35",
- "apk": "3d4eef18d1a6340f4d6ef8c63c5a122577532eadeefa91ae3be8ecfab57aaf73",
+ "v": 44,
+ "win": "0d4bd58d133b193022d917115368723361c13e6fc7e14ff6dd16cab907eff91b",
+ "apk": "4895c8f3193bfbc35ba10ca24a3eafd32baeffe3c229ec234b03b9ad82718808",
  "native_min": 9,
  "notes": [
-  "Al cobrar, la nueva fecha se cuenta desde el vencimiento: si venc\u00eda el 30/11 y cobras el 01/12, queda en 30/12.",
-  "Cortar deja una sola queue en 1k y borra las repetidas. Gax ya no crea una segunda queue para el mismo cliente.",
-  "La lista de clientes se ve m\u00e1s clara: estado, deuda, plan y precio bien separados.",
-  "El men\u00fa PPP es m\u00e1s simple y se parece a Secrets de Winbox: Nombre, Perfil e IP remota.",
-  "En Nuevo cliente se quit\u00f3 Queue y Ambos, y ya no se crea el usuario PPP en el MikroTik.",
-  "Nuevo: Ocultar cliente. Un cliente oculto no se cobra, no vence y nunca se corta. Se ve en el filtro \u00abOcultos\u00bb.",
-  "Programa v43: cortar actualiza solo una queue y borra las repetidas (baja el programa nuevo para que funcione en la PC)."
+  "El men\u00fa de importar es m\u00e1s simple: un solo bot\u00f3n \u00abImportar clientes\u00bb que trae queues y PPP (secrets y activos) juntos.",
+  "Ya no sale el aviso de \u00abprograma nuevo\u00bb cuando tu Gax est\u00e1 en la \u00faltima versi\u00f3n; solo avisa si la versi\u00f3n nueva no funciona sin actualizar el programa.",
+  "La app del celular (APK) ahora viene ya en la \u00faltima versi\u00f3n, igual que la de PC."
  ],
  "notes_apk": [
-  "Al cobrar, la nueva fecha se cuenta desde el vencimiento: si venc\u00eda el 30/11 y cobras el 01/12, queda en 30/12.",
-  "Cortar deja una sola queue en 1k y borra las repetidas. Gax ya no crea una segunda queue para el mismo cliente.",
-  "La lista de clientes se ve m\u00e1s clara: estado, deuda, plan y precio bien separados.",
-  "Nuevo men\u00fa PPP al crear un cliente, simple y como Secrets de Winbox: Nombre, Perfil e IP remota.",
-  "Nuevo: Ocultar cliente. Un cliente oculto no se cobra, no vence y nunca se corta. Se ve en el filtro \u00abOcultos\u00bb."
+  "La app ya viene en la \u00faltima versi\u00f3n: al instalar el APK nuevo no hace falta esperar ninguna actualizaci\u00f3n.",
+  "El men\u00fa de importar es m\u00e1s simple: un solo bot\u00f3n \u00abImportar clientes del MikroTik\u00bb que trae queues y PPP (secrets y activos) juntos."
  ],
  "program": {
   "v": 43
