@@ -43,13 +43,18 @@ jobs:
           Compress-Archive -Path windows/dist/Gax -DestinationPath Gax-windows.zip -Force
           $h = (Get-FileHash Gax-windows.zip -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path SHA256SUMS.txt -Value "$h  Gax-windows.zip" -Encoding ascii
-      - name: Publicar release (Gax-windows.zip)
+          if (Test-Path apk/Gax.apk) {
+            $ha = (Get-FileHash apk/Gax.apk -Algorithm SHA256).Hash.ToLower()
+            Add-Content -Path SHA256SUMS.txt -Value "$ha  Gax.apk" -Encoding ascii
+          } else { Write-Warning "No hay apk/Gax.apk en el repo: la release saldra sin APK. Subelo (git add -f apk/Gax.apk) y vuelve a lanzar." }
+      - name: Publicar release (Gax-windows.zip + Gax.apk)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             Gax-windows.zip
             SHA256SUMS.txt
+            apk/Gax.apk
       - name: Actualizar version.json
         shell: pwsh
         run: |
