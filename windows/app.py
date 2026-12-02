@@ -29,7 +29,7 @@ def _migrate_data(src, dst):
         if os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(dst)):
             return
         for n in os.listdir(src):
-            if re.fullmatch(r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json", n) and not os.path.exists(os.path.join(dst, n)):
+            if re.fullmatch(r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json|gax-prefs\.json", n) and not os.path.exists(os.path.join(dst, n)):
                 shutil.copy2(os.path.join(src, n), os.path.join(dst, n))
         v = os.path.join(src, "datos-ventana")
         if os.path.isdir(v) and not os.path.exists(os.path.join(dst, "datos-ventana")):
@@ -40,7 +40,7 @@ def _migrate_data(src, dst):
 
 DATA_FOLDER = "Gax-datos"      # carpeta propia que Gax crea solo, junto a Gax.exe
 PTR_NAME = "gax-datos.txt"     # solo existe si cambias la carpeta de datos desde Ajustes; vive junto a Gax.exe
-_DATA_RE = r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json"
+_DATA_RE = r"clientes(-\d+)?\.db|sin-cuenta\.db|config\.json|gax-prefs\.json"
 
 
 def _downloads_dir():
@@ -144,6 +144,7 @@ def _data_dir():
 
 DATA = _data_dir()
 DB = os.path.join(DATA, "clientes.db")
+PREFS_FILE = os.path.join(DATA, "gax-prefs.json")   # copia de la personalizacion (sobrevive aunque se borre el almacenamiento de la ventana)
 CFG = os.path.join(DATA, "config.json")
 DEFAULT = {"host": "192.168.88.1", "port": 8728, "user": "admin", "pass": "", "sync": True, "repo": "GabrielGTHB/GaxHub"}
 LIMIT_RE = re.compile(r"^\d+(\.\d+)?[kM]/\d+(\.\d+)?[kM]$")
@@ -552,6 +553,23 @@ class RouterRemote:
         except Exception:
             self.sc.add(name=name, source=source)
 
+    def get_named(self, name):
+        rows = self._find(name)
+        if not rows:
+            return None
+        try:
+            return json.loads(base64.b64decode(rows[0]["source"]).decode("utf-8"))
+        except Exception:
+            return None
+
+    def put_named(self, name, data):
+        b64 = base64.b64encode(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).decode("ascii")
+        rows = self._find(name)
+        if rows:
+            self.sc.update(**{".id": rows[0][".id"], "source": b64})
+        else:
+            self._add(name, b64)
+
     def get_meta(self):
         rows = self._find("gax-meta")
         if not rows:
@@ -660,7 +678,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 43
+NATIVE_V = 44
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -1373,6 +1391,39 @@ class Api:
             return {"error": "formato invalido"}
         SYNC.put([c for c in data if isinstance(c, dict) and "id" in c])
         kick_sync()
+        return {"ok": True}
+
+    def get_prefs(self):
+        """Personalizacion guardada: primero el archivo local, si no existe la copia del MikroTik (script gax-prefs)."""
+        try:
+            with open(PREFS_FILE, encoding="utf-8") as f:
+                d = json.load(f)
+            if isinstance(d, dict) and isinstance(d.get("prefs"), dict):
+                return {"ok": True, "data": d}
+        except (OSError, ValueError):
+            pass
+        try:
+            d = api_ctx(lambda r: r.get_named("gax-prefs"))
+            return {"ok": True, "data": d if isinstance(d, dict) else None}
+        except Exception:
+            return {"ok": False}
+
+    def put_prefs(self, d):
+        if not isinstance(d, dict) or not isinstance(d.get("prefs"), dict) or len(json.dumps(d)) > 60000:
+            return {"ok": False}
+        try:
+            tmp = PREFS_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False)
+            os.replace(tmp, PREFS_FILE)
+        except OSError:
+            return {"ok": False}
+        cfg = load_cfg()
+        if cfg.get("sync", True) and cfg.get("host"):
+            try:
+                api_ctx(lambda r: r.put_named("gax-prefs", d))
+            except Exception:
+                pass  # la copia local ya quedo; la del MikroTik se reintenta en el proximo cambio
         return {"ok": True}
 
     def sync_clients(self):

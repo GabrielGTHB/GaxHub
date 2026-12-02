@@ -1,0 +1,4 @@
+Importar clientes ahora te deja elegir qué traer: queues, PPP Secrets y/o PPP Active Connections (lo que marques queda guardado).
+Tu personalización (colores, tema, sonidos, animaciones, nombre) se respalda sola y se recupera si actualizas o reinstalas la app.
+Cortes automáticos mejorados: revisan cada minuto, puedes poner una hora mínima para cortar, reintentan solos si un corte falla y se pueden deshacer con «Deshacer último cambio».
+Cortes automáticos ahora también en el celular.

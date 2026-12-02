@@ -40,6 +40,7 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
   `python tools/build_apk.py --p12 gax-firma.p12 --pass TU_CLAVE`   (necesita `pip install cryptography`)
   Eso cambia `app.html` e `index.html` dentro de `apk/Gax.apk`, lo alinea y lo firma (v1 + v2).
 - Sube `apk/Gax.apk` junto con los html en el mismo commit. **Nunca subas el .p12 ni su clave** (el .gitignore ya ignora `*.p12`).
+- Si el APK "no se sube": revisa con `git status` / `git check-ignore -v apk/Gax.apk` (un ignore global con `*.apk` lo salta en silencio; el `.gitignore` del repo ya lo fuerza, y si hace falta usa `git add -f apk/Gax.apk`). Ademas la release de GitHub ahora adjunta `apk/Gax.apk` y lo lista en SHA256SUMS.txt.
 - Aun asi la app del celular se sigue actualizando sola desde GitHub (`apk.html`); el APK nuevo solo sirve para instalar de cero ya en la ultima version.
 
 ## Archivos ocultos (los que empiezan con punto)

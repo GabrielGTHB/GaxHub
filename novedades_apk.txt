@@ -1,2 +1,3 @@
-La app ya viene en la última versión: al instalar el APK nuevo no hace falta esperar ninguna actualización.
-El menú de importar es más simple: un solo botón «Importar clientes del MikroTik» que trae queues y PPP (secrets y activos) juntos.
+Importar clientes del MikroTik te deja elegir qué traer: queues, PPP Secrets y/o PPP Active Connections.
+Tu personalización se respalda sola en el MikroTik y se recupera si reinstalas la app.
+Nuevo: Cortes automáticos en el celular (Menú > Cortes automáticos), con hora mínima y reintentos.

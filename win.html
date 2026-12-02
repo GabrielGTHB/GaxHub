@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=44;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=45;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -494,6 +494,7 @@ if(u==='api/fail')return a.ui_fail();
 if(u==='api/check'){if(typeof a.check_router!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.check_router(body)}
 if(u==='api/setup')return typeof a.setup_router==='function'?a.setup_router(body):{ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/config')return m==='PUT'?a.put_config(body):a.get_config();
+if(u==='api/prefs')return m==='PUT'?(typeof a.put_prefs==='function'?a.put_prefs(body):{ok:false}):(typeof a.get_prefs==='function'?a.get_prefs():{ok:false});
 var NA={ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/accounts')return typeof a.list_accounts==='function'?a.list_accounts():NA;
 if(u==='api/account/switch')return typeof a.switch_account==='function'?a.switch_account(body):NA;
@@ -510,6 +511,7 @@ const TH=['auto','light','nieve','menta','lavanda','sepia','dark','oled','midnig
 (function(){const L='--ok:#15803d;--okb:#dcf5e4;--wn:#a16207;--wnb:#fdefc6;--bd:#b91c1c;--bdb:#fbe0e0',D='--ok:#6ee7a0;--okb:#11301f;--wn:#fbbf24;--wnb:#33280c;--bd:#fca5a5;--bdb:#3a1818';
 const st=document.createElement('style');st.textContent=NT.map(x=>':root[data-theme="'+x[0]+'"]{color-scheme:'+(x[9]?'dark':'light')+';--bg:'+x[1]+';--s:'+x[2]+';--s2:'+x[3]+';--t:'+x[4]+';--m:'+x[5]+';--b:'+x[6]+';--a:'+x[7]+';--at:'+x[8]+';'+(x[9]?D:L)+'}').join('');document.head.appendChild(st)})();
 const DEFP={wel:false,theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'aurora',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:true,vol:.55,pack:'cristal',btn:null,sort:'nombre',dir:1,astyle:'clasico'};
+let PREFS_FRESH=true;try{PREFS_FRESH=!localStorage.getItem('panelisp.prefs2')}catch(e){}
 let P=Object.assign({},DEFP);
 try{const s=JSON.parse(localStorage.getItem('panelisp.prefs2')||'{}');Object.assign(P,s);if(s.snd===false&&s.sndIntro===undefined){P.sndIntro=P.sndUi=P.hov=false}}catch(e){}
 if(!/^#[0-9a-f]{6}$/i.test(P.accent||''))P.accent='';
@@ -645,6 +647,7 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 <div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
 <dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los usuarios PPP que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button><button onclick="$('mkd').close();bulk('unimp')"><b>Quitar clientes de Gax</b><span>Los quita solo de Gax. No borra nada del MikroTik ni del PPP.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
 <dialog id="impd"><h2>Importar clientes</h2><p class="note">Trae del MikroTik las queues y los usuarios PPP que todavía no están en Gax. Los que ya existen no se duplican.</p>
+<div class="opts"><div class="opt"><label for="imp-q">Queues simples</label><input type="checkbox" id="imp-q" checked></div><div class="opt"><label for="imp-s">PPP · Secrets (usuarios)</label><input type="checkbox" id="imp-s" checked></div><div class="opt"><label for="imp-a">PPP · Active Connections (conectados ahora)</label><input type="checkbox" id="imp-a" checked></div></div>
 <div class="opts"><div class="opt"><label for="imp-d1">Una sola fecha de pago</label><input type="checkbox" id="imp-d1" onchange="impDate()"></div>
 <div class="opt" id="imp-dr" hidden><label for="imp-d">Pagado hasta</label><input type="date" id="imp-d"></div></div>
 <div class="foot"><button onclick="$('impd').close()">Cancelar</button><button class="pri" onclick="impGo()">Buscar clientes</button></div></dialog>
@@ -652,8 +655,8 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 <div class="opts"><div class="opt"><label for="pd-d">Pagado hasta</label><input type="date" id="pd-d" oninput="pdInfo()"></div><div class="opt"><label for="pd-g">Clientes</label><select id="pd-g" onchange="pdInfo()"></select></div></div>
 <p class="note" id="pd-n"></p>
 <div class="foot"><button onclick="$('pdd').close()">Cancelar</button><button class="pri" onclick="pdGo()">Aplicar</button></div></dialog>
-<dialog id="autod"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="auto-on">Cortar solos a los vencidos</label><input type="checkbox" id="auto-on"></div><div class="opt"><label for="auto-g">Días de gracia</label><input id="auto-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div></div>
-<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada 10 minutos). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="auto-s"></p>
+<dialog id="autod"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="auto-on">Cortar solos a los vencidos</label><input type="checkbox" id="auto-on"></div><div class="opt"><label for="auto-g">Días de gracia</label><input id="auto-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div><div class="opt"><label for="auto-h">No cortar antes de las (hora, 0-23)</label><input id="auto-h" type="number" min="0" max="23" value="0" inputmode="numeric"></div></div>
+<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Con una hora (por ejemplo 8) no se corta de madrugada, solo desde esa hora. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada minuto). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si un corte falla, se reintenta a los 30 minutos. Puedes usar «Deshacer último cambio». Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="auto-s"></p>
 <div class="foot"><button onclick="$('autod').close()">Cancelar</button><button class="pri" onclick="autoSave()">Guardar</button></div></dialog>
 <dialog id="cutd"><h2>Cortar o reactivar</h2><div class="pick"><button onclick="$('cutd').close();bulk('cut')"><b>Cortar vencidos</b><span>Suspende a los que no han pagado.</span></button><button onclick="$('cutd').close();bulk('back')"><b>Reactivar cortados</b><span>Devuelve su plan a los clientes cortados.</span></button><button onclick="$('cutd').close();openAuto()"><b>Cortes automáticos</b><span>Corta solo a los vencidos mientras Gax esté abierto.</span></button></div><div class="foot"><button onclick="$('cutd').close()">Cancelar</button></div></dialog>
 <div id="mm" class="menu" hidden>
@@ -1037,14 +1040,19 @@ if(clients.some(x=>x.id!==editId&&(x.queue||'').toLowerCase()===v.queue.toLowerC
 if(editId){const o0=get(editId);if(o0.queue&&o0.queue!==v.queue&&window.RN)RN[editId]=RN[editId]||o0.queue;Object.assign(o0,v)}else{v.id=Date.now();v.cut=false;clients.push(v)}
 save();render();sfx('ok');$('fd').close()}
 function pppFetch(src){return fetch('api/router/ppp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:src})}).then(r=>r.json()).catch(e=>({error:String(e&&e.message||e)}))}
-function pppAll(){return Promise.all([pppFetch('secrets'),pppFetch('active')]).then(function(r){var a=r[0],b=r[1];if(a.error&&b.error)return {error:a.error};var seen={},L=[];(a.pppoe||[]).concat(b.pppoe||[]).forEach(function(p){var k=String(p.name||'').toLowerCase();if(!k||seen[k])return;seen[k]=1;L.push(p)});return {pppoe:L}})}
-function importQ(){$('imp-d').value=$('imp-d').value||addMonth(today());impDate();$('impd').showModal()}
+function pppAll(m){m=m||'both';var want=m==='both'?['secrets','active']:[m];return Promise.all(want.map(function(s){return pppFetch(s)})).then(function(r){if(r.every(function(x){return x.error}))return {error:r[0].error};var seen={},L=[];r.forEach(function(x){(x.pppoe||[]).forEach(function(p){var k=String(p.name||'').toLowerCase();if(!k||seen[k])return;seen[k]=1;L.push(p)})});return {pppoe:L}})}
+
+function impSel(){const q=$('imp-q').checked,s=$('imp-s').checked,a=$('imp-a').checked;return{q:q,p:s&&a?'both':s?'secrets':a?'active':'none'}}
+function impPaint(){try{const o=JSON.parse(localStorage.getItem('gax.imp')||'null');if(o){$('imp-q').checked=!!o.q;$('imp-s').checked=!!o.s;$('imp-a').checked=!!o.a}}catch(e){}}
+function importQ(){$('imp-d').value=$('imp-d').value||addMonth(today());impDate();impPaint();$('impd').showModal()}
 function impDate(){$('imp-dr').hidden=!$('imp-d1').checked}
-function impGo(){const o={q:true,p:'both',date:$('imp-d1').checked?$('imp-d').value:''};
+function impGo(){const sl=impSel(),o={q:sl.q,p:sl.p,date:$('imp-d1').checked?$('imp-d').value:''};
+if(!sl.q&&sl.p==='none'){alert('Marca al menos una opción para importar.');return}
+try{localStorage.setItem('gax.imp',JSON.stringify({q:$('imp-q').checked,s:$('imp-s').checked,a:$('imp-a').checked}))}catch(e){}
 if($('imp-d1').checked&&!o.date){alert('Elige la fecha de pago que tendrán todos.');return}
 $('impd').close();importRun(o)}
 function importRun(o){const noQ={queues:[],skipped:0},noP={pppoe:[]};
-Promise.all([o.q?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):noQ,o.p!=='none'?pppAll():noP]).then(([d,pp])=>{
+Promise.all([o.q?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):noQ,o.p!=='none'?pppAll(o.p):noP]).then(([d,pp])=>{
 const qs=d.error?[]:(d.queues||[]),ps=pp.error?[]:(pp.pppoe||[]);
 if((o.q?!!d.error:true)&&(o.p!=='none'?!!pp.error:true)){alert((o.q&&d.error)||pp.error);return}
 const have={};clients.forEach(c=>have[(c.queue||'').toLowerCase()]=c);
@@ -2100,30 +2108,56 @@ function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&
 (function(){const o=openCfg;openCfg=function(){o.apply(this,arguments);cstRefresh()}})();
 </script>
 <script>
-/* ===== v35: cortes automaticos (solo mientras Gax esta abierto) ===== */
-const AUTO_K='gax.autocut';let autoBusy=false,autoWarn=0;const autoBad=new Set();
-function autoGet(){try{const o=JSON.parse(localStorage.getItem(AUTO_K)||'{}');return{on:!!o.on,grace:Math.max(0,Math.min(30,parseInt(o.grace,10)||0))}}catch(e){return{on:false,grace:0}}}
-function autoPut(o){try{localStorage.setItem(AUTO_K,JSON.stringify(o))}catch(e){}}
+/* ===== v45: cortes automaticos mejorados ===== */
+const AUTO_K='gax.autocut';let autoBusy=false,autoWarn=0;const autoBad=new Map();
+const aClamp=(v,a,b)=>Math.max(a,Math.min(b,parseInt(v,10)||0));
+function autoGet(){try{const o=JSON.parse(localStorage.getItem(AUTO_K)||'{}');return{on:!!o.on,grace:aClamp(o.grace,0,30),hour:aClamp(o.hour,0,23)}}catch(e){return{on:false,grace:0,hour:0}}}
+function autoPut(o){if(o.hour==null)o.hour=autoGet().hour;try{localStorage.setItem(AUTO_K,JSON.stringify(o))}catch(e){}if(window.prefBackupSoon)prefBackupSoon()}
 const autoDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
-const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&!autoBad.has(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
-function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').value=o.grace;$('auto-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+autoList(o.grace).length+' clientes.':'Desactivados.';$('autod').showModal()}
-async function autoSave(){const on=$('auto-on').checked,g=Math.max(0,Math.min(30,parseInt($('auto-g').value,10)||0));
+const autoOk=id=>{const t=autoBad.get(id);return !t||Date.now()-t>30*60000};
+const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&autoOk(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
+function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').value=o.grace;$('auto-h').value=o.hour;$('auto-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+autoList(o.grace).length+' clientes.':'Desactivados.';$('autod').showModal()}
+async function autoSave(){const on=$('auto-on').checked,g=aClamp($('auto-g').value,0,30),h=$('autod').open?aClamp($('auto-h').value,0,23):autoGet().hour;
 if(on){const n=autoList(g).length;if(n&&!await ask('Activar cortes automáticos','Ahora mismo hay '+n+(n==1?' cliente vencido que se cortará':' clientes vencidos que se cortarán')+' enseguida. Después Gax cortará solo a los que venzan, mientras esté abierto.','Activar y cortar'))return}
-autoPut({on:on,grace:g});$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia).':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
-async function autoRun(){const o=autoGet();if(!o.on||autoBusy||!clients.length||document.querySelector('dialog[open]'))return;
-const s=window.__syn;if(!s||(!s.off&&!(s.ok&&Date.now()-s.t<180000)))return;
+autoPut({on:on,grace:g,hour:h});if($('autod').open)$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia'+(h?', desde las '+h+':00':'')+').':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
+async function autoRun(){const o=autoGet();if(!o.on||autoBusy||!clients.length||new Date().getHours()<o.hour||document.querySelector('dialog[open]'))return;
+const s=window.__syn;if(!s||(!s.off&&!(s.ok&&Date.now()-s.t<180000))){if(typeof pollSync==='function')pollSync();return}
 const L=autoList(o.grace);if(!L.length)return;
 if(L.length>Math.max(10,clients.length*0.5)){if(autoWarn!==L.length){autoWarn=L.length;toast('Cortes automáticos: hay '+L.length+' vencidos, son demasiados para cortar solos. Revísalos en «Cortar o reactivar».',10000)}return}
-autoBusy=true;const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
-const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];autoBad.add(k.id)}});save();render()};
+autoBusy=true;snapBefore();const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
+const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];autoBad.set(k.id,Date.now())}});save();render()};
 try{const d=await fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(L.map(cutItem))}).then(r=>r.json());
-const bad=d.results.filter(x=>!x.ok),ids=new Set(L.filter(c=>bad.some(x=>x.queue===c.queue)).map(c=>c.id));
-if(ids.size)undo(ids);const n=L.length-ids.size;
-if(n){sfx('cut');toast('Corte automático: se cortó a '+n+(n==1?' cliente':' clientes')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa que tengan su queue en el MikroTik).':'.'),10000)}
-else toast('Corte automático: no se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik.',10000)}
+const okQ=new Set((d.results||[]).filter(x=>x.ok).map(x=>x.queue)),ids=new Set(L.filter(c=>!okQ.has(c.queue)).map(c=>c.id));
+if(ids.size)undo(ids);const done=L.filter(c=>!ids.has(c.id));
+if(done.length){sfx('cut');toast('Corte automático: se cortó a '+done.slice(0,3).map(c=>c.name).join(', ')+(done.length>3?' y '+(done.length-3)+' más':'')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa su queue en el MikroTik; se reintenta en 30 min).':'.'),10000)}
+else toast('Corte automático: no se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik; se reintenta en 30 min.',10000)}
 catch(e){undo(new Set(L.map(c=>c.id)))}
 finally{autoBusy=false}}
-setTimeout(autoRun,25000);setInterval(autoRun,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRun,3000)});
+setTimeout(autoRun,8000);setInterval(autoRun,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRun,3000)});window.addEventListener('online',()=>setTimeout(autoRun,3000));
+
+/* ===== v45: respaldo de la personalizacion (se restaura sola si el almacenamiento de la app se borra) ===== */
+(function(){
+let pbDone=false,_pbT=0;const P0=JSON.stringify(P);
+const pack=()=>({v:1,t:Date.now(),prefs:P,auto:autoGet()});
+window.prefBackupSoon=function(){if(!pbDone)return;clearTimeout(_pbT);_pbT=setTimeout(window.prefBackup,3000)};
+window.prefBackup=function(){try{fetch('api/prefs',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(pack())}).then(r=>r.json()).catch(()=>{})}catch(e){}};
+function apply(pk){const n=Object.assign({},DEFP,pk.prefs||{});
+if(!/^#[0-9a-f]{6}$/i.test(n.accent||''))n.accent='';
+n.name=String(n.name==null?'Gax':n.name).slice(0,20);if(TH.indexOf(n.theme)<0)n.theme='auto';
+n.zoom=Math.min(1.25,Math.max(.85,+n.zoom||1));n.vol=Math.min(1,Math.max(0,+n.vol));if(isNaN(n.vol))n.vol=.4;
+n.btn=n.btn&&typeof n.btn==='object'?n.btn:{};n.v=P.v;P=n;fixP();savePrefs();applyPrefs();sortBy=P.sort;sortDir=P.dir;syncPrefUI();syncSortUI();applyName();render();
+if(pk.auto&&!localStorage.getItem(AUTO_K))autoPut({on:!!pk.auto.on,grace:aClamp(pk.auto.grace,0,30),hour:aClamp(pk.auto.hour,0,23)})}
+async function restore(){if(pbDone)return;
+if(!PREFS_FRESH||JSON.stringify(P)!==P0){pbDone=true;window.prefBackup();return}
+let d=null;try{d=await fetch('api/prefs').then(r=>r.json())}catch(e){}
+if(!d||!d.ok)return;
+pbDone=true;
+if(d.data&&d.data.prefs){try{apply(d.data);toast('Se restauró tu personalización guardada.',5000)}catch(e){}}
+else window.prefBackup()}
+const _sp=savePrefs;savePrefs=function(){const r=_sp.apply(this,arguments);window.prefBackupSoon();return r};
+const _ss=setSyn;setSyn=function(d){const r=_ss.apply(this,arguments);if(d&&(d.ok||d.off))setTimeout(restore,600);return r};
+setTimeout(restore,6000);
+})();
 </script>
 <script>
 /* v37: panel de ajustes en el espacio libre (solo se ve en ventanas anchas) */

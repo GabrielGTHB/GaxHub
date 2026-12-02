@@ -1,18 +1,20 @@
 {
- "v": 44,
- "win": "0d4bd58d133b193022d917115368723361c13e6fc7e14ff6dd16cab907eff91b",
- "apk": "4895c8f3193bfbc35ba10ca24a3eafd32baeffe3c229ec234b03b9ad82718808",
+ "v": 45,
+ "win": "81b9f52d92a64aa9d0990c1207e2136d0fa16d87a5c7524c6775697485230f72",
+ "apk": "6a7e587bd3a838a51b3351730262a58340af8af5b0e58e2df47977272ebeb72b",
  "native_min": 9,
  "notes": [
-  "El men\u00fa de importar es m\u00e1s simple: un solo bot\u00f3n \u00abImportar clientes\u00bb que trae queues y PPP (secrets y activos) juntos.",
-  "Ya no sale el aviso de \u00abprograma nuevo\u00bb cuando tu Gax est\u00e1 en la \u00faltima versi\u00f3n; solo avisa si la versi\u00f3n nueva no funciona sin actualizar el programa.",
-  "La app del celular (APK) ahora viene ya en la \u00faltima versi\u00f3n, igual que la de PC."
+  "Importar clientes ahora te deja elegir qu\u00e9 traer: queues, PPP Secrets y/o PPP Active Connections (lo que marques queda guardado).",
+  "Tu personalizaci\u00f3n (colores, tema, sonidos, animaciones, nombre) se respalda sola y se recupera si actualizas o reinstalas la app.",
+  "Cortes autom\u00e1ticos mejorados: revisan cada minuto, puedes poner una hora m\u00ednima para cortar, reintentan solos si un corte falla y se pueden deshacer con \u00abDeshacer \u00faltimo cambio\u00bb.",
+  "Cortes autom\u00e1ticos ahora tambi\u00e9n en el celular."
  ],
  "notes_apk": [
-  "La app ya viene en la \u00faltima versi\u00f3n: al instalar el APK nuevo no hace falta esperar ninguna actualizaci\u00f3n.",
-  "El men\u00fa de importar es m\u00e1s simple: un solo bot\u00f3n \u00abImportar clientes del MikroTik\u00bb que trae queues y PPP (secrets y activos) juntos."
+  "Importar clientes del MikroTik te deja elegir qu\u00e9 traer: queues, PPP Secrets y/o PPP Active Connections.",
+  "Tu personalizaci\u00f3n se respalda sola en el MikroTik y se recupera si reinstalas la app.",
+  "Nuevo: Cortes autom\u00e1ticos en el celular (Men\u00fa > Cortes autom\u00e1ticos), con hora m\u00ednima y reintentos."
  ],
  "program": {
-  "v": 43
+  "v": 44
  }
 }
