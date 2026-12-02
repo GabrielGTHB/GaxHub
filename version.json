@@ -1,16 +1,25 @@
 {
- "v": 42,
- "win": "a91d7f697cdabbb07cd687fc9f1478002fd44a122a39010899fe23259a733b74",
- "apk": "7043d09f86c6b1ddfd21c97b2910ac39314a65514360a1f778002c639cc0074f",
+ "v": 43,
+ "win": "3221e13ccad23a84746c538cd160069e4cdfa73337b8af8c2aced291272c9c35",
+ "apk": "3d4eef18d1a6340f4d6ef8c63c5a122577532eadeefa91ae3be8ecfab57aaf73",
  "native_min": 9,
  "notes": [
-  "Cambio: Gax ya no recuerda lo que escribes en los men\u00fas. El usuario y la clave del PPP, y los datos del asistente de conexi\u00f3n, se borran al cerrar la ventana y el programa no ofrece guardar claves.",
-  "Programa v42: desactiva el guardado de claves del navegador interno."
+  "Al cobrar, la nueva fecha se cuenta desde el vencimiento: si venc\u00eda el 30/11 y cobras el 01/12, queda en 30/12.",
+  "Cortar deja una sola queue en 1k y borra las repetidas. Gax ya no crea una segunda queue para el mismo cliente.",
+  "La lista de clientes se ve m\u00e1s clara: estado, deuda, plan y precio bien separados.",
+  "El men\u00fa PPP es m\u00e1s simple y se parece a Secrets de Winbox: Nombre, Perfil e IP remota.",
+  "En Nuevo cliente se quit\u00f3 Queue y Ambos, y ya no se crea el usuario PPP en el MikroTik.",
+  "Nuevo: Ocultar cliente. Un cliente oculto no se cobra, no vence y nunca se corta. Se ve en el filtro \u00abOcultos\u00bb.",
+  "Programa v43: cortar actualiza solo una queue y borra las repetidas (baja el programa nuevo para que funcione en la PC)."
  ],
  "notes_apk": [
-  "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
+  "Al cobrar, la nueva fecha se cuenta desde el vencimiento: si venc\u00eda el 30/11 y cobras el 01/12, queda en 30/12.",
+  "Cortar deja una sola queue en 1k y borra las repetidas. Gax ya no crea una segunda queue para el mismo cliente.",
+  "La lista de clientes se ve m\u00e1s clara: estado, deuda, plan y precio bien separados.",
+  "Nuevo men\u00fa PPP al crear un cliente, simple y como Secrets de Winbox: Nombre, Perfil e IP remota.",
+  "Nuevo: Ocultar cliente. Un cliente oculto no se cobra, no vence y nunca se corta. Se ve en el filtro \u00abOcultos\u00bb."
  ],
  "program": {
-  "v": 42
+  "v": 43
  }
 }

@@ -645,7 +645,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 42
+NATIVE_V = 43
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -874,9 +874,14 @@ class Api:
         try:
             q = api.path("queue", "simple")
             rows = {}
-            for r in q.select(".id", "name", "target", "max-limit", "comment"):
+            byip = {}
+            for r in q.select(".id", "name", "target", "max-limit", "comment", "dynamic"):
                 if r.get("name") and r["name"] not in rows:
                     rows[r["name"]] = r
+                if r.get("name") and r.get("dynamic") not in (True, "true", "yes"):
+                    k = ip_of(r.get("target"))
+                    if k and k not in byip:
+                        byip[k] = r
             for it in items:
                 name = str(it.get("queue", "")).strip()
                 old = str(it.get("old", "")).strip()
@@ -900,6 +905,14 @@ class Api:
                         rows[name] = r2
                         del rows[old]
                         row = r2
+                    if row is None and target:
+                        r3 = byip.get(ip_of(target))
+                        if r3 is not None and r3.get("name") != name and r3.get(".id"):
+                            q.update(**{".id": r3[".id"], "name": name})
+                            rows.pop(r3["name"], None)
+                            r3["name"] = name
+                            rows[name] = r3
+                            row = r3
                     if row is None:
                         if not target:
                             res["error"] = "sin IP: no se creo la queue en Winbox"
@@ -1358,20 +1371,32 @@ class Api:
             return {"results": results}
         try:
             queues = api.path("queue", "simple")
+            by = {}
+            for r in queues.select(".id", "name", "dynamic"):
+                if r.get("dynamic") in (True, "true", "yes") or not r.get("name"):
+                    continue
+                by.setdefault(r["name"], []).append(r)
             for it in items:
                 name = str(it.get("queue", ""))
                 limit = str(it.get("limit", ""))
-                res = {"queue": name, "limit": limit, "ok": False, "error": ""}
+                res = {"queue": name, "limit": limit, "ok": False, "error": "", "dup": 0}
                 if not name or not LIMIT_RE.match(limit) or not all(float(p[:-1]) > 0 for p in limit.split("/")):
                     res["error"] = "datos invalidos"
                 else:
                     try:
-                        rows = list(queues.select(".id", "name").where(Key("name") == name))
+                        rows = by.get(name, [])
                         if not rows:
                             res["error"] = "no existe una queue con ese nombre"
                         else:
                             queues.update(**{".id": rows[0][".id"], "max-limit": limit})
                             res["ok"] = True
+                            for extra in rows[1:]:
+                                try:
+                                    queues.remove(extra[".id"])
+                                    res["dup"] += 1
+                                except Exception:
+                                    pass
+                            del rows[1:]
                     except Exception as e:
                         res["error"] = str(e)
                 results.append(res)

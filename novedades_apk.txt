@@ -1,1 +1,5 @@
-Sin cambios en el celular: esta versión mejora solo el programa de Windows.
+Al cobrar, la nueva fecha se cuenta desde el vencimiento: si vencía el 30/11 y cobras el 01/12, queda en 30/12.
+Cortar deja una sola queue en 1k y borra las repetidas. Gax ya no crea una segunda queue para el mismo cliente.
+La lista de clientes se ve más clara: estado, deuda, plan y precio bien separados.
+Nuevo menú PPP al crear un cliente, simple y como Secrets de Winbox: Nombre, Perfil e IP remota.
+Nuevo: Ocultar cliente. Un cliente oculto no se cobra, no vence y nunca se corta. Se ve en el filtro «Ocultos».
