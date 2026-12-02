@@ -43,25 +43,13 @@ jobs:
           Compress-Archive -Path windows/dist/Gax -DestinationPath Gax-windows.zip -Force
           $h = (Get-FileHash Gax-windows.zip -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path SHA256SUMS.txt -Value "$h  Gax-windows.zip" -Encoding ascii
-      - name: Conservar el APK (si no hay uno nuevo en apk/, reutiliza el de la release anterior)
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          New-Item -ItemType Directory -Force apk | Out-Null
-          if (-not (Get-ChildItem apk -Filter *.apk)) {
-            gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir apk
-          }
-          if (-not (Get-ChildItem apk -Filter *.apk)) { Write-Warning "No hay ningun APK: ponlo en la carpeta apk/ y vuelve a publicar." }
-          $global:LASTEXITCODE = 0
-      - name: Publicar release (Gax-windows.zip y APK de la carpeta apk/)
+      - name: Publicar release (Gax-windows.zip)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             Gax-windows.zip
             SHA256SUMS.txt
-            apk/*.apk
       - name: Actualizar version.json
         shell: pwsh
         run: |
