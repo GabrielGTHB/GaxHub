@@ -25,7 +25,7 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
 - La **pantalla** (win.html) se sigue actualizando sola desde GitHub, igual que antes.
 - El **programa** (Gax.exe) ya NO se descarga, reemplaza ni reabre solo: Gax solo AVISA que hay uno nuevo y muestra el enlace a
   `https://github.com/<usuario>/<repo>/releases/latest`. La persona baja `Gax-windows.zip`, lo descomprime y abre `Gax\Gax.exe`.
-  Sus datos viven en la carpeta `Gax-datos` que Gax.exe crea solo junto al programa (desde programa v40 ya no pregunta nada). Al descomprimir una version nueva encima, esa carpeta no se toca; si se descomprime en otro sitio, Gax copia solo los datos que encuentre de versiones anteriores. Si la persona cambia la carpeta desde Ajustes, queda anotada en `gax-datos.txt` junto a Gax.exe.
+  Sus datos viven en la carpeta `Gax-datos` que Gax.exe crea solo junto al programa (desde programa v42 ya no pregunta nada). Al descomprimir una version nueva encima, esa carpeta no se toca; si se descomprime en otro sitio, Gax copia solo los datos que encuentre de versiones anteriores. Si la persona cambia la carpeta desde Ajustes, queda anotada en `gax-datos.txt` junto a Gax.exe.
 - Motivo: un .exe que se descarga otro .exe, escribe un .bat oculto, se borra a si mismo y se reabre es exactamente el
   comportamiento de un troyano, y Microsoft Defender lo manda a cuarentena. Por eso se quito (ver LEEME.txt > FALSOS POSITIVOS).
 

@@ -1,8 +1,8 @@
 # UTF-8
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 0, 40, 0),
-    prodvers=(1, 0, 40, 0),
+    filevers=(1, 0, 42, 0),
+    prodvers=(1, 0, 42, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -16,12 +16,12 @@ VSVersionInfo(
         '040a04b0',
         [StringStruct('CompanyName', 'Gax'),
          StringStruct('FileDescription', 'Gax - Panel de clientes para MikroTik'),
-         StringStruct('FileVersion', '1.0.40.0'),
+         StringStruct('FileVersion', '1.0.42.0'),
          StringStruct('InternalName', 'Gax'),
          StringStruct('LegalCopyright', 'Gax (GabrielGTHB)'),
          StringStruct('OriginalFilename', 'Gax.exe'),
          StringStruct('ProductName', 'Gax'),
-         StringStruct('ProductVersion', '1.0.40.0')])
+         StringStruct('ProductVersion', '1.0.42.0')])
     ]),
     VarFileInfo([VarStruct('Translation', [1034, 1200])])
   ]

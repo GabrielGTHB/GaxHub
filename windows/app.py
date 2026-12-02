@@ -645,7 +645,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 40
+NATIVE_V = 42
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -989,6 +989,23 @@ class Api:
             "data_dir": DATA, "portable": FROZEN,
         }
 
+    def check_router(self, d):
+        """Paso 1 del asistente: solo comprueba que se puede entrar al MikroTik con esa IP, usuario y clave."""
+        d = d or {}
+        c = dict(load_cfg())
+        c["host"] = str(d.get("host") or c["host"]).strip()
+        c["user"] = str(d.get("user") or "admin").strip()
+        c["pass"] = str(d.get("pass") or "")
+        try:
+            a = connect(c)
+            try:
+                next(iter(a.path("system", "identity")), None)
+            finally:
+                a.close()
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "msg": why(e)}
+
     def setup_router(self, d):
         """Asistente: con el usuario de Winbox crea el usuario de Gax, activa el API y guarda las claves nuevas.
         - Si ya existe el usuario «gax» (de otra PC o del celular) NO se le cambia la clave: se crea uno propio de esta PC.
@@ -1000,7 +1017,15 @@ class Api:
         c["user"] = str(d.get("user") or "admin").strip()
         c["pass"] = str(d.get("pass") or "")
         gp = str(d.get("gpass") or "")
-        if not re.match(r"^[A-Za-z0-9]{8,32}$", gp):
+        gu = str(d.get("guser") or "").strip()  # usuario que la persona quiere para Gax (si no, se usa «gax»)
+        if gu:
+            if not re.match(r"^[A-Za-z0-9._-]{3,30}$", gu):
+                return {"ok": False, "msg": "El usuario debe tener de 3 a 30 letras, numeros, punto, guion o guion bajo.", "user": gu}
+            if not re.match(r"^[^\s\"'\\]{4,64}$", gp):
+                return {"ok": False, "msg": "La clave debe tener minimo 4 caracteres, sin espacios ni comillas.", "user": gu}
+            if gu.lower() == c["user"].lower():
+                return {"ok": False, "msg": "Elige un usuario distinto al de la MikroTik: Gax crea uno propio.", "user": gu}
+        elif not re.match(r"^[A-Za-z0-9]{8,32}$", gp):
             return {"ok": False, "msg": "Clave generada invalida", "user": "gax"}
 
         def fail(msg, user="gax"):
@@ -1043,14 +1068,14 @@ class Api:
             return err
 
         # 1) cuenta de Gax ya guardada en esta PC para este MikroTik: se reutiliza tal cual
-        for a in _accts(load_cfg()):
+        for a in ([] if gu else _accts(load_cfg())):
             if _hkey(a) == _hkey(c) and _ukey(a).startswith("gax") and a.get("pass") and a.get("user") != c["user"]:
                 if check(a["user"], a["pass"]) is None:
                     c["user"], c["pass"] = a["user"], a["pass"]
                     return finish(a["user"], a["pass"])
 
         # 2) escribieron un usuario de Gax (p. ej. «gax» y su clave, porque ya lo crearon en otra PC): solo se guarda
-        if c["user"].lower().startswith("gax"):
+        if not gu and c["user"].lower().startswith("gax"):
             e = check(c["user"], c["pass"])
             if e is not None:
                 return fail(why(e), c["user"])
@@ -1061,7 +1086,7 @@ class Api:
             api = connect(c)
         except Exception as e:
             return fail(why(e))
-        name = "gax"
+        name = gu or "gax"
         try:
             try:
                 for it in list(api.path("ip", "service")):
@@ -1088,7 +1113,12 @@ class Api:
                 if last is not None:
                     gname = "full"  # no deja crear el grupo (o es otra version de RouterOS): se usa full
             names = {u.get("name") for u in users}
-            if "gax" in names:
+            if gu and any(str(x or "").lower() == gu.lower() for x in names):
+                # ese usuario ya existe: nunca se le cambia la clave; si la clave que escribieron es la suya, se usa tal cual
+                if check(gu, gp) is None:
+                    return finish(gu, gp)
+                return fail("El usuario «" + gu + "» ya existe en el MikroTik con otra clave. Elige otro nombre de usuario o escribe su clave.", gu)
+            if not gu and "gax" in names:
                 # ya hay un «gax» (otra PC o el celular): NO se le toca la clave, esta PC usa el suyo
                 name = _pc_user()
             ex = [u for u in users if u.get("name") == name]
@@ -1566,6 +1596,10 @@ def main():
     _wa = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
     if "autoplay-policy" not in _wa:
         os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (_wa + " --autoplay-policy=no-user-gesture-required").strip()
+    # el navegador interno no debe ofrecer guardar claves ni recordar lo que escribes en los menus
+    _wa = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+    if "save-password-bubble" not in _wa:
+        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (_wa + " --disable-save-password-bubble --disable-features=PasswordManagerOnboarding,AutofillServerCommunication").strip()
     index = os.path.join(RES, "static", "index.html")
     if not os.path.exists(index):
         index = os.path.join(RES, "index.html")

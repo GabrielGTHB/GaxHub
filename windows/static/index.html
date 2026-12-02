@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=40;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=42;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -480,9 +480,9 @@ if(u==='api/router/usage')return a.router_usage();
 if(u==='api/open_data')return typeof a.open_data==='function'?a.open_data():{ok:false};
 if(u==='api/change_data')return typeof a.change_data_dir==='function'?a.change_data_dir():{ok:false,msg:'Esta función necesita el programa de Windows actualizado (Gax.exe v14).'};
 if(u==='api/open_release')return typeof a.open_release==='function'?a.open_release():{ok:false};
-if(u==='api/router/ppp'){if(typeof a.router_ppp==='function')return a.router_ppp(body);if(body&&body.source==='secrets'&&a.router_pppoe)return a.router_pppoe();throw new Error('actualiza el programa de Windows (Gax.exe v40)')}
-if(u==='api/router/ppp_profiles'){if(typeof a.router_ppp_profiles!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v40)');return a.router_ppp_profiles()}
-if(u==='api/router/ppp_add'){if(typeof a.router_ppp_add!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v40)');return a.router_ppp_add(body)}
+if(u==='api/router/ppp'){if(typeof a.router_ppp==='function')return a.router_ppp(body);if(body&&body.source==='secrets'&&a.router_pppoe)return a.router_pppoe();throw new Error('actualiza el programa de Windows (Gax.exe v42)')}
+if(u==='api/router/ppp_profiles'){if(typeof a.router_ppp_profiles!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.router_ppp_profiles()}
+if(u==='api/router/ppp_add'){if(typeof a.router_ppp_add!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.router_ppp_add(body)}
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
@@ -491,6 +491,7 @@ if(u==='api/update/apply')return typeof a.apply_update==='function'?a.apply_upda
 if(u==='api/update'){const rp=body&&typeof body.repo==='string'?body.repo:null,md=body&&body.mode||null;return a.check_update(rp,md).catch(()=>a.check_update(rp))}
 if(u==='api/ready')return a.ui_ready();
 if(u==='api/fail')return a.ui_fail();
+if(u==='api/check'){if(typeof a.check_router!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.check_router(body)}
 if(u==='api/setup')return typeof a.setup_router==='function'?a.setup_router(body):{ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/config')return m==='PUT'?a.put_config(body):a.get_config();
 var NA={ok:false,msg:'Falta actualizar el programa de Windows.'};
@@ -598,6 +599,7 @@ html body .wrap{max-width:1450px}
 .fsrow input{flex:1 1 140px;min-width:0}
 #f-sl{width:100%;margin-top:8px;font-weight:500}
 @media (prefers-color-scheme:dark){.seg{background:var(--s2)}}
+input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6px}#f-sbox input{width:100%;box-sizing:border-box}#f-src{margin-bottom:6px}.ppbox{margin-top:12px}.ppbox>.g{margin-top:8px}
 </style>
 </head>
 <body>
@@ -688,64 +690,61 @@ html body .wrap{max-width:1450px}
 <button type="button" class="sh-x" onclick="document.getElementById('fd').close()" aria-label="Cerrar formulario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="sh-body" id="fd-b" tabindex="-1">
 <h2 id="ft">Nuevo cliente</h2>
-<p class="fd-lead" id="fd-lead">Llena estos datos y toca «Guardar». Lo demás es opcional.</p>
+<p class="fd-lead" id="fd-lead"></p>
+<div class="seg" id="f-seg" role="group" aria-label="Cómo agregar al cliente"><button type="button" data-v="n" class="on" onclick="srcMode('n')">Nuevo</button><button type="button" data-v="q" onclick="srcMode('q')">Queue</button><button type="button" data-v="p" onclick="srcMode('p')">PPP</button><button type="button" data-v="b" onclick="srcMode('b')">Ambos</button></div>
+<div id="f-src" hidden><div id="f-sbox" hidden><input id="f-sq" placeholder="Buscar por nombre o IP…" autocomplete="off" oninput="srcPaint()"><select id="f-sl" size="5" hidden aria-label="Clientes del MikroTik" onchange="srcPick()"></select></div><small class="fh" id="f-sh"></small></div>
 <div class="g">
-<div class="full" id="f-src"><label>Traer del MikroTik <em class="fopt">opcional</em></label>
-<div class="seg" id="f-seg" role="group" aria-label="De dónde traer al cliente"><button type="button" data-v="q" class="on" onclick="srcMode('q')">Queues</button><button type="button" data-v="p" onclick="srcMode('p')">PPP</button><button type="button" data-v="b" onclick="srcMode('b')">Los dos</button></div>
-<div class="fsrow"><select id="f-pk" hidden aria-label="Qué PPP leer" onchange="srcMode(SRC.mode)"><option value="secrets">PPPoE Secrets</option><option value="active">Conexiones activas</option></select><input id="f-sq" placeholder="Buscar por nombre o IP…" autocomplete="off" oninput="srcPaint()" hidden><button type="button" class="sm" id="f-sb" onclick="srcLoad()">Cargar lista</button></div>
-<select id="f-sl" size="6" hidden aria-label="Clientes del MikroTik" onchange="srcPick()"></select>
-<small class="fh" id="f-sh">Elige uno de la lista y Gax llena nombre, queue, IP y velocidad. O escribe los datos tú.</small></div>
 <div class="full"><label for="f-name">Nombre del cliente</label><input id="f-name" autocomplete="off" placeholder="Ej. Juan Pérez" aria-describedby="e-name"><small class="fe" id="e-name"></small></div>
-<div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue" autocomplete="off" aria-describedby="h-queue e-queue"><small class="fh" id="h-queue">Escríbelo igual que aparece en Winbox.</small><small class="fe" id="e-queue"></small></div>
-<div class="full"><label for="f-ip">IP del cliente</label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="h-ip e-ip"><small class="fh" id="h-ip">Gax la usa para crear al cliente en el MikroTik.</small><small class="fe" id="e-ip"></small></div>
 <div><label for="f-down">Bajada (Mbps)</label><input id="f-down" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-down"><small class="fe" id="e-down"></small></div>
 <div><label for="f-up">Subida (Mbps)</label><input id="f-up" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-up"><small class="fe" id="e-up"></small></div>
-<div class="full"><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date" aria-describedby="h-paid e-paid"><small class="fh" id="h-paid">El último día que ya tiene pagado. Si es nuevo, déjalo como está.</small><small class="fe" id="e-paid"></small></div>
+<div><label for="f-price">Precio mensual</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="e-price"><small class="fe" id="e-price"></small></div>
+<div><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date" aria-describedby="e-paid"><small class="fe" id="e-paid"></small></div>
+<div class="full"><label for="f-ip">IP del cliente <em class="fopt">opcional</em></label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="e-ip"><small class="fe" id="e-ip"></small></div>
 </div>
 <details id="fd-more">
-<summary><span>Más datos <em>precio, teléfono y grupo</em></span></summary>
+<summary><span>Más opciones <em>teléfono, grupo, queue y usuario PPP</em></span></summary>
 <div class="g">
-<div class="full"><label for="f-price">Precio mensual</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="h-price e-price"><small class="fh" id="h-price">Es el monto que Gax te sugiere al cobrar.</small><small class="fe" id="e-price"></small></div>
 <div class="full"><label for="f-phone">Teléfono</label><input id="f-phone" inputmode="tel" autocomplete="off"></div>
 <div class="full"><label for="f-group">Grupo</label><select id="f-group" style="width:100%" onchange="grpNew()"></select><input id="f-gnew" hidden placeholder="Nombre del nuevo grupo" maxlength="30" style="margin-top:6px"></div>
+<div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue" autocomplete="off" placeholder="Si lo dejas vacío usa el nombre del cliente" aria-describedby="e-queue"><small class="fe" id="e-queue"></small></div>
 </div>
-</details>
-<details id="f-pp" class="ppbox"><summary><span>Crear usuario PPP en el MikroTik <em>PPP &gt; Secrets</em></span></summary>
+<div id="f-pp" class="ppbox"><label class="chk"><input type="checkbox" id="pp-on" onchange="ppToggle()"> Crear también su usuario PPP en el MikroTik</label>
 <div class="g">
-<div class="full"><label class="chk"><input type="checkbox" id="pp-on" onchange="ppToggle()"> Crear el secret al guardar este cliente</label></div>
-<div class="full pp-f"><label class="chk"><input type="checkbox" id="pp-en" checked> Enabled</label></div>
-<div class="full pp-f"><label for="pp-cm">Comment</label><input id="pp-cm" autocomplete="off"></div>
-<div class="full pp-f"><label for="pp-nm">Name</label><input id="pp-nm" autocomplete="off" autocapitalize="off"></div>
-<div class="full pp-f"><label for="pp-pw">Password</label><input id="pp-pw" autocomplete="off"></div>
-<div class="pp-f"><label for="pp-sv">Service</label><select id="pp-sv" style="width:100%"><option>any</option><option>pppoe</option><option>l2tp</option><option>ovpn</option><option>pptp</option><option>sstp</option><option>async</option></select></div>
-<div class="pp-f"><label for="pp-pf">Profile</label><select id="pp-pf" style="width:100%"><option>default</option></select></div>
-<div class="full pp-f"><label for="pp-ci">Caller ID</label><input id="pp-ci" autocomplete="off"></div>
-<div class="pp-f"><label for="pp-la">Local Address</label><input id="pp-la" autocomplete="off" inputmode="decimal"></div>
-<div class="pp-f"><label for="pp-ra">Remote Address</label><input id="pp-ra" autocomplete="off" inputmode="decimal"></div>
+<div class="full pp-f"><label for="pp-nm">Usuario</label><input id="pp-nm" autocomplete="off" autocapitalize="off"></div>
+<div class="pp-f"><label for="pp-pw">Clave</label><input id="pp-pw" autocomplete="off" spellcheck="false" class="mask"></div>
+<div class="pp-f"><label for="pp-pf">Perfil</label><select id="pp-pf" style="width:100%"><option>default</option></select></div>
+<details class="full pp-f"><summary><span>Más datos del PPP <em>service, caller ID, direcciones</em></span></summary><div class="g">
+<div class="full"><label class="chk"><input type="checkbox" id="pp-en" checked> Enabled</label></div>
+<div class="full"><label for="pp-cm">Comment</label><input id="pp-cm" autocomplete="off"></div>
+<div class="full"><label for="pp-sv">Service</label><select id="pp-sv" style="width:100%"><option>any</option><option>pppoe</option><option>l2tp</option><option>ovpn</option><option>pptp</option><option>sstp</option><option>async</option></select></div>
+<div class="full"><label for="pp-ci">Caller ID</label><input id="pp-ci" autocomplete="off"></div>
+<div><label for="pp-la">Local Address</label><input id="pp-la" autocomplete="off" inputmode="decimal"></div>
+<div><label for="pp-ra">Remote Address</label><input id="pp-ra" autocomplete="off" inputmode="decimal"></div>
 </div></details>
+</div></div>
+</details>
 <p id="ferr" class="fe ferr" role="alert" hidden></p>
 </div>
 <div class="foot sh-foot"><button type="button" onclick="document.getElementById('fd').close()">Cancelar</button><button type="button" class="pri" onclick="gxSaveForm()">Guardar cliente</button></div>
 </dialog>
 
 <dialog id="wz"><h2>Conectar tu MikroTik</h2>
-<div class="wzs" id="wz1"><p class="wzp">Gax lo prepara solo: <b>activa el servicio y crea su propio usuario</b>. No necesitas abrir Winbox ni tocar configuraciones.</p>
+<div class="wzs" id="wz1"><p class="wzp">Escribe la IP, el usuario y la clave de tu MikroTik. Gax entra, y después te pide el usuario y la clave que quieres usar en Gax. No necesitas abrir Winbox.</p>
 <div class="wzf"><label for="wz-h">IP de tu MikroTik</label><input id="wz-h" value="192.168.88.1" inputmode="decimal" autocomplete="off"><small>La misma que escribes en Winbox. Si no la cambiaste, es 192.168.88.1</small></div>
-<div class="wzf"><label for="wz-u">Usuario</label><input id="wz-u" value="admin" autocomplete="off" autocapitalize="off"></div>
-<div class="wzf"><label for="wz-p">Clave</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía). Solo se usa esta vez y no se guarda.</small></div>
+<div class="wzf"><label for="wz-u">Usuario de la MikroTik</label><input id="wz-u" value="admin" autocomplete="off" autocapitalize="off"></div>
+<div class="wzf"><label for="wz-p">Clave de la MikroTik</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía). Solo se usa para entrar y no se guarda.</small></div>
 <p class="note bad" id="wz-e"></p>
 <button class="sm" type="button" id="wz-sv" hidden onclick="$('wz').close();openAccounts()">Usar una cuenta guardada</button>
-<div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Conectar automáticamente</button></div></div>
+<div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Conectar</button></div></div>
 <div class="wzs" id="wz2" hidden><div class="wzsp"></div><p class="wzp" id="wz-s" style="text-align:center">Conectando…</p></div>
 <div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br>Gax ya tiene su propio usuario en tu MikroTik. Tu clave de admin no se guardó.</p>
 <div class="foot"><button class="pri" type="button" onclick="$('wz').close();location.reload()">Empezar</button></div></div>
-<div class="wzs" id="wz4" hidden><p class="wzp bad" id="wz-err"></p>
-<p class="wzp"><b>No pasa nada, se arregla en 30 segundos:</b></p>
-<ol class="wzn"><li>Abre <b>Winbox</b> y entra a tu MikroTik como siempre.</li><li>Toca <b>New Terminal</b> (menú de la izquierda).</li><li>Pega esto y presiona <b>Enter</b>:</li></ol>
-<textarea id="wz-cmd" readonly onclick="this.select()"></textarea>
-<button class="sm" type="button" id="wz-cp" onclick="wzCopy()">Copiar comando</button>
-<p class="note">Después vuelve aquí y toca «Ya lo hice».</p><p class="note bad" id="wz-e2"></p>
-<div class="foot"><button type="button" onclick="wzShow(1)">Atrás</button><button class="pri" type="button" onclick="wzDone()">Ya lo hice</button></div></div>
+<div class="wzs" id="wz5" hidden><p class="wzp"><b>¡Se pudo conectar!</b> Ahora elige cómo quieres entrar a Gax. Gax crea ese usuario en tu MikroTik y lo usa en lugar del usuario de la MikroTik.</p>
+<div class="wzf"><label for="wz-gu">Usuario para Gax</label><input id="wz-gu" value="gax" autocomplete="off" autocapitalize="off" maxlength="30"></div>
+<div class="wzf"><label for="wz-gp">Clave para Gax</label><input id="wz-gp" type="password" autocomplete="off" maxlength="64"><small>La que tú quieras, mínimo 4 caracteres y sin espacios.</small></div>
+<div class="wzf"><label for="wz-an">Nombre del programa</label><input id="wz-an" maxlength="20" autocomplete="off"><small>Es el nombre que verás arriba. Lo puedes cambiar después en Personalizar.</small></div>
+<p class="note bad" id="wz-e5"></p>
+<div class="foot"><button type="button" onclick="wzShow(1)">Atrás</button><button class="pri" type="button" onclick="wzCreate()">Crear y conectar</button></div></div>
 </dialog>
 <dialog id="wel">
 <div class="wl on"><div class="em">👋</div><h2>Bienvenido a Gax</h2><p>Aquí llevas tus clientes de internet: quién pagó, quién debe y a quién cortar o activar, todo en un solo lugar.</p></div>
@@ -1037,7 +1036,7 @@ const m='¿Borrar a '+c.name+'?'+(q?(shared?'\n\nOtro cliente usa la misma queue
 if(!confirm(m))return;clients=clients.filter(x=>x.id!==id);save();render();if(q&&!shared&&window.rsDel)rsDel(q,id)}
 const FK=['name','phone','ip','queue','down','up','price','paid'];
 function openForm(id){editId=id||null;const c=id?get(id):{name:'',phone:'',ip:'',queue:'',down:'',up:'',price:'',paid:addMonth(today())};
-$('ft').textContent=id?'Editar cliente':'Nuevo cliente';$('f-src').hidden=!!id;if(!id){srcReset();ppReset()}$('f-pp').hidden=!!id;
+$('ft').textContent=id?'Editar cliente':'Nuevo cliente';$('f-seg').hidden=!!id;$('f-pp').hidden=!!id;if(id)$('f-src').hidden=true;else{srcReset();ppReset()}
 FK.forEach(k=>$('f-'+k).value=(k==='down'||k==='up')?(c[k]||''):(c[k]==null?'':c[k]));
 fillGF(c.group||'');$('ferr').hidden=true;$('fd').showModal()}
 function saveForm(){const v={};FK.forEach(k=>v[k]=$('f-'+k).value.trim());
@@ -1080,44 +1079,43 @@ if(!await ask('Fecha de pago única',L.length+(L.length>1?' clientes quedarán':
 $('pdd').close();snapBefore();L.forEach(c=>{c.paid=d});save();render();sfx('ok')}
 
 /* ===== v39: nuevo cliente desde queues o PPP ===== */
-let SRC={mode:'q',items:[],shown:[]};
+let SRC={mode:'n',items:[],shown:[],tok:0};
 const sNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function srcReset(){SRC={mode:'q',items:[],shown:[]};$('f-sq').value='';srcMode('q')}
-function srcMode(v){SRC.mode=v;SRC.items=[];SRC.shown=[];document.querySelectorAll('#f-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-$('f-pk').hidden=v==='q';$('f-sl').hidden=true;$('f-sq').hidden=true;$('f-sb').textContent='Cargar lista';
-$('f-sh').textContent=v==='q'?'Trae las simple queues que todavía no son clientes.':v==='p'?'Trae a los usuarios PPP que todavía no son clientes.':'Trae las queues y los usuarios PPP que todavía no son clientes.'}
-async function srcLoad(){const m=SRC.mode;$('f-sh').textContent='Leyendo el MikroTik…';$('f-sb').disabled=true;
-try{const [d,pp]=await Promise.all([m!=='p'?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):{queues:[]},m!=='q'?pppFetch($('f-pk').value):{pppoe:[]}]);
+function srcReset(){SRC={mode:'n',items:[],shown:[],tok:SRC.tok+1};$('f-sq').value='';srcMode('n')}
+function srcMode(v){SRC.mode=v;SRC.items=[];SRC.shown=[];const t=++SRC.tok;document.querySelectorAll('#f-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+$('f-src').hidden=v==='n';$('f-sbox').hidden=v==='n';$('f-sl').hidden=true;$('f-sq').value='';
+if(v!=='n'){$('f-sh').textContent='Leyendo el MikroTik…';srcLoad(t)}}
+async function srcLoad(t){const m=SRC.mode;
+const [d,pp]=await Promise.all([m!=='p'?fetch('api/router/queues').then(r=>r.json()).catch(()=>({error:'No se pudo leer el MikroTik'})):{queues:[]},
+m!=='q'?Promise.all([pppFetch('secrets'),pppFetch('active')]).then(([a,b])=>({pppoe:[...(a.pppoe||[]),...(b.pppoe||[])],error:a.error&&b.error?a.error:''})):{pppoe:[]}]);
+if(t!==SRC.tok)return;
 const bq=m!=='p'&&d.error,bp=m!=='q'&&pp.error;
-if((m==='q'&&bq)||(m==='p'&&bp)||(m==='b'&&bq&&bp)){$('f-sh').textContent=(bq?d.error:pp.error);return}
+if((m==='q'&&bq)||(m==='p'&&bp)||(m==='b'&&bq&&bp)){$('f-sh').textContent=bq?d.error:pp.error;return}
 const have={};clients.forEach(c=>have[(c.queue||'').toLowerCase()]=1);const seen={},L=[];
 (d.queues||[]).forEach(q=>{seen[q.name.toLowerCase()]=1;L.push({kind:'Queue',name:q.name,label:'',ip:q.ip||'',up:q.up,down:q.down,cut:!!q.cut})});
 (pp.pppoe||[]).forEach(p=>{const k=p.name.toLowerCase();if(seen[k])return;seen[k]=1;L.push({kind:'PPP',name:p.name,label:p.label||'',ip:p.ip||'',up:p.up,down:p.down,cut:false})});
 SRC.items=L.filter(x=>!have[x.name.toLowerCase()]).sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true}));
-$('f-sq').hidden=false;$('f-sb').textContent='Volver a cargar';srcPaint(true);
-if(bq||bp)$('f-sh').textContent+=' ('+(bq?'No se pudieron leer las queues':'No se pudieron leer los PPP')+')'}
-finally{$('f-sb').disabled=false}}
+srcPaint(true);if(bq||bp)$('f-sh').textContent+=' ('+(bq?'No se pudieron leer las queues':'No se pudieron leer los PPP')+')'}
 function srcPaint(first){const t=sNorm($('f-sq').value).split(' ').filter(Boolean),l=$('f-sl');
 const L=SRC.items.filter(x=>{const h=sNorm(x.name+' '+x.label+' '+x.ip);return t.every(w=>h.indexOf(w)>=0)});SRC.shown=L.slice(0,300);
 l.innerHTML=SRC.shown.map((x,i)=>'<option value="'+i+'">'+esc(x.name+(x.label?' · '+x.label:'')+(x.ip?' · '+x.ip:'')+' · '+(x.down>0?x.down+'↓/'+x.up+'↑':'sin plan')+' · '+x.kind)+'</option>').join('');
 l.hidden=!SRC.shown.length;
-if(first||$('f-sq').value)$('f-sh').textContent=SRC.items.length?(L.length?'Hay '+L.length+' disponibles'+(L.length>300?' (se muestran 300, usa el buscador)':'')+'. Toca uno para llenar el formulario.':'Ninguno coincide con la búsqueda.'):'No hay clientes nuevos en el MikroTik: todos ya están en Gax.'}
+if(first||$('f-sq').value)$('f-sh').textContent=SRC.items.length?(L.length?'Toca uno para llenar el formulario ('+L.length+' disponibles).':'Ninguno coincide con la búsqueda.'):'No hay clientes nuevos en el MikroTik: todos ya están en Gax.'}
 function srcPick(){const x=SRC.shown[+$('f-sl').value];if(!x)return;
 const set=(k,v)=>{$('f-'+k).value=v;$('f-'+k).removeAttribute('aria-invalid');const m=$('e-'+k);if(m)m.textContent=''};
 set('name',x.label||x.name);set('queue',x.name);set('ip',x.ip||'');
 if(!x.cut&&x.down>0)set('down',x.down);if(!x.cut&&x.up>0)set('up',x.up);
-$('f-sh').textContent='Datos de «'+x.name+'» cargados. '+(x.down>0&&x.up>0&&!x.cut?'Revisa y toca «Guardar cliente».':'No trae velocidad: escríbela antes de guardar.')}
-
+$('f-sh').textContent='Cargado «'+x.name+'». '+(x.down>0&&x.up>0&&!x.cut?'Revisa y toca «Guardar cliente».':'No trae velocidad: escríbela antes de guardar.')}
 /* ===== v40: crear PPP secret ===== */
 let PPL=0;
-function ppToggle(){const on=$('pp-on').checked;document.querySelectorAll('#f-pp .pp-f').forEach(e=>e.hidden=!on);
-if(on){if(!$('pp-nm').value)$('pp-nm').value=$('f-queue').value;if(!$('pp-cm').value)$('pp-cm').value=$('f-name').value;if(!$('pp-ra').value)$('pp-ra').value=$('f-ip').value;
+function ppToggle(){const on=$('pp-on').checked;document.querySelectorAll('#f-pp .pp-f').forEach(e=>e.hidden=!on);if(on)$('fd-more').open=true;
+if(on){if(!$('pp-nm').value)$('pp-nm').value=$('f-queue').value||$('f-name').value.trim();if(!$('pp-cm').value)$('pp-cm').value=$('f-name').value;if(!$('pp-ra').value)$('pp-ra').value=$('f-ip').value;
 if(!PPL){PPL=1;fetch('api/router/ppp_profiles').then(r=>r.json()).catch(()=>({})).then(d=>{if(d&&d.profiles&&d.profiles.length){$('pp-pf').innerHTML=d.profiles.map(p=>'<option>'+esc(p)+'</option>').join('');if(d.profiles.indexOf('default')>=0)$('pp-pf').value='default'}else PPL=0})}}}
-function ppReset(){$('pp-on').checked=false;['cm','nm','pw','ci','la','ra'].forEach(k=>$('pp-'+k).value='');$('pp-en').checked=true;$('pp-sv').value='any';$('f-pp').open=false;ppToggle()}
-async function ppCreate(){if(!$('pp-on').checked||$('f-src').hidden)return true;
-const nm=$('pp-nm').value.trim();if(!nm){$('ferr').textContent='Escribe el Name del usuario PPP.';$('ferr').hidden=false;$('f-pp').open=true;return false}
+function ppReset(){$('pp-on').checked=false;['cm','nm','pw','ci','la','ra'].forEach(k=>$('pp-'+k).value='');$('pp-en').checked=true;$('pp-sv').value='any';ppToggle()}
+async function ppCreate(){if(!$('pp-on').checked||editId)return true;
+const nm=$('pp-nm').value.trim();if(!nm){$('ferr').textContent='Escribe el Name del usuario PPP.';$('ferr').hidden=false;$('fd-more').open=true;return false}
 let r;try{r=await fetch('api/router/ppp_add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:$('pp-en').checked,comment:$('pp-cm').value,name:nm,password:$('pp-pw').value,service:$('pp-sv').value,caller_id:$('pp-ci').value,profile:$('pp-pf').value,local:$('pp-la').value,remote:$('pp-ra').value})}).then(x=>x.json())}catch(e){r={ok:false,error:String(e&&e.message||e)}}
-if(!r||!r.ok){$('ferr').textContent='No se creó el usuario PPP: '+((r&&r.error)||'error')+'. El cliente no se guardó.';$('ferr').hidden=false;$('f-pp').open=true;sfx('err');return false}
+if(!r||!r.ok){$('ferr').textContent='No se creó el usuario PPP: '+((r&&r.error)||'error')+'. El cliente no se guardó.';$('ferr').hidden=false;$('fd-more').open=true;sfx('err');return false}
 if(r.exists)toast('El usuario PPP «'+nm+'» ya existía en el MikroTik; no se cambió.');return true}
 let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
@@ -1597,17 +1595,25 @@ html[data-intro=aurora] .it span{display:inline-block;animation:aurLet .6s cubic
 </style>
 <script>
 /* ===== v25: asistente de conexion automatica ===== */
-let WZP='',WZU='gax';
-function wzShow(n){for(let i=1;i<=4;i++)$('wz'+i).hidden=i!==n}
-function wzPass(){const s='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<12;i++)a[i]=Math.random()*256;let p='';a.forEach(b=>{p+=s[b%s.length]});return p}
-function wzCmd(pw,u){u=u||'gax';return ':do {/user group add name=gax policy=read,write,api,rest-api,policy,test} on-error={:do {/user group add name=gax policy=read,write,api,policy,test} on-error={}}; :do {/user add name='+u+' group=gax password="'+pw+'"} on-error={/user set [find name='+u+'] group=gax password="'+pw+'"}; /ip service set api disabled=no; /ip service set www disabled=no'}
+let WZ={};
+function wzShow(n){for(let i=1;i<=5;i++){const e=$('wz'+i);if(e)e.hidden=i!==n}}
 function wzOpen(fresh){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(!fresh&&c&&c.configured&&c.host)$('wz-h').value=c.host}).catch(()=>{});if(fresh===true){$('wz-h').value='192.168.88.1';$('wz-u').value='admin';$('wz-p').value=''}$('wz-sv').hidden=true;fetch('api/accounts').then(r=>r.json()).then(d=>{if(d&&d.ok&&d.accounts&&d.accounts.length)$('wz-sv').hidden=false}).catch(()=>{});$('wz-e').textContent='';wzShow(1);if(!$('wz').open)$('wz').showModal()}
-function wzFail(m,u){WZU=u||'gax';$('wz-err').textContent=m;$('wz-cmd').value=wzCmd(WZP,WZU);$('wz-e2').textContent='';$('wz-cp').textContent='Copiar comando';wzShow(4)}
 function wzGo(){const h=$('wz-h').value.trim();if(!h){$('wz-e').textContent='Escribe la IP de tu MikroTik.';return}
-WZP=wzPass();wzShow(2);$('wz-s').textContent='Conectando y preparando tu MikroTik…';
-fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value,gpass:WZP})}).then(r=>r.json()).then(d=>{if(d&&d.ok){sfx('ok');wzShow(3)}else wzFail((d&&d.msg)||'No se pudo conectar.',d&&d.user)}).catch(()=>wzFail('No se pudo conectar con tu MikroTik.'))}
-function wzCopy(){const t=$('wz-cmd'),b=$('wz-cp'),ok=()=>{b.textContent='¡Copiado!'};t.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(()=>{try{document.execCommand('copy')&&ok()}catch(e){}});else try{document.execCommand('copy')&&ok()}catch(e){}}
-function wzDone(){$('wz-e2').textContent='Probando conexión…';fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:$('wz-h').value.trim(),user:WZU,pass:WZP})}).then(r=>r.json()).then(d=>{if(d.ok){sfx('ok');wzShow(3)}else $('wz-e2').textContent=d.msg||'Todavía no conecta. Revisa que el comando se haya pegado completo.'}).catch(()=>{$('wz-e2').textContent='No se pudo probar.'})}
+WZ={host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value};$('wz-e').textContent='';wzShow(2);$('wz-s').textContent='Conectando con tu MikroTik…';
+fetch('api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(WZ)}).then(r=>r.json()).then(d=>{if(d&&d.ok){$('wz-an').value=$('wz-an').value||appName();$('wz-e5').textContent='';wzShow(5)}else{wzShow(1);$('wz-e').textContent=(d&&d.msg)||'No se pudo conectar.'}}).catch(e=>{wzShow(1);$('wz-e').textContent=String(e&&e.message||'No se pudo conectar con tu MikroTik.')})}
+function wzCreate(){const u=$('wz-gu').value.trim(),p=$('wz-gp').value,n=$('wz-an').value.trim().slice(0,20);
+if(!/^[A-Za-z0-9._-]{3,30}$/.test(u)){$('wz-e5').textContent='El usuario debe tener de 3 a 30 letras, números, punto, guion o guion bajo, sin espacios.';return}
+if(!/^[^\s"'\\]{4,64}$/.test(p)){$('wz-e5').textContent='La clave debe tener mínimo 4 caracteres, sin espacios ni comillas.';return}
+$('wz-e5').textContent='';wzShow(2);$('wz-s').textContent='Creando tu usuario en el MikroTik…';
+fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:WZ.host,user:WZ.user,pass:WZ.pass,guser:u,gpass:p})}).then(r=>r.json()).then(d=>{if(d&&d.ok){if(n){P.name=n;try{savePrefs()}catch(e){}applyName()}WZ={};sfx('ok');wzShow(3)}else{wzShow(5);$('wz-e5').textContent=(d&&d.msg)||'No se pudo crear el usuario.'}}).catch(()=>{wzShow(5);$('wz-e5').textContent='No se pudo conectar con tu MikroTik.'})}
+
+/* ===== v42: nada de lo que escribes en los menus se recuerda ===== */
+function noKeep(r){(r||document).querySelectorAll('input,select,textarea').forEach(i=>{if(i.type!=='checkbox'&&i.type!=='radio'&&i.type!=='date'){i.setAttribute('autocomplete','off');i.setAttribute('spellcheck','false')}})}
+noKeep();
+function wzWipe(){WZ={};['wz-p','wz-gp','wz-gu','wz-an'].forEach(k=>{const e=$(k);if(e)e.value=''});$('wz-gu').value='gax'}
+$('wz').addEventListener('close',wzWipe);
+$('fd').addEventListener('close',function(){try{ppReset()}catch(e){}});
+$('sd')&&$('sd').addEventListener('close',function(){const e=$('c-pass');if(e)e.value=''});
 </script>
 <style id="v27">
 /* v27: Gax renovado - mas limpio, mas aire, jerarquia clara */
@@ -1996,6 +2002,7 @@ $('fd-lead').textContent=editId?'Cambia lo que necesites y toca «Guardar client
 $('fd-b').scrollTop=0}
 window.openForm=function(id){_of(id);cfFormReset();$('fd-b').focus({preventScroll:true})};
 async function gxSaveForm(){cfClearErr();
+if(!$('f-queue').value.trim()&&$('f-name').value.trim())$('f-queue').value=$('f-name').value.trim();
 var g=function(k){return $('f-'+k).value.trim()},er=[],add=function(k,m){er.push([k,m])};
 if(!g('name'))add('name','Escribe el nombre del cliente.');
 if(!g('queue'))add('queue','Escribe el nombre de la queue, igual que aparece en Winbox.');

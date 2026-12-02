@@ -1,15 +1,16 @@
 {
- "v": 40,
- "win": "ce52a3de49c5e8f3928b26a2c8d523fdcabcd28af9d4dda3963d1b7bb2c8d4d9",
- "apk": "fa970e5469d1b8e1cad9d72059baaf7c8ff31388232785923f35b87ee972ef35",
+ "v": 42,
+ "win": "a91d7f697cdabbb07cd687fc9f1478002fd44a122a39010899fe23259a733b74",
+ "apk": "7043d09f86c6b1ddfd21c97b2910ac39314a65514360a1f778002c639cc0074f",
  "native_min": 9,
  "notes": [
-  "Nuevo: en \u00abNuevo cliente\u00bb hay un apartado \u00abCrear usuario PPP en el MikroTik\u00bb (como el panel de Winbox) que crea el PPP Secret al guardar. Necesita el programa v40."
+  "Cambio: Gax ya no recuerda lo que escribes en los men\u00fas. El usuario y la clave del PPP, y los datos del asistente de conexi\u00f3n, se borran al cerrar la ventana y el programa no ofrece guardar claves.",
+  "Programa v42: desactiva el guardado de claves del navegador interno."
  ],
  "notes_apk": [
   "Sin cambios en el celular: esta versi\u00f3n mejora solo el programa de Windows."
  ],
  "program": {
-  "v": 40
+  "v": 42
  }
 }

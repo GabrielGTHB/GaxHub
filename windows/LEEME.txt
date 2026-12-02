@@ -188,3 +188,11 @@ NOVEDADES v39 (programa v40)
 
 NOVEDADES v40 (programa v40)
 - Nuevo cliente: apartado «Crear usuario PPP en el MikroTik» (Name, Password, Service, Profile, Caller ID, Local/Remote Address, Comment). Crea el PPP Secret al guardar. Si ya existe, no lo toca.
+
+NOVEDADES v41 (programa v41)
+- Asistente de conexion: escribes IP, usuario y clave de la MikroTik; Gax comprueba que entra y te pregunta el usuario y la clave que quieres para Gax y el nombre del programa. Crea ese usuario solo (si ya existe, no le cambia la clave). Se quito la pantalla de comandos para pegar en Winbox.
+- Nuevo cliente simplificado: Nuevo / Queue / PPP / Ambos arriba, datos basicos a la vista y el resto en «Más opciones».
+
+NOVEDADES v42 (programa v42)
+- Lo que escribes en los menus (usuario y clave del PPP, datos del asistente de conexion) no se guarda: se borra al cerrar la ventana, los campos llevan autocomplete apagado y el navegador interno no ofrece guardar claves.
+- El usuario PPP y su clave solo se envian al MikroTik al guardar; Gax no los guarda en clientes.db, config.json ni en datos-ventana.
