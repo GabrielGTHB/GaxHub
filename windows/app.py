@@ -12,7 +12,10 @@ import ssl
 import socket
 import threading
 import pathlib
-import webview
+import subprocess
+import http.server
+import socketserver
+import urllib.parse
 import librouteros
 from librouteros.query import Key
 
@@ -695,7 +698,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 47
+NATIVE_V = 49
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -1313,14 +1316,10 @@ class Api:
         if not FROZEN:
             return {"ok": False, "msg": "Solo funciona en el programa (Gax.exe), no ejecutando app.py."}
         try:
-            try:
-                kind = webview.FileDialog.FOLDER
-            except AttributeError:
-                kind = webview.FOLDER_DIALOG
-            sel = webview.windows[0].create_file_dialog(kind, directory=os.path.dirname(DATA))
+            sel = _pick_folder(os.path.dirname(DATA))
             if not sel:
                 return {"ok": False, "cancel": True}
-            d = _target(sel[0] if isinstance(sel, (list, tuple)) else sel)
+            d = _target(sel)
             if os.path.normcase(os.path.abspath(d)) == os.path.normcase(os.path.abspath(DATA)):
                 return {"ok": True, "path": DATA, "msg": "Esa ya es la carpeta de datos de Gax."}
             if not _writable(d):
@@ -1373,9 +1372,8 @@ class Api:
         """Aplica ya lo descargado: recarga la pantalla nueva (el programa Gax.exe nunca se reemplaza solo)."""
         try:
             idx, RUN_V[0] = pick_index(BUNDLED[0])
-            w = webview.windows[0]
-            url = pathlib.Path(idx).resolve().as_uri()
-            threading.Timer(0.3, lambda: w.load_url(url)).start()
+            CUR_INDEX[0] = idx
+            threading.Timer(0.3, _ask_reload).start()
             return {"ok": True, "restart": False}
         except Exception as e:
             return {"ok": False, "msg": str(e)}
@@ -1393,9 +1391,9 @@ class Api:
         if meta and int(meta.get("v") or 0) == RUN_V[0]:
             _mark_bad(RUN_V[0])
             try:
-                w = webview.windows[0]
                 RUN_V[0] = html_version(BUNDLED[0])
-                w.load_url(BUNDLED[0])
+                CUR_INDEX[0] = BUNDLED[0]
+                _ask_reload()
             except Exception:
                 pass
         return {"ok": True, "reload": False}
@@ -1725,25 +1723,342 @@ class Api:
         return {"pppoe": out}
 
 
+# ---------------------------------------------------------------------------
+# Ventana de Gax: ya NO usa pywebview ni pythonnet (daban el error «Failed to resolve Python.Runtime.Loader.Initialize»).
+# Gax abre un servidor local (solo 127.0.0.1) y muestra la pantalla en una ventana de Microsoft Edge (o Chrome) en modo
+# aplicacion: sin barra de direcciones ni pestanas. Todo sigue funcionando igual: la pantalla llama a los mismos metodos de Api.
+# ---------------------------------------------------------------------------
+CUR_INDEX = [""]            # pantalla (html) que se esta sirviendo
+RELOAD = [False]            # la ventana debe recargarse (actualizacion aplicada o descartada)
+SERVER = {"token": "", "port": 0}
+LIFE = {"seen": False, "last": 0.0, "bye": 0.0}   # latidos de la ventana: si se cierra, Gax se cierra
+LS_FILE = None
+LS_LOCK = threading.Lock()
+API = None
+
+
+def _ask_reload():
+    RELOAD[0] = True
+
+
+def _pick_folder(start):
+    """Dialogo para elegir carpeta (tkinter, que ya viene en el programa)."""
+    import tkinter as tk
+    from tkinter import filedialog
+    root = tk.Tk()
+    try:
+        root.withdraw()
+        try:
+            root.attributes("-topmost", True)
+        except Exception:
+            pass
+        d = filedialog.askdirectory(initialdir=start, title="Elige la carpeta de datos de Gax", parent=root)
+    finally:
+        try:
+            root.destroy()
+        except Exception:
+            pass
+    return d or ""
+
+
+def _api_methods():
+    return sorted(n for n in dir(Api) if not n.startswith("_") and callable(getattr(Api, n)))
+
+
+def _ls_read():
+    try:
+        with open(LS_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _ls_write(d):
+    if not isinstance(d, dict):
+        return
+    d = {str(k): str(v) for k, v in d.items() if isinstance(v, str)}
+    if len(json.dumps(d)) > 4_000_000:
+        return
+    with LS_LOCK:
+        try:
+            tmp = LS_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False)
+            os.replace(tmp, LS_FILE)
+        except OSError:
+            pass
+
+
+# Se inserta al principio de la pantalla: reconstruye window.pywebview.api con llamadas al servidor local
+# y guarda lo que la pantalla recuerda (localStorage) en un archivo, para que no dependa del puerto ni del navegador.
+SHIM = r"""<script>(function(){
+var T=%(token)s,M=%(methods)s;
+var rf=window.fetch.bind(window);
+try{var x=new XMLHttpRequest();x.open('GET','/__ls',false);x.setRequestHeader('X-Gax-Token',T);x.send();
+if(x.status===200){var o=JSON.parse(x.responseText)||{};for(var k in o){try{localStorage.setItem(k,o[k])}catch(e){}}}}catch(e){}
+var tm=null;
+function flush(){try{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k)}
+rf('/__ls',{method:'POST',headers:{'X-Gax-Token':T},body:JSON.stringify(o),keepalive:true}).catch(function(){})}catch(e){}}
+function save(){clearTimeout(tm);tm=setTimeout(flush,300)}
+try{var P=Storage.prototype,s0=P.setItem,r0=P.removeItem,c0=P.clear;
+P.setItem=function(){s0.apply(this,arguments);if(this===window.localStorage)save()};
+P.removeItem=function(){r0.apply(this,arguments);if(this===window.localStorage)save()};
+P.clear=function(){c0.apply(this,arguments);if(this===window.localStorage)save()}}catch(e){}
+var api={};
+M.forEach(function(n){api[n]=function(){var a=[].slice.call(arguments);
+return rf('/__rpc/'+n,{method:'POST',headers:{'X-Gax-Token':T,'Content-Type':'application/json'},body:JSON.stringify(a)})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||'error');return j})})}});
+window.pywebview={api:api};
+function ping(){rf('/__ping',{method:'POST',headers:{'X-Gax-Token':T}}).then(function(r){return r.json()})
+.then(function(j){if(j&&j.reload){flush();location.reload()}}).catch(function(){})}
+setInterval(ping,2000);ping();
+window.addEventListener('pagehide',function(){flush();try{navigator.sendBeacon('/__bye?k='+encodeURIComponent(T))}catch(e){}});
+setTimeout(function(){try{window.dispatchEvent(new Event('pywebviewready'))}catch(e){}},0);
+})();</script>"""
+
+
+class _Handler(http.server.BaseHTTPRequestHandler):
+    server_version = "Gax"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):  # sin consola: no escribir nada
+        pass
+
+    def _host_ok(self):
+        h = (self.headers.get("Host") or "").lower()
+        return h in ("127.0.0.1:%d" % SERVER["port"], "localhost:%d" % SERVER["port"])
+
+    def _tok_ok(self):
+        return self._host_ok() and self.headers.get("X-Gax-Token") == SERVER["token"]
+
+    def _send(self, code, body=b"", ctype="application/json; charset=utf-8"):
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, code, obj):
+        self._send(code, json.dumps(obj, ensure_ascii=False, default=str))
+
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        try:
+            if not self._host_ok():
+                return self._send(403, b"")
+            if u.path == "/":
+                q = urllib.parse.parse_qs(u.query)
+                if (q.get("k") or [""])[0] != SERVER["token"]:
+                    return self._send(403, b"")
+                LIFE.update(bye=0.0)
+                with open(CUR_INDEX[0], "rb") as f:
+                    html = f.read().decode("utf-8", "replace")
+                shim = SHIM % {"token": json.dumps(SERVER["token"]), "methods": json.dumps(_api_methods())}
+                m = re.search(r"<head[^>]*>", html, re.I)
+                html = (html[:m.end()] + shim + html[m.end():]) if m else (shim + html)
+                return self._send(200, html, "text/html; charset=utf-8")
+            if u.path == "/static/icon.svg":
+                p = os.path.join(RES, "static", "icon.svg")
+                with open(p, "rb") as f:
+                    return self._send(200, f.read(), "image/svg+xml")
+            if u.path == "/__ls":
+                if not self._tok_ok():
+                    return self._send(403, b"")
+                return self._json(200, _ls_read())
+            return self._send(404, b"")
+        except Exception as e:
+            try:
+                self._json(500, {"error": str(e)})
+            except Exception:
+                pass
+
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(n) if 0 < n <= 8_000_000 else b""
+            if u.path == "/__bye":  # sendBeacon no puede mandar cabeceras: la clave va en la direccion
+                q = urllib.parse.parse_qs(u.query)
+                if self._host_ok() and (q.get("k") or [""])[0] == SERVER["token"]:
+                    LIFE["bye"] = time.time()
+                return self._send(204, b"")
+            if not self._tok_ok():
+                return self._send(403, b"")
+            if u.path == "/__ping":
+                LIFE.update(seen=True, last=time.time(), bye=0.0)
+                r = {"reload": RELOAD[0]}
+                RELOAD[0] = False
+                return self._json(200, r)
+            if u.path == "/__ls":
+                _ls_write(json.loads(raw.decode("utf-8") or "{}"))
+                return self._send(204, b"")
+            if u.path.startswith("/__rpc/"):
+                name = u.path[len("/__rpc/"):]
+                if name not in _api_methods():
+                    return self._json(404, {"error": "metodo desconocido"})
+                args = json.loads(raw.decode("utf-8") or "[]")
+                if not isinstance(args, list):
+                    args = []
+                return self._json(200, getattr(API, name)(*args))
+            return self._send(404, b"")
+        except Exception as e:
+            try:
+                self._json(500, {"error": str(e)})
+            except Exception:
+                pass
+
+
+class _Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = False
+
+
+def _find_browser():
+    """Edge (viene con Windows 10/11) y, si no, Chrome."""
+    cands = []
+    try:
+        import winreg
+        for exe in ("msedge.exe", "chrome.exe"):
+            for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                try:
+                    with winreg.OpenKey(hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\%s" % exe) as k:
+                        cands.append(winreg.QueryValueEx(k, "")[0])
+                except OSError:
+                    pass
+    except ImportError:
+        pass
+    pf = [os.environ.get(x) for x in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+    for base in pf:
+        if base:
+            cands.append(os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"))
+    for base in pf:
+        if base:
+            cands.append(os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
+    edge = [c for c in cands if c and "msedge" in c.lower() and os.path.isfile(c)]
+    chrome = [c for c in cands if c and "chrome" in c.lower() and os.path.isfile(c)]
+    return (edge or chrome or [None])[0]
+
+
+def _open_window(url):
+    exe = _find_browser()
+    if exe:
+        prof = os.path.join(DATA, "datos-ventana", "navegador")
+        try:
+            os.makedirs(prof, exist_ok=True)
+            flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
+            subprocess.Popen([
+                exe, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1280,820",
+                "--no-first-run", "--no-default-browser-check", "--autoplay-policy=no-user-gesture-required",
+                "--disable-save-password-bubble", "--disable-sync",
+                "--disable-features=PasswordManagerOnboarding,AutofillServerCommunication,Translate",
+            ], creationflags=flags)
+            return True
+        except Exception:
+            pass
+    try:
+        import webbrowser
+        return bool(webbrowser.open(url))
+    except Exception:
+        return False
+
+
+def _log_error(txt):
+    """Guarda el error en Gax-datos/gax-error.log (el programa no tiene consola, asi queda algo que copiar)."""
+    try:
+        with open(os.path.join(DATA, "gax-error.log"), "a", encoding="utf-8") as f:
+            f.write("[%s] %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), txt))
+    except Exception:
+        pass
+
+
+def _msgbox(title, text):
+    """Aviso visible de Windows (sin depender de ningun componente extra). En otros sistemas no hace nada."""
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(0, text, title, 0x10)
+    except Exception:
+        pass
+
+
+def _selftest():
+    """Prueba sin ventana: levanta el servidor local y pide la pantalla. Lo usa la compilacion automatica (GitHub)
+    para no publicar nunca un programa que no abre. Codigo de salida 0 = todo bien."""
+    index = os.path.join(RES, "static", "index.html")
+    if not os.path.exists(index):
+        index = os.path.join(RES, "index.html")
+    CUR_INDEX[0] = index
+    SERVER["token"] = "selftest"
+    srv = _Server(("127.0.0.1", 0), _Handler)
+    SERVER["port"] = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    bad = [m for m in ("webview", "clr", "pythonnet") if m in sys.modules]
+    if bad:
+        raise RuntimeError("el programa cargo componentes viejos: " + ", ".join(bad))
+    req = urllib.request.Request("http://127.0.0.1:%d/?k=selftest" % SERVER["port"])
+    with urllib.request.urlopen(req, timeout=10) as r:
+        body = r.read().decode("utf-8", "replace")
+        if r.status != 200 or "window.pywebview" not in body or "GAX_V" not in body:
+            raise RuntimeError("la pantalla no se sirvio bien")
+    if not _api_methods():
+        raise RuntimeError("la pantalla no tiene metodos")
+
+
 def main():
-    # permite que los sonidos suenen sin un clic previo (entrada y pasar el mouse)
-    _wa = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
-    if "autoplay-policy" not in _wa:
-        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (_wa + " --autoplay-policy=no-user-gesture-required").strip()
-    # el navegador interno no debe ofrecer guardar claves ni recordar lo que escribes en los menus
-    _wa = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
-    if "save-password-bubble" not in _wa:
-        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (_wa + " --disable-save-password-bubble --disable-features=PasswordManagerOnboarding,AutofillServerCommunication").strip()
+    global API, LS_FILE
     index = os.path.join(RES, "static", "index.html")
     if not os.path.exists(index):
         index = os.path.join(RES, "index.html")
     index, RUN_V[0] = pick_index(index)
-    webview.create_window(
-        "Gax · Panel de clientes", index, js_api=Api(),
-        width=1280, height=820, min_size=(760, 560),
-    )
-    webview.start(private_mode=False, storage_path=os.path.join(DATA, "datos-ventana"))
+    CUR_INDEX[0] = index
+    LS_FILE = os.path.join(DATA, "gax-ventana.json")
+    API = Api()
+    SERVER["token"] = base64.urlsafe_b64encode(os.urandom(24)).decode("ascii")
+    srv = _Server(("127.0.0.1", 0), _Handler)
+    SERVER["port"] = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    LIFE["last"] = time.time()
+    url = "http://127.0.0.1:%d/?k=%s" % (SERVER["port"], SERVER["token"])
+    if not _open_window(url):
+        _log_error("No se pudo abrir la ventana (no se encontro Microsoft Edge ni Google Chrome).")
+        _msgbox("Gax", "Gax no pudo abrir su ventana.\n\nNecesita Microsoft Edge (viene con Windows 10 y 11) o Google Chrome.\n"
+                       "Instala uno de los dos y vuelve a abrir Gax.")
+        os._exit(1)
+    # Gax se cierra solo cuando se cierra su ventana (o si deja de dar señales por mucho rato)
+    while True:
+        time.sleep(1)
+        now = time.time()
+        if LIFE["bye"] and now - LIFE["bye"] > 5:
+            break
+        if not LIFE["seen"] and now - LIFE["last"] > 90:
+            break  # la ventana nunca abrio
+        if LIFE["seen"] and now - LIFE["last"] > 300:
+            break
+    os._exit(0)
 
 
 if __name__ == "__main__":
-    main()
+    if "--selftest" in sys.argv:
+        try:
+            _selftest()
+            code = 0
+        except BaseException as e:  # noqa: BLE001
+            import traceback
+            _log_error("selftest: " + traceback.format_exc())
+            code = 1
+        os._exit(code)
+    try:
+        main()
+    except SystemExit:
+        raise
+    except BaseException:  # noqa: BLE001
+        import traceback
+        err = traceback.format_exc()
+        _log_error(err)
+        _msgbox("Gax - error al abrir", "Gax no pudo abrir.\n\nEl detalle quedo guardado en:\n%s\n\nUltima linea: %s" % (
+            os.path.join(DATA, "gax-error.log"), err.strip().splitlines()[-1][:300]))
+        os._exit(1)

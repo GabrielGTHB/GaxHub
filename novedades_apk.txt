@@ -1,1 +1,1 @@
-Arreglo: cortar, reactivar y activar sin cobrar ya no dan «sin conexión con el servidor».
+Sin cambios en el celular: esta versión corrige el programa de Windows.

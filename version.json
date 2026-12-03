@@ -1,15 +1,17 @@
 {
- "v": 52,
- "win": "384d6ddeadf1402e9e151c3c6d2560ab20119df4087f483675aad713166a4444",
- "apk": "42c2d27b4d902012454fb0b52baef183ff329050c30400f7adf9efdb29683029",
+ "v": 53,
+ "win": "31470d52b7e6e25dee440cb358ce4fdde0d429640e1fda597f3d409ccae53f1d",
+ "apk": "3d4bf764b96f7125b857507dc0a6a0bccfe5871782964b632a54e2e76fcfe2d3",
  "native_min": 9,
  "notes": [
-  "Arreglo en el celular: ya no sale \u00absin conexi\u00f3n con el servidor\u00bb al cortar, reactivar, activar sin cobrar o registrar un pago. Era un error interno de la app (una funci\u00f3n mal ubicada), no de tu conexi\u00f3n."
+  "Windows: Gax ya no usa pywebview ni pythonnet, as\u00ed que desaparece el error \u00abFailed to resolve Python.Runtime.Loader.Initialize\u00bb. Abre su ventana con Edge (o Chrome).",
+  "Windows: si Gax no puede abrir, ahora lo dice en una ventana y guarda el detalle en Gax-datos\\gax-error.log en vez de cerrarse en silencio.",
+  "Windows: cada versi\u00f3n se prueba sola antes de publicarse, para que un programa que no abre nunca llegue a tu PC."
  ],
  "notes_apk": [
-  "Arreglo: cortar, reactivar y activar sin cobrar ya no dan \u00absin conexi\u00f3n con el servidor\u00bb."
+  "Sin cambios en el celular: esta versi\u00f3n corrige el programa de Windows."
  ],
  "program": {
-  "v": 47
+  "v": 49
  }
 }

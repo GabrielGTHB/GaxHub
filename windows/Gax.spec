@@ -13,7 +13,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=['webview', 'clr', 'clr_loader', 'pythonnet'],
     noarchive=False,
     optimize=0,
 )

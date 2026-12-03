@@ -15,9 +15,10 @@ La primera vez se abren los Ajustes: IP del MikroTik, puerto API, usuario y clav
 (se recomienda un usuario solo para el panel, con permisos api, read y write).
 
 REQUISITOS
-- Windows 10 u 11 con Microsoft Edge WebView2 (ya viene instalado en casi todos los equipos).
-  Si la ventana sale en blanco, instala WebView2 Runtime desde microsoft.com.
-- Si pip falla instalando pywebview, usa Python 3.12.
+- Windows 10 u 11 con Microsoft Edge (ya viene instalado). Si no hay Edge, Gax usa Google Chrome.
+  Desde el programa v48 Gax ya no usa pywebview ni pythonnet: abre su ventana con Edge en modo aplicacion.
+  Si Gax no abre, mira el archivo gax-error.log dentro de la carpeta Gax-datos (programa v49 en adelante).
+  Si ves el error «Failed to resolve Python.Runtime.Loader.Initialize» es un Gax.exe VIEJO: baja el Gax-windows.zip nuevo de Releases y no mezcles carpetas.
 
 NOTAS
 - Cada cliente debe tener una simple queue con el mismo nombre que en el panel.
