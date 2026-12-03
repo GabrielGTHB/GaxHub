@@ -1,17 +1,18 @@
 {
- "v": 50,
- "win": "db14c09f3076f9948e8fa02ce853ec1b12ac439a7e34f700b64104a069294b91",
- "apk": "ecd1e1752c3df5ed480adb58754312b430928552d0309aad7df9e1ba06a17ccd",
+ "v": 51,
+ "win": "d7af7f89b666e74f7ea46c45fe292c257db0ad3b90c5bb7b3f643ad34a2d999a",
+ "apk": "3ab57fb0109501fa52eb2e027974c0ebebadc10a8028de3d683729560be3fc61",
  "native_min": 9,
  "notes": [
-  "Nueva \u00abPromesa de pago\u00bb en la ficha del cliente vencido o cortado: eliges hasta qu\u00e9 fecha prometi\u00f3 pagar y, mientras tanto, no se le corta (ni en \u00abCortar vencidos\u00bb ni en el corte autom\u00e1tico). Si est\u00e1 cortado, puedes activarlo al guardar la ",
-  "Si pasa la fecha y no pag\u00f3, se marca \u00abPromesa vencida\u00bb y vuelve a salir para cortar. Al cobrarle, la promesa se borra sola.",
-  "Refuerzo del arreglo del error \u00abdownload-max-limit less than download-limit\u00bb: ahora Gax pone el Limit At en 0 primero y luego cambia la velocidad."
+  "Nuevo cuadro \u00abVencidos\u00bb entre \u00abPor vencer\u00bb y \u00abCortados\u00bb: toca para filtrar solo a los vencidos.",
+  "Cortar vencidos se arregl\u00f3 (no abr\u00eda) y la ventana es nueva: resumen con cu\u00e1ntos cortar y cu\u00e1nta deuda, buscador, avatares, d\u00edas de atraso y total marcado. Reactivar y Registrar pagos usan el mismo dise\u00f1o.",
+  "La Promesa de pago ahora est\u00e1 disponible en todos los clientes, no solo en los vencidos, y se ve en su fila.",
+  "El men\u00fa \u00abCortar o reactivar\u00bb se ve m\u00e1s claro, con \u00edconos."
  ],
  "notes_apk": [
-  "Nueva \u00abPromesa de pago\u00bb en la ficha del cliente vencido o cortado: eliges hasta qu\u00e9 fecha prometi\u00f3 pagar y, mientras tanto, no se le corta (ni en \u00abCortar vencidos\u00bb ni en el corte autom\u00e1tico). Si est\u00e1 cortado, puedes activarlo al guardar la ",
-  "Si pasa la fecha y no pag\u00f3, se marca \u00abPromesa vencida\u00bb y vuelve a salir para cortar. Al cobrarle, la promesa se borra sola.",
-  "Refuerzo del arreglo del error \u00abdownload-max-limit less than download-limit\u00bb: ahora Gax pone el Limit At en 0 primero y luego cambia la velocidad."
+  "Nuevo cuadro \u00abVencidos\u00bb entre \u00abPor vencer\u00bb y \u00abCortados\u00bb: toca para filtrar solo a los vencidos.",
+  "Cortar vencidos se arregl\u00f3 (no abr\u00eda) y la ventana es nueva: resumen con cu\u00e1ntos cortar y cu\u00e1nta deuda, buscador, avatares, d\u00edas de atraso y total marcado. Reactivar y Registrar pagos usan el mismo dise\u00f1o.",
+  "La Promesa de pago ahora est\u00e1 disponible en todos los clientes, no solo en los vencidos, y se ve en su fila."
  ],
  "program": {
   "v": 47

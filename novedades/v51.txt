@@ -1,0 +1,4 @@
+Nuevo cuadro «Vencidos» entre «Por vencer» y «Cortados»: toca para filtrar solo a los vencidos.
+Cortar vencidos se arregló (no abría) y la ventana es nueva: resumen con cuántos cortar y cuánta deuda, buscador, avatares, días de atraso y total marcado. Reactivar y Registrar pagos usan el mismo diseño.
+La Promesa de pago ahora está disponible en todos los clientes, no solo en los vencidos, y se ve en su fila.
+El menú «Cortar o reactivar» se ve más claro, con íconos.
