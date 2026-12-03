@@ -1,2 +1,1 @@
-Nuevo botón «Activar» al lado de «Cobrar» en cada cliente (activa el servicio sin registrar pago).
-Pantalla del celular rediseñada para que se vea cómoda y no apretada: cada cliente en una tarjeta con su nombre completo, estado, plan y botones grandes (Cobrar, Activar y ⋯).
+Arreglado: cuando el MikroTik rechazaba un cambio de velocidad o un corte por tener "Limit At" mayor al máximo, ahora Gax lo corrige solo (pone el Limit At en 0) y el cambio se aplica.

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=48;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=49;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -625,7 +625,7 @@ if(!name||!LIM.test(limit)||limit.split('/').some(function(x){return !(parseFloa
 if(m.err){r.error=m.err;return worker()}
 var ipx=ipOf(it.ip||''),seen={},list=[];[].concat(m.lo[name.trim().toLowerCase()]||[],(ipx&&m.byip[ipx])||[]).forEach(function(i){if(!seen[i]){seen[i]=1;list.push(i)}});list.sort(function(a,b){var x=parseInt(String(a).replace('*',''),16),y=parseInt(String(b).replace('*',''),16);return (isNaN(x)?1e15:x)-(isNaN(y)?1e15:y)});var same=list.length>0;
 if(!list||!list.length){r.error=(m.dn[name]||m.dn['<pppoe-'+name+'>']||m.dn['<ppp-'+name+'>']||m.dn['<l2tp-'+name+'>']||m.dn['<ovpn-'+name+'>']||(ipx&&m.di[ipx]))?'su queue es dinamica (PPP) y no se puede cambiar; cambia el rate-limit del Profile del PPP':'no existe una queue con ese nombre ni con esa IP';return worker()}
-return rest(c,'/queue/simple/'+encodeURIComponent(list[0]),{method:'PATCH',body:JSON.stringify({'max-limit':limit})}).then(function(){r.ok=true;var ex=same?list.slice(1):[];if(same)list.length=1;r.dup=ex.length;return Promise.all(ex.map(function(id){return rest(c,'/queue/simple/'+encodeURIComponent(id),{method:'DELETE'}).catch(function(){r.dup--})}))}).catch(function(e){if(!r.ok)r.error=e.message}).then(worker)}
+return patchLim(c,list[0],{'max-limit':limit}).then(function(){r.ok=true;var ex=same?list.slice(1):[];if(same)list.length=1;r.dup=ex.length;return Promise.all(ex.map(function(id){return rest(c,'/queue/simple/'+encodeURIComponent(id),{method:'DELETE'}).catch(function(){r.dup--})}))}).catch(function(e){if(!r.ok)r.error=e.message}).then(worker)}
 var ws=[];for(var j=0;j<Math.min(4,items.length);j++)ws.push(worker());return Promise.all(ws)}).then(function(){return J({results:res})})},
 'POST router/ppp':function(b){var c=cfg(),d={};try{d=JSON.parse(b||'{}')}catch(e){}var src=d.source==='active'?'active':'secrets',IPR=/^\d{1,3}(\.\d{1,3}){3}$/;
 function arr(p){return rest(c,p).then(function(r){return Array.isArray(r)?r:[]})}
@@ -656,6 +656,7 @@ return w().then(function(){return J({results:res})})}).catch(function(e){return 
 'POST router/push':function(b){var c=cfg(),items=JSON.parse(b||'[]');if(!Array.isArray(items))return J({results:[]});
 var IPR=/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/,MK='[GAX]',SP=' || ';
 function mergeC(o,n){o=String(o||'');var t;if(o.indexOf(MK)===0){var i=o.indexOf(SP);t=i>=0?o.slice(i+SP.length):''}else t=o;return n+(t?SP+t:'')}
+function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id),o={method:'PATCH',body:JSON.stringify(body)};return rest(c,u,o).catch(function(e){if(body['max-limit']&&/less than/i.test(String((e&&e.message)||e))){var b2={};for(var k in body)b2[k]=body[k];b2['limit-at']='0/0';return rest(c,u,{method:'PATCH',body:JSON.stringify(b2)})}throw e})}
 function sameL(a,b){var x=String(a).split('/').map(bps),y=String(b).split('/').map(bps);return x.length===y.length&&x.every(function(v,i){return v===y[i]})}
 return rest(c,'/queue/simple?.proplist=.id,name,target,max-limit,comment,dynamic').then(function(rows){var by={};(rows||[]).forEach(function(r){if(r.name&&by[r.name]===undefined)by[r.name]=r});
 var byip={},lowm={},dnm={},dni={};(rows||[]).forEach(function(r){if(r.dynamic===true||r.dynamic==='true'){if(r.name)dnm[r.name]=1;var kk=ipOf(r.target);if(kk)dni[kk]=1}});(rows||[]).forEach(function(r){if(r.dynamic===true||r.dynamic==='true'||!r.name)return;var lk=String(r.name).trim().toLowerCase();if(lowm[lk]===undefined)lowm[lk]=r;var k=ipOf(r.target);if(k&&byip[k]===undefined)byip[k]=r});
@@ -677,7 +678,7 @@ if(nc!==String(row.comment||''))up.comment=nc;
 if(it.setIp&&target&&ipOf(row.target)!==ipOf(target))up.target=target;
 if(it.setLimit&&limOk&&!sameL(row['max-limit']||'',limit))up['max-limit']=limit;
 if(!Object.keys(up).length){r.ok=true;r.action='sin cambios';return}
-return rest(c,'/queue/simple/'+encodeURIComponent(row['.id']),{method:'PATCH',body:JSON.stringify(up)}).then(function(){r.ok=true;r.action='actualizada'})
+return patchLim(c,row['.id'],up).then(function(){r.ok=true;r.action='actualizada'})
 }).catch(function(e){r.error=String((e&&e.message)||e)})}
 function worker(){if(i>=items.length)return Promise.resolve();return one(i++).then(worker)}
 var ws=[];for(var j=0;j<Math.min(4,items.length);j++)ws.push(worker());
