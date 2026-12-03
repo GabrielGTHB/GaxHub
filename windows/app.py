@@ -678,7 +678,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 44
+NATIVE_V = 45
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -1207,8 +1207,8 @@ class Api:
         except ValueError:
             return {"ok": False, "msg": "Puerto invalido"}
         c["user"] = str(d.get("user") or c["user"]).strip()
-        if d.get("pass"):
-            c["pass"] = str(d["pass"])
+        if d.get("pass") or d.get("setpass"):
+            c["pass"] = str(d.get("pass") or "")
         if isinstance(d.get("sync"), bool):
             c["sync"] = d["sync"]
         if isinstance(d.get("repo"), str):

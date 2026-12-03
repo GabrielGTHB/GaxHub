@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=45;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=47;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -656,7 +656,7 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 <p class="note" id="pd-n"></p>
 <div class="foot"><button onclick="$('pdd').close()">Cancelar</button><button class="pri" onclick="pdGo()">Aplicar</button></div></dialog>
 <dialog id="autod"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="auto-on">Cortar solos a los vencidos</label><input type="checkbox" id="auto-on"></div><div class="opt"><label for="auto-g">Días de gracia</label><input id="auto-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div><div class="opt"><label for="auto-h">No cortar antes de las (hora, 0-23)</label><input id="auto-h" type="number" min="0" max="23" value="0" inputmode="numeric"></div></div>
-<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Con una hora (por ejemplo 8) no se corta de madrugada, solo desde esa hora. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada minuto). Solo corta si la sincronización está al día, para no cortar a quien ya pagó desde el celular. Si un corte falla, se reintenta a los 30 minutos. Puedes usar «Deshacer último cambio». Si hay demasiados vencidos de golpe no corta y te avisa.</p><p class="note" id="auto-s"></p>
+<p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Con una hora (por ejemplo 8) no se corta de madrugada, solo desde esa hora. Funciona <b>mientras Gax esté abierto</b> (al abrirlo y cada minuto). Cuando haya vencidos que cumplan los días de gracia, <b>te muestra la lista y tú confirmas</b> a quién cortar (si dices «Ahora no», te vuelve a preguntar en 1 hora). Solo avisa si la sincronización está al día. Si un corte falla, se reintenta a los 30 minutos. Puedes usar «Deshacer último cambio».</p><p class="note" id="auto-s"></p>
 <div class="foot"><button onclick="$('autod').close()">Cancelar</button><button class="pri" onclick="autoSave()">Guardar</button></div></dialog>
 <dialog id="cutd"><h2>Cortar o reactivar</h2><div class="pick"><button onclick="$('cutd').close();bulk('cut')"><b>Cortar vencidos</b><span>Suspende a los que no han pagado.</span></button><button onclick="$('cutd').close();bulk('back')"><b>Reactivar cortados</b><span>Devuelve su plan a los clientes cortados.</span></button><button onclick="$('cutd').close();openAuto()"><b>Cortes automáticos</b><span>Corta solo a los vencidos mientras Gax esté abierto.</span></button></div><div class="foot"><button onclick="$('cutd').close()">Cancelar</button></div></dialog>
 <div id="mm" class="menu" hidden>
@@ -715,17 +715,18 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 </dialog>
 
 <dialog id="wz"><h2>Conectar tu MikroTik</h2>
-<div class="wzs" id="wz1"><p class="wzp">Escribe la IP, el usuario y la clave de tu MikroTik. Gax entra, y después te pide el usuario y la clave que quieres usar en Gax. No necesitas abrir Winbox.</p>
+<div class="wzs" id="wz1"><p class="wzp">Escribe la IP, el usuario y la clave de tu MikroTik y elige cómo quieres entrar a Gax. No necesitas abrir Winbox.</p>
 <div class="wzf"><label for="wz-h">IP de tu MikroTik</label><input id="wz-h" value="192.168.88.1" inputmode="decimal" autocomplete="off"><small>La misma que escribes en Winbox. Si no la cambiaste, es 192.168.88.1</small></div>
 <div class="wzf"><label for="wz-u">Usuario de la MikroTik</label><input id="wz-u" value="admin" autocomplete="off" autocapitalize="off"></div>
-<div class="wzf"><label for="wz-p">Clave de la MikroTik</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía). Solo se usa para entrar y no se guarda.</small></div>
+<div class="wzf"><label for="wz-p">Clave de la MikroTik</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía). </small></div>
+<div class="wzf"><label for="wz-m">¿Cómo quieres entrar a Gax?</label><select id="wz-m" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:inherit;font:inherit"><option value="use">Con ese mismo usuario y clave (no se crea nada)</option><option value="new">Creando un usuario nuevo para Gax (tú eliges nombre y clave)</option></select></div>
 <p class="note bad" id="wz-e"></p>
 <button class="sm" type="button" id="wz-sv" hidden onclick="$('wz').close();openAccounts()">Usar una cuenta guardada</button>
-<div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Conectar</button></div></div>
+<div class="foot"><button type="button" onclick="$('wz').close()">Ahora no</button><button class="pri" type="button" onclick="wzGo()">Continuar</button></div></div>
 <div class="wzs" id="wz2" hidden><div class="wzsp"></div><p class="wzp" id="wz-s" style="text-align:center">Conectando…</p></div>
-<div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br>Gax ya tiene su propio usuario en tu MikroTik. Tu clave de admin no se guardó.</p>
+<div class="wzs" id="wz3" hidden><div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡Listo, Gax ya está conectado!</b><br><span id="wz-ok"></span></p>
 <div class="foot"><button class="pri" type="button" onclick="$('wz').close();location.reload()">Empezar</button></div></div>
-<div class="wzs" id="wz5" hidden><p class="wzp"><b>¡Se pudo conectar!</b> Ahora elige cómo quieres entrar a Gax. Gax crea ese usuario en tu MikroTik y lo usa en lugar del usuario de la MikroTik.</p>
+<div class="wzs" id="wz5" hidden><p class="wzp"><b>¡Se pudo conectar!</b> Elige el usuario y la clave con los que Gax va a entrar. Gax crea ese usuario en tu MikroTik y lo usa en lugar del tuyo.</p>
 <div class="wzf"><label for="wz-gu">Usuario para Gax</label><input id="wz-gu" value="gax" autocomplete="off" autocapitalize="off" maxlength="30"></div>
 <div class="wzf"><label for="wz-gp">Clave para Gax</label><input id="wz-gp" type="password" autocomplete="off" maxlength="64"><small>La que tú quieras, mínimo 4 caracteres y sin espacios.</small></div>
 <div class="wzf"><label for="wz-an">Nombre del programa</label><input id="wz-an" maxlength="20" autocomplete="off"><small>Es el nombre que verás arriba. Lo puedes cambiar después en Personalizar.</small></div>
@@ -964,7 +965,12 @@ if(c.cut&&!(c.up>0&&c.down>0)){alert('Este cliente no tiene plan. Pulsa Editar y
 const u={[id]:c.cut};c.cut=!c.cut;sfx(c.cut?'cut':'back');save();render();run((c.cut?'Cortar a ':'Reactivar a ')+c.name,[c.cut?cutItem(c):restoreItem(c)],u)}
 function cutOverdue(){bulk('cut')}
 const addMonth=p=>{p=p.split('-').map(Number);const m=p[1],y=p[0]+Math.floor(m/12),mo=m%12,last=new Date(y,mo+1,0).getDate();return iso(new Date(y,mo,Math.min(p[2],last)))};
-function doPay(c){const b=(c.paid||today());c.paid=addMonth(b);c.lp=today();const was=c.cut&&c.up>0&&c.down>0;if(was)c.cut=false;return was}
+let _npl=[],_nplT=0;
+function doPay(c){const b=(c.paid||today());const over=!!c.paid&&c.paid<today();c.paid=addMonth(b);c.lp=today();const plan=c.up>0&&c.down>0;
+/* v46: se reactiva el queue si estaba cortado O vencido (aunque el panel no lo marque como cortado, p. ej. tras un corte masivo hecho desde otro equipo) */
+const was=plan&&(c.cut||over);if(was)c.cut=false;
+if(!plan&&c.cut){_npl.push(c.name);clearTimeout(_nplT);_nplT=setTimeout(()=>{toast('Pago registrado, pero NO se pudo reactivar a '+_npl.slice(0,3).join(', ')+(_npl.length>3?' y '+(_npl.length-3)+' más':'')+': no tienen velocidad (plan) guardada. Pon su subida/bajada en Editar y usa «Reactivar».',12000);_npl=[]},300)}
+return was}
 function dupWarn(c){if(c.lp===today())return c.name+' ya tiene un pago registrado hoy.';if(c.paid>today())return c.name+' ya está pagado hasta el '+fmtDate(c.paid)+'.';return ''}
 async function pay(id){const c=get(id),w=dupWarn(c);
 if(w&&!await ask('Posible pago duplicado',w+' Si registras otro, su fecha pasará al '+fmtDate(addMonth((c.paid||today())))+'.','Registrar de todos modos'))return;
@@ -973,7 +979,7 @@ const u={[id]:c.cut},was=doPay(c);sfx('pay');save();render();if(was)run('Pago re
 const bsel=new Set();let bm='pay';const noPlan=c=>!(c.up>0&&c.down>0);
 const BK={pay:{t:'Registrar pagos',d:'Marca quién pagó. Cada pago suma un mes y reactiva a quien esté cortado.',cls:'r-pay',ok:n=>'Registrar '+n+' pago'+(n==1?'':'s'),all:c=>true,pre:c=>false,flag:c=>dupWarn(c)?{x:c.lp===today()?'Pagó hoy':'Pagado hasta '+fmtDate(c.paid),w:1}:null},
 back:{t:'Reactivar a todos',d:'Devuelve su plan a los clientes cortados. No registra pagos: seguirán como vencidos hasta que pagues.',cls:'r-back',ok:n=>'Reactivar '+n+' cliente'+(n==1?'':'s'),all:c=>c.cut,pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null},
-cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques.',cls:'r-cut',ok:n=>'Cortar '+n+' cliente'+(n==1?'':'s'),all:c=>status(c)==='vencido',pre:c=>true,flag:c=>null}};
+cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques. Los que no tienen plan (subida/bajada) no se pueden cortar, porque luego no habría a qué velocidad reactivarlos.',cls:'r-cut',ok:n=>'Cortar '+n+' cliente'+(n==1?'':'s'),all:c=>status(c)==='vencido',pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null}};
 const bf=c=>BK[bm].flag(c),bOff=c=>{const f=bf(c);return !!f&&f.w===2};
 function bulk(m){bm=m;const k=BK[m];$('bt').textContent=k.t;$('bdsc').textContent=k.d;$('bq').value='';$('bg').innerHTML=gOpts();$('bg').value=grp;$('bov').hidden=m!=='pay';
 bsel.clear();clients.filter(c=>inGrp(c)&&k.all(c)&&k.pre(c)).forEach(c=>bsel.add(c.id));$('bgo').className=k.cls;bdRender();$('bd').showModal()}
@@ -1589,13 +1595,15 @@ let WZ={};
 function wzShow(n){for(let i=1;i<=5;i++){const e=$('wz'+i);if(e)e.hidden=i!==n}}
 function wzOpen(fresh){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(!fresh&&c&&c.configured&&c.host)$('wz-h').value=c.host}).catch(()=>{});if(fresh===true){$('wz-h').value='192.168.88.1';$('wz-u').value='admin';$('wz-p').value=''}$('wz-sv').hidden=true;fetch('api/accounts').then(r=>r.json()).then(d=>{if(d&&d.ok&&d.accounts&&d.accounts.length)$('wz-sv').hidden=false}).catch(()=>{});$('wz-e').textContent='';wzShow(1);if(!$('wz').open)$('wz').showModal()}
 function wzGo(){const h=$('wz-h').value.trim();if(!h){$('wz-e').textContent='Escribe la IP de tu MikroTik.';return}
-WZ={host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value};$('wz-e').textContent='';wzShow(2);$('wz-s').textContent='Conectando con tu MikroTik…';
-fetch('api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(WZ)}).then(r=>r.json()).then(d=>{if(d&&d.ok){$('wz-an').value=$('wz-an').value||appName();$('wz-e5').textContent='';wzShow(5)}else{wzShow(1);$('wz-e').textContent=(d&&d.msg)||'No se pudo conectar.'}}).catch(e=>{wzShow(1);$('wz-e').textContent=String(e&&e.message||'No se pudo conectar con tu MikroTik.')})}
+WZ={host:h,user:$('wz-u').value.trim()||'admin',pass:$('wz-p').value,mode:$('wz-m').value};$('wz-e').textContent='';wzShow(2);$('wz-s').textContent='Conectando con tu MikroTik…';
+fetch('api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:WZ.host,user:WZ.user,pass:WZ.pass})}).then(r=>r.json()).then(d=>{if(d&&d.ok){if(WZ.mode==='new'){$('wz-e5').textContent='';wzShow(5)}else wzUse()}else{wzShow(1);$('wz-e').textContent=(d&&d.msg)||'No se pudo conectar.'}}).catch(e=>{wzShow(1);$('wz-e').textContent=String(e&&e.message||'No se pudo conectar con tu MikroTik.')})}
+function wzUse(){wzShow(2);$('wz-s').textContent='Guardando tu conexión…';
+fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:WZ.host,user:WZ.user,pass:WZ.pass,setpass:true})}).then(r=>r.json()).then(d=>{if(d&&d.ok){$('wz-ok').textContent='Gax entra con tu usuario «'+WZ.user+'». No se creó ni se cambió nada en tu MikroTik.';WZ={};sfx('ok');wzShow(3)}else{wzShow(1);$('wz-e').textContent=(d&&d.msg)||'No se pudo conectar.'}}).catch(()=>{wzShow(1);$('wz-e').textContent='No se pudo conectar con tu MikroTik.'})}
 function wzCreate(){const u=$('wz-gu').value.trim(),p=$('wz-gp').value,n=$('wz-an').value.trim().slice(0,20);
 if(!/^[A-Za-z0-9._-]{3,30}$/.test(u)){$('wz-e5').textContent='El usuario debe tener de 3 a 30 letras, números, punto, guion o guion bajo, sin espacios.';return}
 if(!/^[^\s"'\\]{4,64}$/.test(p)){$('wz-e5').textContent='La clave debe tener mínimo 4 caracteres, sin espacios ni comillas.';return}
 $('wz-e5').textContent='';wzShow(2);$('wz-s').textContent='Creando tu usuario en el MikroTik…';
-fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:WZ.host,user:WZ.user,pass:WZ.pass,guser:u,gpass:p})}).then(r=>r.json()).then(d=>{if(d&&d.ok){if(n){P.name=n;try{savePrefs()}catch(e){}applyName()}WZ={};sfx('ok');wzShow(3)}else{wzShow(5);$('wz-e5').textContent=(d&&d.msg)||'No se pudo crear el usuario.'}}).catch(()=>{wzShow(5);$('wz-e5').textContent='No se pudo conectar con tu MikroTik.'})}
+fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:WZ.host,user:WZ.user,pass:WZ.pass,guser:u,gpass:p})}).then(r=>r.json()).then(d=>{if(d&&d.ok){if(n){P.name=n;try{savePrefs()}catch(e){}applyName()}$('wz-ok').textContent='Creó tu usuario «'+u+'» en tu MikroTik. La clave con la que entraste no se guardó.';WZ={};sfx('ok');wzShow(3)}else{wzShow(5);$('wz-e5').textContent=(d&&d.msg)||'No se pudo crear el usuario.'}}).catch(()=>{wzShow(5);$('wz-e5').textContent='No se pudo conectar con tu MikroTik.'})}
 
 /* ===== v42: nada de lo que escribes en los menus se recuerda ===== */
 function noKeep(r){(r||document).querySelectorAll('input,select,textarea').forEach(i=>{if(i.type!=='checkbox'&&i.type!=='radio'&&i.type!=='date'){i.setAttribute('autocomplete','off');i.setAttribute('spellcheck','false')}})}
@@ -1912,7 +1920,10 @@ return '<button type="button" class="cf-back" data-f="1" onclick="cfBack()">'+ic
 +(react?'<div class="cf-tip">Al registrar el pago también se reactivará su servicio.</div>':'')
 +(stuck?'<div class="cf-warn">No tiene plan guardado, así que su servicio seguirá cortado. Después toca «Editar datos» y escribe su velocidad.</div>':'')
 +'<div class="cf-after">Quedará pagado hasta el <b>'+fmtDate(after)+'</b>.</div>'
-+'<button type="button" class="r-pay cf-big" id="cf-go" onclick="cfPayGo()">'+cfGoTxt(pr)+'</button>'}
++'<button type="button" class="r-pay cf-big" id="cf-go" onclick="cfPayGo()">'+cfGoTxt(pr)+'</button>'
++(react?'<button type="button" class="cf-big" style="margin-top:8px;background:transparent;border:1px solid var(--b);color:inherit" onclick="cfFree()">Activar servicio sin cobrar</button>':'')}
+async function cfFree(){var c=get(fid);if(!c||!c.cut)return;var id=c.id,nm=c.name;$('cf').close();
+if(!(await ask('Activar sin cobrar','Se le devuelve su velocidad a '+nm+' pero NO se registra ningún pago: seguirá como vencido hasta que pague.','Sí, activar')))return;toggleCut(id)}
 function cfGoTxt(a){return (dup?'Registrar otro pago':'Registrar pago')+(a>0?' de '+mon$(a):'')}
 
 function cfDone(c){var D=done,rx='';
@@ -2037,7 +2048,7 @@ sheetify($('cf'),true,true);
 sheetify($('fd'),false,false);
 $('cf').addEventListener('close',function(){fid=null;view='main';done=null;note=null});
 
-window.cfOpen=cfOpen;window.cfBack=cfBack;window.cfAll=cfAll;window.cfPayOpen=cfPayOpen;window.cfMeth=cfMeth;window.cfAmt=cfAmt;window.cfPayGo=cfPayGo;window.cfToggle=cfToggle;window.cfEdit=cfEdit;window.cfDelete=cfDelete;window.gxSaveForm=gxSaveForm;
+window.cfFree=cfFree;window.cfOpen=cfOpen;window.cfBack=cfBack;window.cfAll=cfAll;window.cfPayOpen=cfPayOpen;window.cfMeth=cfMeth;window.cfAmt=cfAmt;window.cfPayGo=cfPayGo;window.cfToggle=cfToggle;window.cfEdit=cfEdit;window.cfDelete=cfDelete;window.gxSaveForm=gxSaveForm;
 })();
 </script>
 <style id="v30">
@@ -2107,32 +2118,45 @@ function welEnd(){P.wel=true;try{savePrefs()}catch(e){}$('wel').close();fetch('a
 function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-u').textContent=ok?c.user:'Sin sesión';$('cst-h').textContent=ok?c.host:'Toca «Cambiar de cuenta» para entrar'}).catch(()=>{$('cst').className='cst no';$('cst-u').textContent='Sin conexión';$('cst-h').textContent=''})}
 (function(){const o=openCfg;openCfg=function(){o.apply(this,arguments);cstRefresh()}})();
 </script>
+<dialog id="aa"><h2 id="aa-t">Clientes vencidos</h2><p class="note" id="aa-n"></p>
+<div class="opts" id="aa-l" style="max-height:48vh;overflow:auto"></div>
+<div class="foot"><button type="button" onclick="autoAaEnd(false)">Ahora no</button><button class="pri" type="button" id="aa-go" onclick="autoAaEnd(true)">Cortar</button></div></dialog>
 <script>
 /* ===== v45: cortes automaticos mejorados ===== */
-const AUTO_K='gax.autocut';let autoBusy=false,autoWarn=0;const autoBad=new Map();
+const AUTO_K='gax.autocut';let autoBusy=false,autoWarn=0;const autoBad=new Map(),autoSkip=new Map();
 const aClamp=(v,a,b)=>Math.max(a,Math.min(b,parseInt(v,10)||0));
 function autoGet(){try{const o=JSON.parse(localStorage.getItem(AUTO_K)||'{}');return{on:!!o.on,grace:aClamp(o.grace,0,30),hour:aClamp(o.hour,0,23)}}catch(e){return{on:false,grace:0,hour:0}}}
 function autoPut(o){if(o.hour==null)o.hour=autoGet().hour;try{localStorage.setItem(AUTO_K,JSON.stringify(o))}catch(e){}if(window.prefBackupSoon)prefBackupSoon()}
 const autoDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
-const autoOk=id=>{const t=autoBad.get(id);return !t||Date.now()-t>30*60000};
-const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&autoOk(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
+const autoOk=id=>{const t=autoBad.get(id),k=autoSkip.get(id);return(!t||Date.now()-t>30*60000)&&(!k||Date.now()-k>60*60000)};
+const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&c.up>0&&c.down>0&&autoOk(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
 function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').value=o.grace;$('auto-h').value=o.hour;$('auto-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+autoList(o.grace).length+' clientes.':'Desactivados.';$('autod').showModal()}
 async function autoSave(){const on=$('auto-on').checked,g=aClamp($('auto-g').value,0,30),h=$('autod').open?aClamp($('auto-h').value,0,23):autoGet().hour;
-if(on){const n=autoList(g).length;if(n&&!await ask('Activar cortes automáticos','Ahora mismo hay '+n+(n==1?' cliente vencido que se cortará':' clientes vencidos que se cortarán')+' enseguida. Después Gax cortará solo a los que venzan, mientras esté abierto.','Activar y cortar'))return}
-autoPut({on:on,grace:g,hour:h});if($('autod').open)$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia'+(h?', desde las '+h+':00':'')+').':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
+autoPut({on:on,grace:g,hour:h});if($('autod').open)$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia'+(h?', desde las '+h+':00':'')+'). Antes de cortar te voy a preguntar.':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
+let _aaRes=null,_aaL=[];
+function autoAaCount(){const n=$('aa-l').querySelectorAll('input:checked').length;$('aa-go').textContent=n?'Cortar '+n+(n==1?' cliente':' clientes'):'Cortar';$('aa-go').disabled=!n}
+function autoAsk(L){return new Promise(res=>{_aaRes=res;_aaL=L;const o=autoGet();$('aa-t').textContent=L.length==1?'Hay 1 cliente para cortar':'Hay '+L.length+' clientes para cortar';
+$('aa-n').textContent='Ya pasaron los '+o.grace+' día'+(o.grace==1?'':'s')+' de gracia. Quita la marca a quien no quieras cortar. Al registrar su pago se reactivan.';
+$('aa-l').innerHTML=L.map(c=>'<div class="opt"><label for="aa-c'+c.id+'">'+esc(c.name)+'<small> · pagó hasta '+fmtDate(c.paid)+' · '+autoDays(c)+' días vencido</small></label><input type="checkbox" id="aa-c'+c.id+'" data-id="'+c.id+'" checked></div>').join('');autoAaCount();$('aa').showModal()})}
+function autoAaEnd(go){const r=_aaRes;_aaRes=null;const ids=go?[...$('aa-l').querySelectorAll('input:checked')].map(i=>+i.dataset.id):null;$('aa').close();if(r)r(ids?_aaL.filter(c=>ids.indexOf(c.id)>=0):null)}
+$('aa').addEventListener('close',()=>{if(_aaRes){const r=_aaRes;_aaRes=null;r(null)}});
+$('aa-l').addEventListener('change',autoAaCount);
 async function autoRun(){const o=autoGet();if(!o.on||autoBusy||!clients.length||new Date().getHours()<o.hour||document.querySelector('dialog[open]'))return;
 const s=window.__syn;if(!s||(!s.off&&!(s.ok&&Date.now()-s.t<180000))){if(typeof pollSync==='function')pollSync();return}
 const L=autoList(o.grace);if(!L.length)return;
-if(L.length>Math.max(10,clients.length*0.5)){if(autoWarn!==L.length){autoWarn=L.length;toast('Cortes automáticos: hay '+L.length+' vencidos, son demasiados para cortar solos. Revísalos en «Cortar o reactivar».',10000)}return}
-autoBusy=true;snapBefore();const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
+autoBusy=true;
+try{const sel=await autoAsk(L);const keep=new Set((sel||[]).map(c=>c.id));L.forEach(c=>{if(!keep.has(c.id))autoSkip.set(c.id,Date.now())});
+if(!sel||!sel.length){toast('No se cortó a nadie. Te lo vuelvo a preguntar en 1 hora.',6000);return}
+await autoCut(sel.filter(c=>!c.cut&&status(c)==='vencido'))}
+finally{autoBusy=false}}
+async function autoCut(L){if(!L.length)return;snapBefore();const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
 const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];autoBad.set(k.id,Date.now())}});save();render()};
 try{const d=await fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(L.map(cutItem))}).then(r=>r.json());
 const okQ=new Set((d.results||[]).filter(x=>x.ok).map(x=>x.queue)),ids=new Set(L.filter(c=>!okQ.has(c.queue)).map(c=>c.id));
 if(ids.size)undo(ids);const done=L.filter(c=>!ids.has(c.id));
-if(done.length){sfx('cut');toast('Corte automático: se cortó a '+done.slice(0,3).map(c=>c.name).join(', ')+(done.length>3?' y '+(done.length-3)+' más':'')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa su queue en el MikroTik; se reintenta en 30 min).':'.'),10000)}
-else toast('Corte automático: no se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik; se reintenta en 30 min.',10000)}
-catch(e){undo(new Set(L.map(c=>c.id)))}
-finally{autoBusy=false}}
+if(done.length){sfx('cut');toast('Se cortó a '+done.slice(0,3).map(c=>c.name).join(', ')+(done.length>3?' y '+(done.length-3)+' más':'')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa su queue en el MikroTik; se reintenta en 30 min).':'.'),10000)}
+else toast('No se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik; se reintenta en 30 min.',10000)}
+catch(e){undo(new Set(L.map(c=>c.id)))}}
 setTimeout(autoRun,8000);setInterval(autoRun,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRun,3000)});window.addEventListener('online',()=>setTimeout(autoRun,3000));
 
 /* ===== v45: respaldo de la personalizacion (se restaura sola si el almacenamiento de la app se borra) ===== */

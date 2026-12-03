@@ -1,18 +1,20 @@
 {
- "v": 46,
- "win": "7036d527be090807996370fe99acf0f935d4cfb4a2b6397bd6becad80cf3a8f9",
- "apk": "b1d26d4514b221848fcf91993b1b3c71ef4b22579ca48a6a3ab81951e216ea9e",
+ "v": 47,
+ "win": "e372be62eefaa1aef3796b6cc6f3a7081544a93290ce31c56169ef31126e9600",
+ "apk": "56105f772df7478ddeed2404e92869ba7328b8f6c12723eb29b48ddffa40278d",
  "native_min": 9,
  "notes": [
-  "Arreglo: al registrar un pago, el queue vuelve a su velocidad aunque el panel no lo marcara como cortado (pasaba tras un corte masivo hecho desde otro equipo).",
-  "Si un cliente cortado no tiene plan guardado, Gax te avisa en vez de dejarlo en 1k sin decir nada.",
-  "Los cortes (manuales y autom\u00e1ticos) ya no tocan a clientes sin plan, porque despu\u00e9s no se podr\u00edan reactivar."
+  "Cortes autom\u00e1ticos: cuando hay clientes vencidos que ya pasaron los d\u00edas de gracia, Gax te muestra la lista y t\u00fa confirmas a qui\u00e9n cortar (puedes quitar la marca a los que no).",
+  "Si dices \u00abAhora no\u00bb, Gax no corta a nadie y te vuelve a preguntar en 1 hora.",
+  "Al conectar el MikroTik puedes elegir: entrar con tu usuario y clave de siempre (no se crea nada) o crear un usuario nuevo con el nombre y la clave que t\u00fa quieras.",
+  "Nuevo bot\u00f3n \u00abActivar servicio sin cobrar\u00bb en la pantalla de cobro de un cliente cortado: le devuelve su velocidad sin registrar ning\u00fan pago."
  ],
  "notes_apk": [
-  "Arreglo: al registrar un pago, el queue vuelve a su velocidad aunque el panel no lo marcara como cortado.",
-  "Aviso si un cliente cortado no tiene plan guardado. Los cortes ya no tocan a clientes sin plan."
+  "Cortes autom\u00e1ticos: ahora te muestra la lista de vencidos y t\u00fa confirmas a qui\u00e9n cortar.",
+  "Al conectar el MikroTik eliges: usar tu usuario y clave de siempre (sin crear nada) o crear un usuario con el nombre y clave que quieras.",
+  "Nuevo bot\u00f3n \u00abActivar servicio sin cobrar\u00bb para clientes cortados."
  ],
  "program": {
-  "v": 44
+  "v": 45
  }
 }

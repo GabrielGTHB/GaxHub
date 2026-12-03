@@ -1,2 +1,3 @@
-Arreglo: al registrar un pago, el queue vuelve a su velocidad aunque el panel no lo marcara como cortado.
-Aviso si un cliente cortado no tiene plan guardado. Los cortes ya no tocan a clientes sin plan.
+Cortes automáticos: ahora te muestra la lista de vencidos y tú confirmas a quién cortar.
+Al conectar el MikroTik eliges: usar tu usuario y clave de siempre (sin crear nada) o crear un usuario con el nombre y clave que quieras.
+Nuevo botón «Activar servicio sin cobrar» para clientes cortados.

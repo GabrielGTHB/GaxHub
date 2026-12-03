@@ -1,0 +1,4 @@
+Cortes automáticos: cuando hay clientes vencidos que ya pasaron los días de gracia, Gax te muestra la lista y tú confirmas a quién cortar (puedes quitar la marca a los que no).
+Si dices «Ahora no», Gax no corta a nadie y te vuelve a preguntar en 1 hora.
+Al conectar el MikroTik puedes elegir: entrar con tu usuario y clave de siempre (no se crea nada) o crear un usuario nuevo con el nombre y la clave que tú quieras.
+Nuevo botón «Activar servicio sin cobrar» en la pantalla de cobro de un cliente cortado: le devuelve su velocidad sin registrar ningún pago.
