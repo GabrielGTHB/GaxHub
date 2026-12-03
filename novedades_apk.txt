@@ -1,1 +1,2 @@
 Nuevo botón «Activar» al lado de «Cobrar» en cada cliente (activa el servicio sin registrar pago).
+Pantalla del celular rediseñada para que se vea cómoda y no apretada: cada cliente en una tarjeta con su nombre completo, estado, plan y botones grandes (Cobrar, Activar y ⋯).

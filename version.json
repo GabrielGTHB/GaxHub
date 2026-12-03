@@ -1,13 +1,14 @@
 {
  "v": 48,
  "win": "77e659c1395660baeb10cb5076318fe2da35b71ad6c93ca5b928591beabae3d3",
- "apk": "23208f2f5e8f58e785252f2e52e7b7039e0e9661018e566c670d7c7b66ae74c1",
+ "apk": "ef61a8f56ab072bf049510c8e00be759cc9a280105602264f954fdc88e210ccf",
  "native_min": 9,
  "notes": [
   "Nuevo bot\u00f3n \u00abActivar\u00bb al lado de \u00abCobrar\u00bb en cada cliente, y \u00abActivar sin cobrar\u00bb en su ficha: le pone su velocidad en el MikroTik sin registrar ning\u00fan pago, sea cual sea su estado."
  ],
  "notes_apk": [
-  "Nuevo bot\u00f3n \u00abActivar\u00bb al lado de \u00abCobrar\u00bb en cada cliente (activa el servicio sin registrar pago)."
+  "Nuevo bot\u00f3n \u00abActivar\u00bb al lado de \u00abCobrar\u00bb en cada cliente (activa el servicio sin registrar pago).",
+  "Pantalla del celular redise\u00f1ada para que se vea c\u00f3moda y no apretada: cada cliente en una tarjeta con su nombre completo, estado, plan y botones grandes (Cobrar, Activar y \u22ef)."
  ],
  "program": {
   "v": 45
