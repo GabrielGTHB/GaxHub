@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=49;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=50;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -656,7 +656,7 @@ return w().then(function(){return J({results:res})})}).catch(function(e){return 
 'POST router/push':function(b){var c=cfg(),items=JSON.parse(b||'[]');if(!Array.isArray(items))return J({results:[]});
 var IPR=/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/,MK='[GAX]',SP=' || ';
 function mergeC(o,n){o=String(o||'');var t;if(o.indexOf(MK)===0){var i=o.indexOf(SP);t=i>=0?o.slice(i+SP.length):''}else t=o;return n+(t?SP+t:'')}
-function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id),o={method:'PATCH',body:JSON.stringify(body)};return rest(c,u,o).catch(function(e){if(body['max-limit']&&/less than/i.test(String((e&&e.message)||e))){var b2={};for(var k in body)b2[k]=body[k];b2['limit-at']='0/0';return rest(c,u,{method:'PATCH',body:JSON.stringify(b2)})}throw e})}
+function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id);return rest(c,u,{method:'PATCH',body:JSON.stringify(body)}).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){return rest(c,u,{method:'PATCH',body:JSON.stringify({'limit-at':'0/0'})}).catch(function(){}).then(function(){return rest(c,u,{method:'PATCH',body:JSON.stringify(body)})}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 50: ya se intento poner limit-at en 0]')})}throw e})}
 function sameL(a,b){var x=String(a).split('/').map(bps),y=String(b).split('/').map(bps);return x.length===y.length&&x.every(function(v,i){return v===y[i]})}
 return rest(c,'/queue/simple?.proplist=.id,name,target,max-limit,comment,dynamic').then(function(rows){var by={};(rows||[]).forEach(function(r){if(r.name&&by[r.name]===undefined)by[r.name]=r});
 var byip={},lowm={},dnm={},dni={};(rows||[]).forEach(function(r){if(r.dynamic===true||r.dynamic==='true'){if(r.name)dnm[r.name]=1;var kk=ipOf(r.target);if(kk)dni[kk]=1}});(rows||[]).forEach(function(r){if(r.dynamic===true||r.dynamic==='true'||!r.name)return;var lk=String(r.name).trim().toLowerCase();if(lowm[lk]===undefined)lowm[lk]=r;var k=ipOf(r.target);if(k&&byip[k]===undefined)byip[k]=r});
@@ -843,6 +843,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="foot"><button onclick="$('bd').close()">Cancelar</button><button id="bgo" onclick="bdGo()"></button></div></dialog>
 <dialog id="gd"><h2>Grupos de clientes</h2><div id="gl"></div><p class="note">Un grupo sirve para separar zonas o torres. Se asigna en Editar cliente y se filtra arriba de la lista.</p><div class="foot"><button class="pri" onclick="$('gd').close()">Listo</button></div></dialog>
 <dialog id="ad"><h2 id="at"></h2><p id="am" style="margin:0"></p><div class="foot"><button onclick="$('ad').close()">Cancelar</button><button id="ay" onclick="$('ad').returnValue='y';$('ad').close()"></button></div></dialog>
+<dialog id="pp"><h2>Promesa de pago</h2><p id="pp-n" style="margin:0 0 10px;font-weight:700"></p><p class="note" style="margin:0 0 12px">Mientras la promesa esté vigente no se le corta el servicio (ni en «Cortar vencidos» ni en el corte automático). Si llega la fecha y no pagó, vuelve a salir para cortar. Al registrar su pago, la promesa se borra.</p><label style="display:block;margin-bottom:10px">Promete pagar hasta el<br><input type="date" id="pp-d" style="width:100%;margin-top:4px"></label><div id="pp-w"><label style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="pp-a" checked> Activar su servicio ahora (está cortado)</label></div><div class="foot"><button onclick="$('pp').close()">Cancelar</button><button id="pp-x" style="margin-right:auto" onclick="promClear()">Quitar promesa</button><button class="pri" onclick="promSave()">Guardar promesa</button></div></dialog>
 <dialog id="fd" aria-labelledby="ft">
 <div class="sh-grab" aria-hidden="true"><i></i></div>
 <button type="button" class="sh-x" onclick="document.getElementById('fd').close()" aria-label="Cerrar formulario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1045,6 +1046,7 @@ const money$=pr?'<b class="pr">$'+esc(money(pr))+'</b>':'';
 let im,is;
 if(hid){im='Oculto';is='No se cobra ni se corta'}
 else if(s==='activo'){im=d===0?'Vence hoy':d===1?'Vence mañana':soon?'Vence en '+d+' días':'Vence el '+fmtDate(c.paid);is=soon||d<=1?'Fecha: '+fmtDate(c.paid):'Sin deudas'}
+else if(c.promise){const po=promOn(c);im=po?'Promesa de pago':'Promesa vencida';is=po?'Hasta el '+fmtDate(c.promise)+(pr?' · debe '+money$:'')+(c.cut?' · sigue cortado':''):'Era hasta el '+fmtDate(c.promise)+' · venció '+late}
 else if(s==='vencido'){im=pr?'Debe '+money$:'Vencido';is=pr?'Venció '+late:'Venció '+late+' · '+fmtDate(c.paid)}
 else{im='Servicio cortado';is=d<0?(pr?'Debe '+money$+' · venció '+late:'Venció '+late):'Pagado hasta el '+fmtDate(c.paid)}
 const info='<b class="ci-m">'+im+'</b><span class="ci-s">'+is+'</span>';
@@ -1052,7 +1054,7 @@ const sub=[c.ip?`<span class="ip" data-ip="${esc(c.ip)}">${esc(c.ip)}</span>`:''
 const q=esc((c.queue||'').toLowerCase());
 const plan=has?'<div class="pl-sp"><b>'+c.down+'</b><small>↓</small> <b>'+c.up+'</b><small>↑</small><em>Mbps</em></div>'+(pr?'<div class="pl-pr"><span class="pr">$'+esc(money(pr))+'</span>/mes</div>':''):'<span class="wn2">Sin plan</span>';
 const act=hid?`<button class="cl-pay soft" title="Volver a mostrarlo en la lista" onclick="toggleHid(${c.id})">Mostrar</button>`:`<button class="cl-pay ${s==='activo'&&!soon?'soft':'go'}" title="Registrar el pago del mes" onclick="pay(${c.id})">Cobrar</button><button class="cl-pay soft cl-free" title="Activar su servicio sin registrar ningún pago" onclick="freeAct(${c.id})">Activar</button>`;
-return `<div class="row cl ${s} ${st}" data-id="${c.id}" data-i="${i}" data-sig="${s}|${c.paid}|${c.cut?1:0}|${hid?1:0}"><div class="who" onclick="openHist(${c.id})"><span class="av" style="--h:${hue(c.name)}">${esc(ini(c.name))}</span><div class="wm"><div class="nm">${esc(c.name)}${c.group?`<span class="gtag" style="--h:${hue(c.group)}">${esc(c.group)}</span>`:''}</div><div class="sl">${sub||'<span>Sin IP ni queue</span>'}</div></div></div>
+return `<div class="row cl ${s} ${st}" data-id="${c.id}" data-i="${i}" data-sig="${s}|${c.paid}|${c.promise||''}|${c.cut?1:0}|${hid?1:0}"><div class="who" onclick="openHist(${c.id})"><span class="av" style="--h:${hue(c.name)}">${esc(ini(c.name))}</span><div class="wm"><div class="nm">${esc(c.name)}${c.group?`<span class="gtag" style="--h:${hue(c.group)}">${esc(c.group)}</span>`:''}</div><div class="sl">${sub||'<span>Sin IP ni queue</span>'}</div></div></div>
 <div class="cl-st"><span class="chip cl-chip ${st}">${hid?'Oculto':soon?'Por vencer':LBL[s]}</span><div class="cl-info">${info}</div></div><div class="cl-plan">${plan}<span class="use" data-q="${q}">${useHtml((c.queue||'').toLowerCase())}</span></div>
 <div class="acts">${act}<button class="gx-mb" aria-label="Más acciones de ${esc(c.name)}" title="Más acciones" onclick="openRowMenu(${c.id},this)">${ICM}</button></div></div>`}
 let firstRender=true,revealNext=false,rio=null;
@@ -1115,7 +1117,7 @@ const u={[id]:c.cut};c.cut=!c.cut;sfx(c.cut?'cut':'back');save();render();run((c
 function cutOverdue(){bulk('cut')}
 const addMonth=p=>{p=p.split('-').map(Number);const m=p[1],y=p[0]+Math.floor(m/12),mo=m%12,last=new Date(y,mo+1,0).getDate();return iso(new Date(y,mo,Math.min(p[2],last)))};
 let _npl=[],_nplT=0;
-function doPay(c){const b=(c.paid||today());const over=!!c.paid&&c.paid<today();c.paid=addMonth(b);c.lp=today();const plan=c.up>0&&c.down>0;
+function doPay(c){const b=(c.paid||today());const over=!!c.paid&&c.paid<today();c.paid=addMonth(b);c.lp=today();c.promise='';const plan=c.up>0&&c.down>0;
 /* v46: se reactiva el queue si estaba cortado O vencido (aunque el panel no lo marque como cortado, p. ej. tras un corte masivo hecho desde otro equipo) */
 const was=plan&&(c.cut||over);if(was)c.cut=false;
 if(!plan&&c.cut){_npl.push(c.name);clearTimeout(_nplT);_nplT=setTimeout(()=>{toast('Pago registrado, pero NO se pudo reactivar a '+_npl.slice(0,3).join(', ')+(_npl.length>3?' y '+(_npl.length-3)+' más':'')+': no tienen velocidad (plan) guardada. Pon su subida/bajada en Editar y usa «Reactivar».',12000);_npl=[]},300)}
@@ -1128,7 +1130,7 @@ const u={[id]:c.cut},was=doPay(c);sfx('pay');save();render();if(was)run('Pago re
 const bsel=new Set();let bm='pay';const noPlan=c=>!(c.up>0&&c.down>0);
 const BK={pay:{t:'Registrar pagos',d:'Marca quién pagó. Cada pago suma un mes y reactiva a quien esté cortado.',cls:'r-pay',ok:n=>'Registrar '+n+' pago'+(n==1?'':'s'),all:c=>true,pre:c=>false,flag:c=>dupWarn(c)?{x:c.lp===today()?'Pagó hoy':'Pagado hasta '+fmtDate(c.paid),w:1}:null},
 back:{t:'Reactivar a todos',d:'Devuelve su plan a los clientes cortados. No registra pagos: seguirán como vencidos hasta que pagues.',cls:'r-back',ok:n=>'Reactivar '+n+' cliente'+(n==1?'':'s'),all:c=>c.cut,pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null},
-cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques. Los que no tienen plan (subida/bajada) no se pueden cortar, porque luego no habría a qué velocidad reactivarlos.',cls:'r-cut',ok:n=>'Cortar '+n+' cliente'+(n==1?'':'s'),all:c=>status(c)==='vencido',pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null}};
+cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques. Los que no tienen plan (subida/bajada) no se pueden cortar, porque luego no habría a qué velocidad reactivarlos.',cls:'r-cut',ok:n=>'Cortar '+n+' cliente'+(n==1?'':'s'),all:c=>status(c)==='vencido'&&!promOn(c),pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null}};
 const bf=c=>BK[bm].flag(c),bOff=c=>{const f=bf(c);return !!f&&f.w===2};
 function bulk(m){bm=m;const k=BK[m];$('bt').textContent=k.t;$('bdsc').textContent=k.d;$('bq').value='';$('bg').innerHTML=gOpts();$('bg').value=grp;$('bov').hidden=m!=='pay';
 bsel.clear();clients.filter(c=>inGrp(c)&&k.all(c)&&k.pre(c)).forEach(c=>bsel.add(c.id));$('bgo').className=k.cls;bdRender();$('bd').showModal()}
@@ -1992,9 +1994,10 @@ var bTg=c.cut?(payFirst?'<button type="button" class="cf-s cf-on" onclick="cfTog
 var bEd='<button type="button" class="cf-s" onclick="cfEdit()">'+ico.edit+'<span>Editar datos</span></button>';
 var bHd='<button type="button" class="cf-s" onclick="toggleHid('+c.id+')">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.6C4 9.4 3 12 3 12s4 6 9 6c1.3 0 2.5-.3 3.6-.8"/></svg>'+'<span>'+(c.hid?'Mostrar en la lista':'Ocultar')+'</span></button>';
 var bFree=c.cut?'':'<button type="button" class="cf-s" onclick="cfFree()">'+ico.pw+'<span>Activar sin cobrar</span></button>';
-var acts=payFirst?bPay+'<div class="cf-sec">'+bFree+bTg+bEd+'</div>':bTg+'<div class="cf-sec">'+bPay+bFree+bEd+'</div>';
+var bProm=(!c.hid&&status(c)!=='activo')?'<button type="button" class="cf-s" onclick="promOpen('+c.id+')">'+ico.pay+'<span>'+(promOn(c)?'Cambiar promesa de pago':'Promesa de pago')+'</span></button>':'';
+var acts=payFirst?bPay+'<div class="cf-sec">'+bFree+bProm+bTg+bEd+'</div>':bTg+'<div class="cf-sec">'+bPay+bFree+bProm+bEd+'</div>';
 if(c.hid)acts='<div class="cf-sec">'+bEd+bHd+'</div>';else acts=acts.replace(/<\/div>$/,bHd+'</div>');
-var debtV=d<0?(pr?mon$(pr):'—'):mon$(0),debtS=d<0?'Venció hace '+dd(-d)+(pr?'':' · falta su precio'):'Está al día';
+var debtV=d<0?(pr?mon$(pr):'—'):mon$(0),debtS=d<0?'Venció hace '+dd(-d)+(pr?'':' · falta su precio'):'Está al día';debtS+=c.promise?(promOn(c)?' · promesa de pago hasta el '+fmtDate(c.promise):' · promesa vencida el '+fmtDate(c.promise)):'';
 var rows=(all?l:l.slice(0,5)).map(function(e){return '<div class="cf-hr"><b>'+fmtDate(e.d)+'</b><span class="m">'+esc(e.m||'—')+'</span><b class="a pr">'+mon$(e.a)+'</b><small>Pagado hasta el '+fmtDate(e.to)+'</small></div>'}).join('');
 var hl=l.length?'<div class="cf-hl">'+rows+'</div>'+(l.length>5?'<button type="button" class="cf-more" onclick="cfAll()">'+(all?'Ver menos':'Ver todos los pagos ('+l.length+')')+'</button>':''):'<p class="note" style="margin:0">Aún no hay pagos guardados.'+(c.lp?' Su último pago fue el '+fmtDate(c.lp)+'.':'')+' Toca «Cobrar» para registrar uno.</p>';
 return '<div class="cf-h"><span class="av" style="--h:'+hue(c.name)+'">'+esc(ini(c.name))+'</span><div style="min-width:0"><h2 id="cf-n" class="nm">'+esc(c.name)+'</h2><div class="cf-sub">'+sub+'</div></div></div>'
@@ -2025,6 +2028,13 @@ return '<button type="button" class="cf-back" data-f="1" onclick="cfBack()">'+ic
 +'<button type="button" class="r-pay cf-big" id="cf-go" onclick="cfPayGo()">'+cfGoTxt(pr)+'</button>'
 +'<button type="button" class="cf-big" style="margin-top:8px;background:transparent;border:1px solid var(--b);color:inherit" onclick="cfFree()">Activar servicio sin cobrar</button>'}
 function cfFree(){var c=get(fid);if(!c)return;var id=c.id;if($('cf').open)$('cf').close();freeAct(id)}
+const promOn=c=>!!c.promise&&c.promise>=today();
+function promOpen(id){const c=get(id);if(!c)return;if($('cf')&&$('cf').open)$('cf').close();const d=new Date(today()+'T00:00');d.setDate(d.getDate()+3);
+$('pp-n').textContent=c.name;$('pp-d').min=today();$('pp-d').value=promOn(c)?c.promise:iso(d);const can=!!c.cut&&c.up>0&&c.down>0;$('pp-w').hidden=!can;$('pp-a').checked=can;$('pp-x').hidden=!c.promise;$('pp').dataset.id=id;$('pp').showModal()}
+function promSave(){const id=+$('pp').dataset.id,c=get(id);if(!c)return;const v=$('pp-d').value;if(!v||v<today()){alert('Elige una fecha de hoy en adelante.');return}
+const act=!$('pp-w').hidden&&$('pp-a').checked&&!!c.cut&&c.up>0&&c.down>0;$('pp').close();const u={[id]:c.cut};c.promise=v;if(act)c.cut=false;sfx('back');save();render();
+if(act)run('Promesa de pago: activar a '+c.name,[restoreItem(c)],u);else toast('Promesa de pago hasta el '+fmtDate(v)+'. No se le cortará hasta esa fecha.',6000)}
+function promClear(){const id=+$('pp').dataset.id,c=get(id);if(!c)return;c.promise='';$('pp').close();save();render();toast('Promesa de pago quitada.',4000)}
 async function freeAct(id){const c=get(id);if(!c)return;if(!(c.up>0&&c.down>0)){alert('Este cliente no tiene plan. Pulsa Editar y pon su velocidad antes de activarlo.');return}
 if(!await ask('Activar sin cobrar','Se le pone a '+c.name+' su velocidad ('+c.up+'M/'+c.down+'M) en el MikroTik, pero NO se registra ningún pago ni cambia su fecha de pago.','Sí, activar'))return;
 const u={[id]:c.cut};c.cut=false;sfx('back');save();render();run('Activar sin cobrar a '+c.name,[restoreItem(c)],u)}
@@ -2253,7 +2263,7 @@ function autoGet(){try{const o=JSON.parse(localStorage.getItem(AUTO_K)||'{}');re
 function autoPut(o){if(o.hour==null)o.hour=autoGet().hour;try{localStorage.setItem(AUTO_K,JSON.stringify(o))}catch(e){}if(window.prefBackupSoon)prefBackupSoon()}
 const autoDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
 const autoOk=id=>{const t=autoBad.get(id),k=autoSkip.get(id);return(!t||Date.now()-t>30*60000)&&(!k||Date.now()-k>60*60000)};
-const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&c.up>0&&c.down>0&&autoOk(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
+const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&c.up>0&&c.down>0&&autoOk(c.id)&&status(c)==='vencido'&&!promOn(c)&&autoDays(c)>g);
 function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').value=o.grace;$('auto-h').value=o.hour;$('auto-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+autoList(o.grace).length+' clientes.':'Desactivados.';$('autod').showModal()}
 async function autoSave(){const on=$('auto-on').checked,g=aClamp($('auto-g').value,0,30),h=$('autod').open?aClamp($('auto-h').value,0,23):autoGet().hour;
 autoPut({on:on,grace:g,hour:h});if($('autod').open)$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia'+(h?', desde las '+h+':00':'')+'). Antes de cortar te voy a preguntar.':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
@@ -2271,7 +2281,7 @@ const L=autoList(o.grace);if(!L.length)return;
 autoBusy=true;
 try{const sel=await autoAsk(L);const keep=new Set((sel||[]).map(c=>c.id));L.forEach(c=>{if(!keep.has(c.id))autoSkip.set(c.id,Date.now())});
 if(!sel||!sel.length){toast('No se cortó a nadie. Te lo vuelvo a preguntar en 1 hora.',6000);return}
-await autoCut(sel.filter(c=>!c.cut&&status(c)==='vencido'))}
+await autoCut(sel.filter(c=>!c.cut&&status(c)==='vencido'&&!promOn(c)))}
 finally{autoBusy=false}}
 async function autoCut(L){if(!L.length)return;snapBefore();const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
 const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];autoBad.set(k.id,Date.now())}});save();render()};

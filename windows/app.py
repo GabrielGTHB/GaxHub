@@ -658,6 +658,23 @@ def merge_comment(old, new):
     return new + (SEP + tail if tail else "")
 
 
+def _upd_queue(q, upd):
+    try:
+        q.update(**upd)
+    except Exception as e:
+        if "max-limit" in upd and "limit" in str(e).lower():
+            try:
+                q.update(**{".id": upd[".id"], "limit-at": "0/0"})
+            except Exception:
+                pass
+            try:
+                q.update(**upd)
+            except Exception as e2:
+                raise Exception(str(e2) + " [Gax 50: ya se intento poner limit-at en 0]")
+        else:
+            raise
+
+
 def _same_limit(a, b):
     try:
         return [to_bps(x) for x in str(a).split("/")] == [to_bps(x) for x in str(b).split("/")]
@@ -678,7 +695,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 45
+NATIVE_V = 47
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -977,7 +994,7 @@ class Api:
                         upd["max-limit"] = limit
                     if upd:
                         upd[".id"] = row[".id"]
-                        q.update(**upd)
+                        _upd_queue(q, upd)
                         res["action"] = "actualizada"
                     else:
                         res["action"] = "sin cambios"
@@ -1478,7 +1495,7 @@ class Api:
                             else:
                                 res["error"] = "no existe una queue con ese nombre ni con esa IP"
                         else:
-                            queues.update(**{".id": rows[0][".id"], "max-limit": limit})
+                            _upd_queue(queues, {".id": rows[0][".id"], "max-limit": limit})
                             res["ok"] = True
                             if same:
                                 for extra in rows[1:]:
