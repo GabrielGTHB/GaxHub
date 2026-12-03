@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=51;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=52;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -530,6 +530,7 @@ var p=+c.port,msg=e&&e.name==='AbortError'?'el MikroTik no responde. Revisa la I
 ((p===8728||p===8729)?'el celular usa el puerto web (80), no el '+p+' (ese es solo para la PC). Cámbialo a 80 en Ajustes.':
 'no se pudo llegar al MikroTik. Revisa: la IP, que el celular esté en la misma red o VPN, y que en IP > Services esté activo «www» (puerto 80) y que su «Available From» incluya al celular. Requiere RouterOS 7.1 o mayor.');
 throw new Error(msg)})}
+function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id);return rest(c,u,{method:'PATCH',body:JSON.stringify(body)}).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){return rest(c,u,{method:'PATCH',body:JSON.stringify({'limit-at':'0/0'})}).catch(function(){}).then(function(){return rest(c,u,{method:'PATCH',body:JSON.stringify(body)})}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 50: ya se intento poner limit-at en 0]')})}throw e})}
 /* ===== sincronizacion (PC <-> celular, via scripts del MikroTik) ===== */
 var GS=(function(){
 var CHUNK=8000,DEAD_TTL=180*86400*1000;
@@ -694,7 +695,6 @@ return w().then(function(){return J({results:res})})}).catch(function(e){return 
 'POST router/push':function(b){var c=cfg(),items=JSON.parse(b||'[]');if(!Array.isArray(items))return J({results:[]});
 var IPR=/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/,MK='[GAX]',SP=' || ';
 function mergeC(o,n){o=String(o||'');var t;if(o.indexOf(MK)===0){var i=o.indexOf(SP);t=i>=0?o.slice(i+SP.length):''}else t=o;return n+(t?SP+t:'')}
-function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id);return rest(c,u,{method:'PATCH',body:JSON.stringify(body)}).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){return rest(c,u,{method:'PATCH',body:JSON.stringify({'limit-at':'0/0'})}).catch(function(){}).then(function(){return rest(c,u,{method:'PATCH',body:JSON.stringify(body)})}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 50: ya se intento poner limit-at en 0]')})}throw e})}
 function sameL(a,b){var x=String(a).split('/').map(bps),y=String(b).split('/').map(bps);return x.length===y.length&&x.every(function(v,i){return v===y[i]})}
 return rest(c,'/queue/simple?.proplist=.id,name,target,max-limit,comment,dynamic').then(function(rows){var by={};(rows||[]).forEach(function(r){if(r.name&&by[r.name]===undefined)by[r.name]=r});
 var byip={},lowm={},dnm={},dni={};(rows||[]).forEach(function(r){if(r.dynamic===true||r.dynamic==='true'){if(r.name)dnm[r.name]=1;var kk=ipOf(r.target);if(kk)dni[kk]=1}});(rows||[]).forEach(function(r){if(r.dynamic===true||r.dynamic==='true'||!r.name)return;var lk=String(r.name).trim().toLowerCase();if(lowm[lk]===undefined)lowm[lk]=r;var k=ipOf(r.target);if(k&&byip[k]===undefined)byip[k]=r});

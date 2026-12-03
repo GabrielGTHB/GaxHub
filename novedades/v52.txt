@@ -1,0 +1,1 @@
+Arreglo en el celular: ya no sale «sin conexión con el servidor» al cortar, reactivar, activar sin cobrar o registrar un pago. Era un error interno de la app (una función mal ubicada), no de tu conexión.

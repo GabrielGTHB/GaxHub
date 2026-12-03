@@ -1,18 +1,13 @@
 {
- "v": 51,
- "win": "d7af7f89b666e74f7ea46c45fe292c257db0ad3b90c5bb7b3f643ad34a2d999a",
- "apk": "3ab57fb0109501fa52eb2e027974c0ebebadc10a8028de3d683729560be3fc61",
+ "v": 52,
+ "win": "384d6ddeadf1402e9e151c3c6d2560ab20119df4087f483675aad713166a4444",
+ "apk": "42c2d27b4d902012454fb0b52baef183ff329050c30400f7adf9efdb29683029",
  "native_min": 9,
  "notes": [
-  "Nuevo cuadro \u00abVencidos\u00bb entre \u00abPor vencer\u00bb y \u00abCortados\u00bb: toca para filtrar solo a los vencidos.",
-  "Cortar vencidos se arregl\u00f3 (no abr\u00eda) y la ventana es nueva: resumen con cu\u00e1ntos cortar y cu\u00e1nta deuda, buscador, avatares, d\u00edas de atraso y total marcado. Reactivar y Registrar pagos usan el mismo dise\u00f1o.",
-  "La Promesa de pago ahora est\u00e1 disponible en todos los clientes, no solo en los vencidos, y se ve en su fila.",
-  "El men\u00fa \u00abCortar o reactivar\u00bb se ve m\u00e1s claro, con \u00edconos."
+  "Arreglo en el celular: ya no sale \u00absin conexi\u00f3n con el servidor\u00bb al cortar, reactivar, activar sin cobrar o registrar un pago. Era un error interno de la app (una funci\u00f3n mal ubicada), no de tu conexi\u00f3n."
  ],
  "notes_apk": [
-  "Nuevo cuadro \u00abVencidos\u00bb entre \u00abPor vencer\u00bb y \u00abCortados\u00bb: toca para filtrar solo a los vencidos.",
-  "Cortar vencidos se arregl\u00f3 (no abr\u00eda) y la ventana es nueva: resumen con cu\u00e1ntos cortar y cu\u00e1nta deuda, buscador, avatares, d\u00edas de atraso y total marcado. Reactivar y Registrar pagos usan el mismo dise\u00f1o.",
-  "La Promesa de pago ahora est\u00e1 disponible en todos los clientes, no solo en los vencidos, y se ve en su fila."
+  "Arreglo: cortar, reactivar y activar sin cobrar ya no dan \u00absin conexi\u00f3n con el servidor\u00bb."
  ],
  "program": {
   "v": 47
