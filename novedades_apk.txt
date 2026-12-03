@@ -1,3 +1,1 @@
-Cortes automáticos: ahora te muestra la lista de vencidos y tú confirmas a quién cortar.
-Al conectar el MikroTik eliges: usar tu usuario y clave de siempre (sin crear nada) o crear un usuario con el nombre y clave que quieras.
-Nuevo botón «Activar servicio sin cobrar» para clientes cortados.
+Nuevo botón «Activar» al lado de «Cobrar» en cada cliente (activa el servicio sin registrar pago).

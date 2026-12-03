@@ -1,18 +1,13 @@
 {
- "v": 47,
- "win": "e372be62eefaa1aef3796b6cc6f3a7081544a93290ce31c56169ef31126e9600",
- "apk": "56105f772df7478ddeed2404e92869ba7328b8f6c12723eb29b48ddffa40278d",
+ "v": 48,
+ "win": "77e659c1395660baeb10cb5076318fe2da35b71ad6c93ca5b928591beabae3d3",
+ "apk": "23208f2f5e8f58e785252f2e52e7b7039e0e9661018e566c670d7c7b66ae74c1",
  "native_min": 9,
  "notes": [
-  "Cortes autom\u00e1ticos: cuando hay clientes vencidos que ya pasaron los d\u00edas de gracia, Gax te muestra la lista y t\u00fa confirmas a qui\u00e9n cortar (puedes quitar la marca a los que no).",
-  "Si dices \u00abAhora no\u00bb, Gax no corta a nadie y te vuelve a preguntar en 1 hora.",
-  "Al conectar el MikroTik puedes elegir: entrar con tu usuario y clave de siempre (no se crea nada) o crear un usuario nuevo con el nombre y la clave que t\u00fa quieras.",
-  "Nuevo bot\u00f3n \u00abActivar servicio sin cobrar\u00bb en la pantalla de cobro de un cliente cortado: le devuelve su velocidad sin registrar ning\u00fan pago."
+  "Nuevo bot\u00f3n \u00abActivar\u00bb al lado de \u00abCobrar\u00bb en cada cliente, y \u00abActivar sin cobrar\u00bb en su ficha: le pone su velocidad en el MikroTik sin registrar ning\u00fan pago, sea cual sea su estado."
  ],
  "notes_apk": [
-  "Cortes autom\u00e1ticos: ahora te muestra la lista de vencidos y t\u00fa confirmas a qui\u00e9n cortar.",
-  "Al conectar el MikroTik eliges: usar tu usuario y clave de siempre (sin crear nada) o crear un usuario con el nombre y clave que quieras.",
-  "Nuevo bot\u00f3n \u00abActivar servicio sin cobrar\u00bb para clientes cortados."
+  "Nuevo bot\u00f3n \u00abActivar\u00bb al lado de \u00abCobrar\u00bb en cada cliente (activa el servicio sin registrar pago)."
  ],
  "program": {
   "v": 45

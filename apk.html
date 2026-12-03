@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=47;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=48;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -1050,7 +1050,7 @@ const info='<b class="ci-m">'+im+'</b><span class="ci-s">'+is+'</span>';
 const sub=[c.ip?`<span class="ip" data-ip="${esc(c.ip)}">${esc(c.ip)}</span>`:'',c.queue?`<span class="qn">${esc(c.queue)}</span>`:'',c.phone?`<span class="ph">${esc(c.phone)}</span>`:''].filter(Boolean).join('<i class="dot"></i>');
 const q=esc((c.queue||'').toLowerCase());
 const plan=has?'<div class="pl-sp"><b>'+c.down+'</b><small>↓</small> <b>'+c.up+'</b><small>↑</small><em>Mbps</em></div>'+(pr?'<div class="pl-pr"><span class="pr">$'+esc(money(pr))+'</span>/mes</div>':''):'<span class="wn2">Sin plan</span>';
-const act=hid?`<button class="cl-pay soft" title="Volver a mostrarlo en la lista" onclick="toggleHid(${c.id})">Mostrar</button>`:`<button class="cl-pay ${s==='activo'&&!soon?'soft':'go'}" title="Registrar el pago del mes" onclick="pay(${c.id})">Cobrar</button>`;
+const act=hid?`<button class="cl-pay soft" title="Volver a mostrarlo en la lista" onclick="toggleHid(${c.id})">Mostrar</button>`:`<button class="cl-pay ${s==='activo'&&!soon?'soft':'go'}" title="Registrar el pago del mes" onclick="pay(${c.id})">Cobrar</button><button class="cl-pay soft cl-free" title="Activar su servicio sin registrar ningún pago" onclick="freeAct(${c.id})">Activar</button>`;
 return `<div class="row cl ${s} ${st}" data-id="${c.id}" data-i="${i}" data-sig="${s}|${c.paid}|${c.cut?1:0}|${hid?1:0}"><div class="who" onclick="openHist(${c.id})"><span class="av" style="--h:${hue(c.name)}">${esc(ini(c.name))}</span><div class="wm"><div class="nm">${esc(c.name)}${c.group?`<span class="gtag" style="--h:${hue(c.group)}">${esc(c.group)}</span>`:''}</div><div class="sl">${sub||'<span>Sin IP ni queue</span>'}</div></div></div>
 <div class="cl-st"><span class="chip cl-chip ${st}">${hid?'Oculto':soon?'Por vencer':LBL[s]}</span><div class="cl-info">${info}</div></div><div class="cl-plan">${plan}<span class="use" data-q="${q}">${useHtml((c.queue||'').toLowerCase())}</span></div>
 <div class="acts">${act}<button class="gx-mb" aria-label="Más acciones de ${esc(c.name)}" title="Más acciones" onclick="openRowMenu(${c.id},this)">${ICM}</button></div></div>`}
@@ -1990,7 +1990,8 @@ var bPay=payFirst?'<button type="button" class="cf-main r-pay" onclick="cfPayOpe
 var bTg=c.cut?(payFirst?'<button type="button" class="cf-s cf-on" onclick="cfToggle()">'+ico.pw+'<span>Activar servicio</span></button>':'<button type="button" class="cf-main r-back" onclick="cfToggle()">'+ico.pw+'<span>Activar servicio<small>Devolverle su velocidad normal</small></span></button>'):'<button type="button" class="cf-s cf-off" onclick="cfToggle()">'+ico.pw+'<span>Cortar servicio</span></button>';
 var bEd='<button type="button" class="cf-s" onclick="cfEdit()">'+ico.edit+'<span>Editar datos</span></button>';
 var bHd='<button type="button" class="cf-s" onclick="toggleHid('+c.id+')">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.6C4 9.4 3 12 3 12s4 6 9 6c1.3 0 2.5-.3 3.6-.8"/></svg>'+'<span>'+(c.hid?'Mostrar en la lista':'Ocultar')+'</span></button>';
-var acts=payFirst?bPay+'<div class="cf-sec">'+bTg+bEd+'</div>':bTg+'<div class="cf-sec">'+bPay+bEd+'</div>';
+var bFree=c.cut?'':'<button type="button" class="cf-s" onclick="cfFree()">'+ico.pw+'<span>Activar sin cobrar</span></button>';
+var acts=payFirst?bPay+'<div class="cf-sec">'+bFree+bTg+bEd+'</div>':bTg+'<div class="cf-sec">'+bPay+bFree+bEd+'</div>';
 if(c.hid)acts='<div class="cf-sec">'+bEd+bHd+'</div>';else acts=acts.replace(/<\/div>$/,bHd+'</div>');
 var debtV=d<0?(pr?mon$(pr):'—'):mon$(0),debtS=d<0?'Venció hace '+dd(-d)+(pr?'':' · falta su precio'):'Está al día';
 var rows=(all?l:l.slice(0,5)).map(function(e){return '<div class="cf-hr"><b>'+fmtDate(e.d)+'</b><span class="m">'+esc(e.m||'—')+'</span><b class="a pr">'+mon$(e.a)+'</b><small>Pagado hasta el '+fmtDate(e.to)+'</small></div>'}).join('');
@@ -2021,9 +2022,11 @@ return '<button type="button" class="cf-back" data-f="1" onclick="cfBack()">'+ic
 +(stuck?'<div class="cf-warn">No tiene plan guardado, así que su servicio seguirá cortado. Después toca «Editar datos» y escribe su velocidad.</div>':'')
 +'<div class="cf-after">Quedará pagado hasta el <b>'+fmtDate(after)+'</b>.</div>'
 +'<button type="button" class="r-pay cf-big" id="cf-go" onclick="cfPayGo()">'+cfGoTxt(pr)+'</button>'
-+(react?'<button type="button" class="cf-big" style="margin-top:8px;background:transparent;border:1px solid var(--b);color:inherit" onclick="cfFree()">Activar servicio sin cobrar</button>':'')}
-async function cfFree(){var c=get(fid);if(!c||!c.cut)return;var id=c.id,nm=c.name;$('cf').close();
-if(!(await ask('Activar sin cobrar','Se le devuelve su velocidad a '+nm+' pero NO se registra ningún pago: seguirá como vencido hasta que pague.','Sí, activar')))return;toggleCut(id)}
++'<button type="button" class="cf-big" style="margin-top:8px;background:transparent;border:1px solid var(--b);color:inherit" onclick="cfFree()">Activar servicio sin cobrar</button>'}
+function cfFree(){var c=get(fid);if(!c)return;var id=c.id;if($('cf').open)$('cf').close();freeAct(id)}
+async function freeAct(id){const c=get(id);if(!c)return;if(!(c.up>0&&c.down>0)){alert('Este cliente no tiene plan. Pulsa Editar y pon su velocidad antes de activarlo.');return}
+if(!await ask('Activar sin cobrar','Se le pone a '+c.name+' su velocidad ('+c.up+'M/'+c.down+'M) en el MikroTik, pero NO se registra ningún pago ni cambia su fecha de pago.','Sí, activar'))return;
+const u={[id]:c.cut};c.cut=false;sfx('back');save();render();run('Activar sin cobrar a '+c.name,[restoreItem(c)],u)}
 function cfGoTxt(a){return (dup?'Registrar otro pago':'Registrar pago')+(a>0?' de '+mon$(a):'')}
 
 function cfDone(c){var D=done,rx='';
@@ -2147,7 +2150,7 @@ sheetify($('cf'),true,true);
 sheetify($('fd'),false,false);
 $('cf').addEventListener('close',function(){fid=null;view='main';done=null;note=null});
 
-window.cfFree=cfFree;window.cfOpen=cfOpen;window.cfBack=cfBack;window.cfAll=cfAll;window.cfPayOpen=cfPayOpen;window.cfMeth=cfMeth;window.cfAmt=cfAmt;window.cfPayGo=cfPayGo;window.cfToggle=cfToggle;window.cfEdit=cfEdit;window.cfDelete=cfDelete;window.gxSaveForm=gxSaveForm;
+window.cfFree=cfFree;window.freeAct=freeAct;window.cfOpen=cfOpen;window.cfBack=cfBack;window.cfAll=cfAll;window.cfPayOpen=cfPayOpen;window.cfMeth=cfMeth;window.cfAmt=cfAmt;window.cfPayGo=cfPayGo;window.cfToggle=cfToggle;window.cfEdit=cfEdit;window.cfDelete=cfDelete;window.gxSaveForm=gxSaveForm;
 })();
 </script>
 <style id="v30">
@@ -2304,5 +2307,6 @@ setTimeout(restore,6000);
 })();
 </script>
 <script>$('wz').addEventListener('close',function(){['wz-p','wz-gp'].forEach(function(k){var e=$(k);if(e)e.value=''});WZ={}})</script>
+<style id="v48">.acts .cl-free{padding:0 12px;font-size:13px}@media (max-width:380px){.acts .cl-free{padding:0 9px;font-size:12px}}</style>
 </body>
 </html>
