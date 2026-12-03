@@ -1,0 +1,13 @@
+dist/
+build/
+__pycache__/
+*.pyc
+Gax.exe
+Gax-windows.zip
+SHA256SUMS.txt
+*.p12
+*.jks
+*.keystore
+# El APK firmado SI va al repo (aunque tu Git tenga un ignore global con *.apk)
+!apk/
+!apk/Gax.apk

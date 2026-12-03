@@ -1,18 +1,16 @@
 {
- "v": 45,
- "win": "81b9f52d92a64aa9d0990c1207e2136d0fa16d87a5c7524c6775697485230f72",
- "apk": "6a7e587bd3a838a51b3351730262a58340af8af5b0e58e2df47977272ebeb72b",
+ "v": 46,
+ "win": "7036d527be090807996370fe99acf0f935d4cfb4a2b6397bd6becad80cf3a8f9",
+ "apk": "b1d26d4514b221848fcf91993b1b3c71ef4b22579ca48a6a3ab81951e216ea9e",
  "native_min": 9,
  "notes": [
-  "Importar clientes ahora te deja elegir qu\u00e9 traer: queues, PPP Secrets y/o PPP Active Connections (lo que marques queda guardado).",
-  "Tu personalizaci\u00f3n (colores, tema, sonidos, animaciones, nombre) se respalda sola y se recupera si actualizas o reinstalas la app.",
-  "Cortes autom\u00e1ticos mejorados: revisan cada minuto, puedes poner una hora m\u00ednima para cortar, reintentan solos si un corte falla y se pueden deshacer con \u00abDeshacer \u00faltimo cambio\u00bb.",
-  "Cortes autom\u00e1ticos ahora tambi\u00e9n en el celular."
+  "Arreglo: al registrar un pago, el queue vuelve a su velocidad aunque el panel no lo marcara como cortado (pasaba tras un corte masivo hecho desde otro equipo).",
+  "Si un cliente cortado no tiene plan guardado, Gax te avisa en vez de dejarlo en 1k sin decir nada.",
+  "Los cortes (manuales y autom\u00e1ticos) ya no tocan a clientes sin plan, porque despu\u00e9s no se podr\u00edan reactivar."
  ],
  "notes_apk": [
-  "Importar clientes del MikroTik te deja elegir qu\u00e9 traer: queues, PPP Secrets y/o PPP Active Connections.",
-  "Tu personalizaci\u00f3n se respalda sola en el MikroTik y se recupera si reinstalas la app.",
-  "Nuevo: Cortes autom\u00e1ticos en el celular (Men\u00fa > Cortes autom\u00e1ticos), con hora m\u00ednima y reintentos."
+  "Arreglo: al registrar un pago, el queue vuelve a su velocidad aunque el panel no lo marcara como cortado.",
+  "Aviso si un cliente cortado no tiene plan guardado. Los cortes ya no tocan a clientes sin plan."
  ],
  "program": {
   "v": 44

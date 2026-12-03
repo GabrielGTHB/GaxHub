@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=45;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=46;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -1101,7 +1101,12 @@ if(c.cut&&!(c.up>0&&c.down>0)){alert('Este cliente no tiene plan. Pulsa Editar y
 const u={[id]:c.cut};c.cut=!c.cut;sfx(c.cut?'cut':'back');save();render();run((c.cut?'Cortar a ':'Reactivar a ')+c.name,[c.cut?cutItem(c):restoreItem(c)],u)}
 function cutOverdue(){bulk('cut')}
 const addMonth=p=>{p=p.split('-').map(Number);const m=p[1],y=p[0]+Math.floor(m/12),mo=m%12,last=new Date(y,mo+1,0).getDate();return iso(new Date(y,mo,Math.min(p[2],last)))};
-function doPay(c){const b=(c.paid||today());c.paid=addMonth(b);c.lp=today();const was=c.cut&&c.up>0&&c.down>0;if(was)c.cut=false;return was}
+let _npl=[],_nplT=0;
+function doPay(c){const b=(c.paid||today());const over=!!c.paid&&c.paid<today();c.paid=addMonth(b);c.lp=today();const plan=c.up>0&&c.down>0;
+/* v46: se reactiva el queue si estaba cortado O vencido (aunque el panel no lo marque como cortado, p. ej. tras un corte masivo hecho desde otro equipo) */
+const was=plan&&(c.cut||over);if(was)c.cut=false;
+if(!plan&&c.cut){_npl.push(c.name);clearTimeout(_nplT);_nplT=setTimeout(()=>{toast('Pago registrado, pero NO se pudo reactivar a '+_npl.slice(0,3).join(', ')+(_npl.length>3?' y '+(_npl.length-3)+' más':'')+': no tienen velocidad (plan) guardada. Pon su subida/bajada en Editar y usa «Reactivar».',12000);_npl=[]},300)}
+return was}
 function dupWarn(c){if(c.lp===today())return c.name+' ya tiene un pago registrado hoy.';if(c.paid>today())return c.name+' ya está pagado hasta el '+fmtDate(c.paid)+'.';return ''}
 async function pay(id){const c=get(id),w=dupWarn(c);
 if(w&&!await ask('Posible pago duplicado',w+' Si registras otro, su fecha pasará al '+fmtDate(addMonth((c.paid||today())))+'.','Registrar de todos modos'))return;
@@ -1110,7 +1115,7 @@ const u={[id]:c.cut},was=doPay(c);sfx('pay');save();render();if(was)run('Pago re
 const bsel=new Set();let bm='pay';const noPlan=c=>!(c.up>0&&c.down>0);
 const BK={pay:{t:'Registrar pagos',d:'Marca quién pagó. Cada pago suma un mes y reactiva a quien esté cortado.',cls:'r-pay',ok:n=>'Registrar '+n+' pago'+(n==1?'':'s'),all:c=>true,pre:c=>false,flag:c=>dupWarn(c)?{x:c.lp===today()?'Pagó hoy':'Pagado hasta '+fmtDate(c.paid),w:1}:null},
 back:{t:'Reactivar a todos',d:'Devuelve su plan a los clientes cortados. No registra pagos: seguirán como vencidos hasta que pagues.',cls:'r-back',ok:n=>'Reactivar '+n+' cliente'+(n==1?'':'s'),all:c=>c.cut,pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null},
-cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques.',cls:'r-cut',ok:n=>'Cortar '+n+' cliente'+(n==1?'':'s'),all:c=>status(c)==='vencido',pre:c=>true,flag:c=>null}};
+cut:{t:'Cortar vencidos',d:'Deja en 1k/1k a los clientes vencidos que marques. Los que no tienen plan (subida/bajada) no se pueden cortar, porque luego no habría a qué velocidad reactivarlos.',cls:'r-cut',ok:n=>'Cortar '+n+' cliente'+(n==1?'':'s'),all:c=>status(c)==='vencido',pre:c=>!noPlan(c),flag:c=>noPlan(c)?{x:'Sin plan',w:2}:null}};
 const bf=c=>BK[bm].flag(c),bOff=c=>{const f=bf(c);return !!f&&f.w===2};
 function bulk(m){bm=m;const k=BK[m];$('bt').textContent=k.t;$('bdsc').textContent=k.d;$('bq').value='';$('bg').innerHTML=gOpts();$('bg').value=grp;$('bov').hidden=m!=='pay';
 bsel.clear();clients.filter(c=>inGrp(c)&&k.all(c)&&k.pre(c)).forEach(c=>bsel.add(c.id));$('bgo').className=k.cls;bdRender();$('bd').showModal()}
@@ -2218,7 +2223,7 @@ function autoGet(){try{const o=JSON.parse(localStorage.getItem(AUTO_K)||'{}');re
 function autoPut(o){if(o.hour==null)o.hour=autoGet().hour;try{localStorage.setItem(AUTO_K,JSON.stringify(o))}catch(e){}if(window.prefBackupSoon)prefBackupSoon()}
 const autoDays=c=>Math.round((new Date(today()+'T00:00')-new Date(c.paid+'T00:00'))/864e5);
 const autoOk=id=>{const t=autoBad.get(id);return !t||Date.now()-t>30*60000};
-const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&autoOk(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
+const autoList=g=>clients.filter(c=>!c.cut&&c.queue&&c.paid&&c.up>0&&c.down>0&&autoOk(c.id)&&status(c)==='vencido'&&autoDays(c)>g);
 function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').value=o.grace;$('auto-h').value=o.hour;$('auto-s').textContent=o.on?'Activados. Ahora mismo se cortarían '+autoList(o.grace).length+' clientes.':'Desactivados.';$('autod').showModal()}
 async function autoSave(){const on=$('auto-on').checked,g=aClamp($('auto-g').value,0,30),h=$('autod').open?aClamp($('auto-h').value,0,23):autoGet().hour;
 if(on){const n=autoList(g).length;if(n&&!await ask('Activar cortes automáticos','Ahora mismo hay '+n+(n==1?' cliente vencido que se cortará':' clientes vencidos que se cortarán')+' enseguida. Después Gax cortará solo a los que venzan, mientras esté abierto.','Activar y cortar'))return}

@@ -1,3 +1,2 @@
-Importar clientes del MikroTik te deja elegir qué traer: queues, PPP Secrets y/o PPP Active Connections.
-Tu personalización se respalda sola en el MikroTik y se recupera si reinstalas la app.
-Nuevo: Cortes automáticos en el celular (Menú > Cortes automáticos), con hora mínima y reintentos.
+Arreglo: al registrar un pago, el queue vuelve a su velocidad aunque el panel no lo marcara como cortado.
+Aviso si un cliente cortado no tiene plan guardado. Los cortes ya no tocan a clientes sin plan.
