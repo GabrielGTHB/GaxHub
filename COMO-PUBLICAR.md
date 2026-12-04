@@ -41,6 +41,11 @@ Si solo cambias el celular, sube `GAX_V` solo en `apk.html`: `make_version.py` g
   Eso cambia `app.html` e `index.html` dentro de `apk/Gax.apk`, lo alinea y lo firma (v1 + v2).
 - Sube `apk/Gax.apk` junto con los html en el mismo commit. **Nunca subas el .p12 ni su clave** (el .gitignore ya ignora `*.p12`).
 - Si el APK "no se sube": revisa con `git status` / `git check-ignore -v apk/Gax.apk` (un ignore global con `*.apk` lo salta en silencio; el `.gitignore` del repo ya lo fuerza, y si hace falta usa `git add -f apk/Gax.apk`). Ademas la release de GitHub ahora adjunta `apk/Gax.apk` y lo lista en SHA256SUMS.txt.
+- **Puente nativa (v56):** el APK es Capacitor sin plugins y un WebView solo no puede guardar archivos. Por eso `tools/native/` trae `GaxNative`:
+  `GaxNative.saveFile(nombre, texto)` guarda el .conf en Descargas (MediaStore, Android 10+, sin permisos) y `GaxNative.openWireGuard()` abre WireGuard.
+  `tools/native/make_native_dex.py` genera `tools/native/classes4.dex` (no hace falta Android Studio) y `tools/native/check_dex.py` lo revisa.
+  `build_apk.py` lo mete solo en cada build. Solo llega al celular instalando el APK (no se actualiza por GitHub como la pantalla); la pantalla
+  detecta si existe `window.GaxNative` y, si no, avisa de instalar el APK nuevo y deja las alternativas (Datos a mano, QR, Copiar todo).
 - Aun asi la app del celular se sigue actualizando sola desde GitHub (`apk.html`); el APK nuevo solo sirve para instalar de cero ya en la ultima version.
 
 ## Archivos ocultos (los que empiezan con punto)

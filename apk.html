@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=55;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=56;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -543,13 +543,13 @@ return of(urlOf(t)+path,{method:opt.method||'GET',headers:hdr(c),body:opt.body,s
 if(!r.ok){throw new Error(r.status===401?'usuario o clave incorrectos':r.status===404?'este MikroTik no tiene REST (necesita RouterOS 7.1 o mayor)':r.status===403?'el usuario no tiene permiso para esto (agrégale policy: read, write y api/rest-api)':((j&&(j.detail||j.message))||('HTTP '+r.status)))}return j})},function(e){clearTimeout(tm);
 var er=new Error('net');er.net=true;er.abort=!!(e&&e.name==='AbortError');throw er})}
 function netMsg(c,ts,e){var p=+c.port;
-if(ts.length>1)return 'no se pudo llegar al MikroTik ni en casa ni desde lejos. Revisa que tengas internet, que la dirección de «Conexión desde lejos» (Ajustes) esté bien y que tu VPN o el puerto estén activos.';
+if(ts.length>1)return 'no se pudo llegar al MikroTik ni en casa ni desde lejos. Revisa que tengas internet, que la dirección de «Conexión desde lejos» (Ajustes) esté bien y que tu VPN o el puerto estén activos.'+(vPrivate(cleanHost(c.host2).host)?' Si usas la VPN, abre la app WireGuard y activa el túnel «Gax».':'');
 return e&&e.abort?'el MikroTik no responde. Revisa la IP y que el celular esté en la misma red o VPN. Si estás fuera de casa, agrega la «Conexión desde lejos» en Ajustes.':
 ((p===8728||p===8729)?'el celular usa el puerto web (80), no el '+p+' (ese es solo para la PC). Cámbialo a 80 en Ajustes.':
 'no se pudo llegar al MikroTik. Revisa: la IP, que el celular esté en la misma red o VPN, y que en IP > Services esté activo «www» (puerto 80) y que su «Available From» incluya al celular. Requiere RouterOS 7.1 o mayor. Si estás fuera de casa, agrega la «Conexión desde lejos» en Ajustes.')}
 function rest(c,path,opt){var ts=targets(c),i=0;
 function go(){var t=ts[i++];return once(c,t,path,opt).then(function(j){netSet(t.tag);return j},function(e){if(!e||!e.net){netSet(t.tag);throw e}
-if(i<ts.length)return go();throw new Error(netMsg(c,ts,e))})}
+if(i<ts.length)return go();var ue=new Error(netMsg(c,ts,e));ue.unreach=true;throw ue})}
 return go()}
 function probe(c){return Promise.all(targets(c).map(function(t){return once(c,t,'/system/resource').then(function(){return {tag:t.tag,ok:true}},function(e){return {tag:t.tag,ok:false,net:!!(e&&e.net),msg:e&&e.net?'':String((e&&e.message)||e)}})}))}
 function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id);return rest(c,u,{method:'PATCH',body:JSON.stringify(body)}).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){return rest(c,u,{method:'PATCH',body:JSON.stringify({'limit-at':'0/0'})}).catch(function(){}).then(function(){return rest(c,u,{method:'PATCH',body:JSON.stringify(body)})}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 50: ya se intento poner limit-at en 0]')})}throw e})}
@@ -882,8 +882,8 @@ vProg('Revisando tu MikroTik…');
 var res=await rest(c,'/system/resource');
 if(res&&parseInt(String(res.version||'7'),10)<7)return J({ok:false,msg:'La VPN WireGuard necesita RouterOS 7 o mayor. Tu MikroTik tiene la versión '+res.version+'.'});
 var endpoint=await vEndpoint(c,d.endpoint,steps);
-if(!endpoint)return J({ok:false,need:'endpoint',msg:'No pude saber la dirección de internet de tu MikroTik. Escríbela en «Opciones» (ej. abc123.sn.mynetname.net o tu IP pública) y vuelve a tocar «Crear VPN».'});
-if(vPrivate(endpoint))return J({ok:false,need:'endpoint',msg:'«'+endpoint+'» es una dirección de red interna y no sirve desde lejos. Escribe en «Opciones» la dirección pública de tu MikroTik.'});
+if(!endpoint)return J({ok:false,need:'endpoint',msg:'No pude saber la dirección de internet de tu MikroTik. Escríbela en el campo «Dirección de tu MikroTik desde internet» (la misma que usas en Winbox desde afuera) y vuelve a tocar «Crear VPN ahora».'});
+if(vPrivate(endpoint))return J({ok:false,need:'endpoint',msg:'«'+endpoint+'» es una dirección de red interna y no sirve desde lejos. Escribe en el campo «Dirección de tu MikroTik desde internet» la dirección pública (la que usas en Winbox desde afuera).'});
 vProg('Creando la VPN en el MikroTik…');
 var ifs=vArr(await rest(c,'/interface/wireguard')),mine=ifs.filter(function(x){return x.name===VPN_IF})[0],port;
 if(mine){port=parseInt(mine['listen-port'],10)||13231;if(String(mine.disabled)==='true')await rest(c,'/interface/wireguard/'+encodeURIComponent(mine['.id']),{method:'PATCH',body:JSON.stringify({disabled:'no'})})}
@@ -932,11 +932,69 @@ if(av&&av.split(',').map(function(x){return x.trim()}).indexOf(nstr)<0){body.add
 if(Object.keys(body).length){await rest(c,'/ip/service/'+encodeURIComponent(sv['.id']),{method:'PATCH',body:JSON.stringify(body)});steps.push('Permití el puerto web de Gax desde la VPN')}}}catch(e){if(e&&e.net)throw e;warns.push('No pude revisar IP > Services > www. Revisa que esté activo y que «Available From» incluya '+vDot(net.net)+'/'+net.bits+'.')}
 var conf='[Interface]\nPrivateKey = '+kp.priv+'\nAddress = '+vDot(cip)+'/32\n\n[Peer]\nPublicKey = '+serverPub+'\nEndpoint = '+endpoint+':'+port+'\nAllowedIPs = '+serverIp+'/32\nPersistentKeepalive = 25\n';
 var rec={name:name,ip:vDot(cip),serverIp:serverIp,serverPub:serverPub,endpoint:endpoint,port:port,priv:kp.priv,conf:conf,at:Date.now()};
+try{var ff=vArr(await rest(c,'/file?name='+encodeURIComponent(vFile(name))));for(var fi=0;fi<ff.length;fi++)await rest(c,'/file/'+encodeURIComponent(ff[fi]['.id']),{method:'DELETE'});await rest(c,'/file',{method:'PUT',body:JSON.stringify({name:vFile(name),contents:conf})});steps.push('Dejé el archivo «'+vFile(name)+'» en Files de tu MikroTik (Winbox > Files)')}catch(e){if(e&&e.net)throw e}
 var lst=vSaved().filter(function(x){return x.name!==name});lst.push(rec);W('gax.vpn',lst);
 var prev=String(c.host2||'').trim(),cc2=Object.assign({},cfg(),{host2:serverIp,port2:wport});W('isp.cfg',cc2);NET.last=null;
 if(prev&&prev!==serverIp)steps.push('Antes tenías «'+prev+'» como dirección desde lejos; ahora Gax usa la VPN ('+serverIp+')');else steps.push('Gax ya usa '+serverIp+' como dirección desde lejos');
-return J({ok:true,name:name,ip:rec.ip,serverIp:serverIp,endpoint:endpoint,port:port,wport:wport,conf:conf,priv:kp.priv,serverPub:serverPub,steps:steps,warns:warns})
-}catch(e){return J({ok:false,msg:vErr(e),steps:steps})}};
+return J({ok:true,file:vFile(name),name:name,ip:rec.ip,serverIp:serverIp,endpoint:endpoint,port:port,wport:wport,conf:conf,priv:kp.priv,serverPub:serverPub,steps:steps,warns:warns})
+}catch(e){return J({ok:false,net:!!(e&&e.unreach),msg:vErr(e),steps:steps})}};
+/* ===== v56: crear la VPN o abrir el acceso desde Winbox (sirve aunque Gax no llegue al MikroTik) ===== */
+function vQ(x){return String(x).replace(/[\\"$]/g,'\\$&')}
+function vB64(x){return /^[A-Za-z0-9+\/]{43}=$/.test(String(x||'').trim())}
+function vFile(n){return ('gax-'+String(n).replace(/[^A-Za-z0-9_.-]+/g,'-')).slice(0,15).replace(/[-.]+$/,'')+'.conf'}
+function vRos(t){return String(t).replace(/[\\"$]/g,'\\$&').replace(/\[/g,'\\5B').replace(/\]/g,'\\5D').replace(/\r?\n/g,'\\n')}
+function vConf(r){return '[Interface]\nPrivateKey = '+r.priv+'\nAddress = '+r.ip+'/32\n\n[Peer]\nPublicKey = '+r.serverPub+'\nEndpoint = '+r.endpoint+':'+r.port+'\nAllowedIPs = '+r.serverIp+'/32\nPersistentKeepalive = 25\n'}
+function vRule(cm,body){var q='"'+vQ(cm)+'"';return ':if ([:len [/ip firewall filter find comment='+q+']]=0) do={:do {/ip firewall filter add chain=input action=accept '+body+' comment='+q+' place-before=0} on-error={/ip firewall filter add chain=input action=accept '+body+' comment='+q+'}}'}
+function vScriptVpn(o){var q=function(x){return '"'+vQ(x)+'"'},s=[];
+s.push(':do {/interface wireguard add name='+VPN_IF+' listen-port='+o.port+(o.serverPriv?' private-key='+q(o.serverPriv):'')+' comment=gax-vpn} on-error={}');
+s.push(':do {/interface wireguard set [find name='+VPN_IF+'] disabled=no} on-error={}');
+s.push(':do {/ip address add address='+o.serverIp+'/24 interface='+VPN_IF+' comment=gax-vpn} on-error={}');
+s.push(':do {/interface wireguard peers remove [find comment='+q('gax-vpn '+o.name)+']} on-error={}');
+s.push('/interface wireguard peers add interface='+VPN_IF+' public-key='+q(o.clientPub)+' allowed-address='+o.clientIp+'/32 comment='+q('gax-vpn '+o.name));
+s.push(vRule('gax-vpn udp','protocol=udp dst-port='+o.port));
+s.push(vRule('gax-vpn acceso','in-interface='+VPN_IF));
+s.push(':do {/ip service set www disabled=no; :local a [/ip service get www address]; :if ([:len $a]>0 && [:typeof [:find $a '+q(o.netStr)+']]="nil") do={/ip service set www address=($a.'+q(','+o.netStr)+')}} on-error={}');
+s.push(':do {/ip cloud set ddns-enabled=yes} on-error={}');
+if(o.conf){s.push(':do {/file remove [find name='+q(vFile(o.name))+']} on-error={}');s.push(':do {/file add name='+q(vFile(o.name))+' contents="'+vRos(o.conf)+'"} on-error={}')}
+s.push(':put ('+q('CLAVE-PUBLICA: ')+'.[/interface wireguard get [find name='+VPN_IF+'] public-key])');
+return s.join('\n')}
+function vScriptDirect(port){var s=[];
+s.push(':do {/ip service set www disabled=no port='+port+' address=""} on-error={}');
+s.push(vRule('gax-www','protocol=tcp dst-port='+port));
+s.push(':do {/ip cloud set ddns-enabled=yes} on-error={}');
+return s.join('\n')}
+H['POST vpn/script']=function(b){var d={};try{d=JSON.parse(b||'{}')}catch(e){}
+var mode=d.mode==='directo'?'directo':'vpn',name=vName(d.name),h=cleanHost(d.endpoint||'');
+if(!h.host)return J({ok:false,msg:'Escribe la dirección que usas en Winbox cuando estás afuera (ej. abc123.sn.mynetname.net o tu IP pública).'});
+if(vPrivate(h.host))return J({ok:false,msg:'«'+h.host+'» es una dirección de red interna y no sirve desde lejos. Escribe la dirección pública de tu MikroTik.'});
+if(mode==='directo'){var wp=h.port||parseInt(d.port,10)||80;
+W('gax.vpn.pend',{mode:mode,host:h.host,port:wp});
+return J({ok:true,mode:mode,script:vScriptDirect(wp),warn:'Ojo: así Gax entra directo por internet con tu usuario y clave SIN cifrar y el puerto web de tu MikroTik queda abierto a todo internet. Es más fácil pero menos seguro. Si puedes, usa la VPN.'})}
+var saved=vSaved(),last=saved[saved.length-1],port,serverIp,serverPub,serverPriv='';
+if(last&&last.serverIp&&last.serverPub){port=last.port;serverIp=last.serverIp;serverPub=last.serverPub}
+else{var sk=GAXWG.keypair();serverPriv=sk.priv;serverPub=sk.pub;serverIp='10.99.0.1';port=parseInt(d.port,10)||13231}
+var base=vIp(serverIp),used={};used[base]=1;
+saved.forEach(function(x){if(x.name!==name){var n=vIp(x.ip);if(n!==null)used[n]=1}});
+var cip=0;for(var q=base+1;q<base+250;q++){if(!used[q]){cip=q;break}}
+if(!cip)return J({ok:false,msg:'La VPN ya tiene demasiados celulares. Quita alguno que no uses.'});
+var ck=GAXWG.keypair(),netStr=vDot(Math.floor(base/256)*256)+'/24';
+var rec={name:name,ip:vDot(cip),serverIp:serverIp,serverPub:serverPub,endpoint:h.host,port:port,priv:ck.priv,at:Date.now()};
+rec.conf=vConf(rec);
+W('gax.vpn.pend',{mode:mode,rec:rec});
+return J({ok:true,mode:mode,serverPub:serverPub,script:vScriptVpn({name:name,port:port,serverIp:serverIp,serverPriv:serverPriv,clientPub:ck.pub,clientIp:rec.ip,netStr:netStr,conf:rec.conf}),file:vFile(name)})};
+H['POST vpn/finish']=async function(b){var d={};try{d=JSON.parse(b||'{}')}catch(e){}
+var pd=L('gax.vpn.pend',null),c=cfg();
+if(!pd)return J({ok:false,msg:'Primero toca «Crear con Winbox» para que Gax prepare el comando.'});
+if(pd.mode==='directo'){var c2=Object.assign({},c,{host2:pd.host,port2:pd.port});W('isp.cfg',c2);NET.last=null;
+var rs=await probe(c2),lj=rs.filter(function(r){return r.tag==='lejos'})[0];W('gax.vpn.pend',null);
+if(lj&&lj.ok){netSet('lejos');return J({ok:true,direct:true,msg:'✔ Listo: Gax ya llega a tu MikroTik desde lejos ('+pd.host+').'})}
+return J({ok:true,direct:true,msg:'Guardé «'+pd.host+(pd.port!==80?':'+pd.port:'')+'» como dirección desde lejos. Todavía no llego desde aquí: si estás en tu casa, prueba con datos móviles (a veces el router no deja entrar por su propia dirección pública). Revisa también que el comando se haya pegado completo.'})}
+var rec=pd.rec;if(!rec)return J({ok:false,msg:'Vuelve a tocar «Crear con Winbox» para preparar el comando.'});
+var sp=String(d.serverPub||'').trim();
+if(sp){if(!vB64(sp))return J({ok:false,msg:'Esa clave pública no parece correcta (son 44 letras y números y termina en =). Cópiala completa de la línea CLAVE-PUBLICA de Winbox.'});rec.serverPub=sp;rec.conf=vConf(rec)}
+var lst=vSaved().filter(function(x){return x.name!==rec.name});lst.push(rec);W('gax.vpn',lst);
+var wport=80;W('isp.cfg',Object.assign({},c,{host2:rec.serverIp,port2:wport}));NET.last=null;W('gax.vpn.pend',null);
+return J({ok:true,name:rec.name,ip:rec.ip,serverIp:rec.serverIp,endpoint:rec.endpoint,port:rec.port,wport:wport,conf:rec.conf,priv:rec.priv,serverPub:rec.serverPub,steps:['Gax guardó la VPN de «'+rec.name+'»','Gax ya usa '+rec.serverIp+' como dirección desde lejos','El comando dejó el archivo «'+vFile(rec.name)+'» en Files de tu MikroTik (Winbox > Files)'],warns:[]})};
 H['GET vpn/list']=function(){return J({list:vSaved()})};
 H['POST vpn/remove']=async function(b){var d={};try{d=JSON.parse(b||'{}')}catch(e){}var name=vName(d.name),c=cfg(),msg='';
 try{var ps=vArr(await rest(c,'/interface/wireguard/peers?comment='+encodeURIComponent('gax-vpn '+name)));for(var i=0;i<ps.length;i++)await rest(c,'/interface/wireguard/peers/'+encodeURIComponent(ps[i]['.id']),{method:'DELETE'})}
@@ -1167,8 +1225,8 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="full gsec">Conexión desde lejos<small>Opcional. Para usar Gax con datos móviles fuera de casa: Gax prueba primero tu IP de casa y, si no responde, usa esta dirección. Cambia sola, sin que toques nada.</small></div>
 <div><label for="c-host2">Dirección desde lejos</label><input id="c-host2" placeholder="ej. abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
 <div><label for="c-port2">Puerto desde lejos</label><input id="c-port2" type="number" placeholder="80"></div>
-<p class="full note" style="margin:0">Lo más seguro es entrar por una VPN (WireGuard). Toca el botón y Gax la arma por ti en tu MikroTik y llena esta dirección solo. Si abres el puerto web directo a internet, tu usuario y clave viajan sin cifrar.</p>
-<div class="full"><button class="sm" type="button" onclick="$('sd').close();vpOpen()">Crear VPN automática (recomendado)</button></div>
+<p class="full note" style="margin:0">Lo más seguro es entrar por una VPN (WireGuard). Toca el botón y Gax la arma por ti en tu MikroTik y llena esta dirección solo. Si estás lejos y Gax no llega, también te da un comando para pegar en Winbox (que sí entra desde afuera). Si abres el puerto web directo a internet, tu usuario y clave viajan sin cifrar.</p>
+<div class="full"><button class="sm" type="button" onclick="$('sd').close();vpOpen()">Conectar desde lejos (VPN fácil)</button></div>
 <div class="full gsec">Sincronización<small>Para que la PC y el celular vean los mismos clientes.</small></div>
 <div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar clientes con el MikroTik</label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
 <div class="full gsec">Actualizaciones<small>Gax se actualiza solo desde tu GitHub.</small></div>
@@ -1181,30 +1239,44 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <p class="note" id="cmsg"></p>
 <div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar y probar</button></div>
 </dialog>
-<dialog id="vpd"><h2>VPN para usar Gax desde lejos</h2>
+<dialog id="vpd"><h2>Usar Gax desde cualquier lugar</h2>
 <div class="wzs" id="vp1">
-<p class="wzp">Gax crea la VPN (WireGuard) en tu MikroTik usando la dirección de internet de tu propio router y te da la configuración lista para el celular. Así usas Gax con datos móviles sin abrir tu router a todo internet.</p>
+<p class="wzp">Con una VPN (WireGuard) Gax entra a tu MikroTik desde datos móviles o cualquier wifi, sin abrir tu router a todo internet. Gax la arma por ti.</p>
+<div class="wzf"><label for="vp-h">Dirección de tu MikroTik desde internet</label><input id="vp-h" placeholder="Gax la busca sola" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><small>La misma que escribes en Winbox cuando estás afuera (ej. abc123.sn.mynetname.net o tu IP pública). Si ahora estás en tu red, puedes dejarla vacía.</small></div>
 <div class="wzf"><label for="vp-n">Nombre de este celular</label><input id="vp-n" value="celular" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"><small>Solo para reconocerlo en el MikroTik. Si ya hay una VPN con ese nombre, se reemplaza.</small></div>
-<details class="vpo" id="vp-o"><summary>Opciones (casi nunca hacen falta)</summary>
-<div class="wzf"><label for="vp-h">Dirección de internet de tu MikroTik</label><input id="vp-h" placeholder="Gax la busca sola" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><small>Solo si Gax no la encuentra: un nombre como abc123.sn.mynetname.net o tu IP pública.</small></div>
+<details class="vpo" id="vp-o"><summary>Más opciones</summary>
 <div class="wzf"><label for="vp-p">Puerto de la VPN</label><input id="vp-p" type="number" placeholder="13231"></div>
 </details>
 <div id="vp-l"></div>
 <p class="note bad" id="vp-e"></p>
-<div class="foot"><button type="button" onclick="$('vpd').close()">Cerrar</button><button class="pri" type="button" onclick="vpGo()">Crear VPN</button></div></div>
+<div class="vpc"><p class="wzp"><b>¿No estás en tu red o Gax no llega?</b> Winbox sí entra desde afuera, así que Gax te da un comando para pegar ahí:</p>
+<div class="vpb"><button class="sm" type="button" onclick="vpWb('vpn')">Crear VPN con Winbox</button><button class="sm" type="button" onclick="vpWb('directo')">Sin VPN, directo</button></div></div>
+<div class="foot"><button type="button" onclick="$('vpd').close()">Cerrar</button><button class="pri" type="button" onclick="vpGo()">Crear VPN ahora</button></div></div>
 <div class="wzs" id="vp2" hidden><div class="wzsp"></div><p class="wzp" id="vp-s" style="text-align:center">Preparando…</p></div>
 <div class="wzs" id="vp3" hidden>
-<div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡VPN creada!</b><br><span id="vp-ok"></span></p>
-<p class="wzp"><b>Ahora ponla en el celular:</b></p>
-<ol class="wzn"><li>Instala la app <b>WireGuard</b> (Play Store, es gratis).</li>
-<li>Ábrela, toca <b>+</b> y agrega la configuración de una de estas 3 formas (botones de abajo):<br>• <b>Archivo:</b> toca «Guardar archivo» y en WireGuard elige <b>Importar desde archivo</b>.<br>• <b>QR:</b> muestra el código en otra pantalla (la PC u otro celular) y en WireGuard elige <b>Escanear desde código QR</b>.<br>• <b>A mano:</b> en WireGuard elige <b>Crear desde cero</b> y copia cada dato.</li>
-<li>Activa el interruptor del túnel y toca <b>Probar VPN</b>.</li></ol>
-<div class="vpb"><button class="sm" type="button" onclick="vpFile()">Guardar archivo</button><button class="sm" type="button" id="vp-cp" onclick="vpCopy(VP&&VP.conf,this)">Copiar todo</button><button class="sm" type="button" onclick="vpTog('vp-qr')">Código QR</button><button class="sm" type="button" onclick="vpTog('vp-f')">Datos a mano</button></div>
+<div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡VPN lista!</b><br><span id="vp-ok"></span></p>
+<p class="wzp"><b>Paso 1.</b> Instala la app <b>WireGuard</b> (Play Store, es gratis) y ábrela.</p>
+<p class="wzp"><b>Paso 2.</b> Toca <b>+</b> en WireGuard y pásale la configuración de esta VPN. Elige una forma:</p>
+<div class="vpb"><button class="pri" type="button" onclick="vpFile()">Descargar archivo</button><button class="sm" type="button" onclick="vpTog('vp-qr')">Código QR</button><button class="sm" type="button" onclick="vpTog('vp-f')">Datos a mano</button></div>
 <div id="vp-qr" class="vpq" hidden></div>
 <div id="vp-f" class="vpf" hidden></div>
-<ul class="nw" id="vp-st"></ul>
 <p class="note" id="vp-t" aria-live="polite"></p>
+<p class="wzp"><b>Paso 3.</b> Activa el interruptor del túnel en WireGuard y toca <b>Probar VPN</b>.</p>
+<ul class="nw" id="vp-st"></ul>
 <div class="foot"><button type="button" onclick="$('vpd').close()">Cerrar</button><button class="pri" type="button" onclick="vpTest()">Probar VPN</button></div></div>
+<div class="wzs" id="vp4" hidden>
+<p class="wzp" id="vp-m"></p>
+<ol class="wzn"><li>Abre <b>Winbox</b> y entra a tu MikroTik como siempre (con la dirección de afuera).</li><li>Toca <b>New Terminal</b> (menú de la izquierda).</li><li>Pega esto y presiona <b>Enter</b>:</li></ol>
+<p class="note" id="vp-fi"></p>
+<textarea id="vp-cmd" readonly onclick="this.select()"></textarea>
+<button class="sm" type="button" id="vp-cc" onclick="vpCopyCmd()">Copiar comando</button>
+<p class="note" id="vp-w"></p>
+<details class="vpo" id="vp-ko"><summary>Si Winbox mostró otra «CLAVE-PUBLICA»</summary>
+<div class="wzf"><label for="vp-k">Clave pública del MikroTik</label><input id="vp-k" autocomplete="off" autocapitalize="off" spellcheck="false"><small id="vp-kx"></small><small>Solo si la línea CLAVE-PUBLICA que salió en Winbox es distinta a la de arriba. Normalmente no hace falta.</small></div>
+</details>
+<p class="note">Después vuelve aquí y toca «Ya lo hice».</p>
+<p class="note bad" id="vp-e2"></p>
+<div class="foot"><button type="button" onclick="vpShow(1)">Atrás</button><button class="pri" type="button" onclick="vpFin()">Ya lo hice</button></div></div>
 </dialog>
 
 <dialog id="cd">
@@ -2724,11 +2796,13 @@ html.anim #mm:not([hidden]){animation:mmUp .28s cubic-bezier(.2,.9,.3,1)}
 @media (max-width:340px){.mm-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script>
-let VP=null;
-function vpShow(n){for(let i=1;i<=3;i++){const e=$('vp'+i);if(e)e.hidden=i!==n}}
+let VP=null,VM='vpn';
+function vpShow(n){for(let i=1;i<=4;i++){const e=$('vp'+i);if(e)e.hidden=i!==n}}
 function vpOpen(){$('vp-e').textContent='';vpShow(1);vpList();if(!$('vpd').open)$('vpd').showModal()}
 function vpPost(u,o){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o||{})}).then(r=>r.json())}
+function vpApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function vpList(){fetch('api/vpn/list').then(r=>r.json()).then(d=>{const a=(d&&d.list)||[],b=$('vp-l');b.textContent='';if(!a.length)return;
+const z=a[a.length-1];if(z&&z.endpoint&&!$('vp-h').value)$('vp-h').value=z.endpoint;
 const h=document.createElement('p');h.className='wzp';h.innerHTML='<b>VPN ya creadas</b>';b.appendChild(h);
 a.forEach(x=>{const r=document.createElement('div');r.className='vpr';const s=document.createElement('span');s.textContent=x.name+' · '+x.ip;r.appendChild(s);
 const g=document.createElement('span');g.className='vpb';
@@ -2737,18 +2811,39 @@ const q=document.createElement('button');q.type='button';q.className='sm';q.text
 g.appendChild(v);g.appendChild(q);r.appendChild(g);b.appendChild(r)})}).catch(()=>{})}
 function vpDel(n){if(!confirm('¿Quitar la VPN «'+n+'»? Ese celular dejará de poder conectarse por la VPN.'))return;
 vpPost('api/vpn/remove',{name:n}).then(d=>{if(d&&d.msg)alert('Se quitó de Gax'+d.msg);vpList()}).catch(()=>vpList())}
-function vpGo(){const n=$('vp-n').value.trim()||'celular';$('vp-e').textContent='';vpShow(2);$('vp-s').textContent='Preparando…';
+function vpGo(){const n=$('vp-n').value.trim()||'celular',h=$('vp-h').value.trim();$('vp-e').textContent='';vpShow(2);$('vp-s').textContent='Preparando…';
 window.GAX_VPN_PROG=t=>{$('vp-s').textContent=t};
-vpPost('api/vpn/setup',{name:n,endpoint:$('vp-h').value.trim(),port:$('vp-p').value.trim()}).then(d=>{window.GAX_VPN_PROG=null;
-if(!d||!d.ok){vpShow(1);$('vp-e').textContent=(d&&d.msg)||'No se pudo crear la VPN.';if(d&&d.need==='endpoint'){$('vp-o').open=true;$('vp-h').focus()}return}
-vpDone(d);vpList()}).catch(()=>{window.GAX_VPN_PROG=null;vpShow(1);$('vp-e').textContent='No se pudo crear la VPN. Revisa la conexión con tu MikroTik.'})}
+vpPost('api/vpn/setup',{name:n,endpoint:h,port:$('vp-p').value.trim()}).then(d=>{window.GAX_VPN_PROG=null;
+if(!d||!d.ok){
+if(d&&d.net&&h){vpWb('vpn','Gax no llegó a tu MikroTik desde aquí, y no pasa nada: Winbox sí entra desde afuera. Pega este comando ahí y Gax hace el resto.');return}
+vpShow(1);
+if(d&&d.net){$('vp-e').textContent='Gax no llega a tu MikroTik desde aquí. Escribe arriba la dirección que usas en Winbox desde afuera y toca «Crear VPN con Winbox».';$('vp-h').focus();return}
+$('vp-e').textContent=(d&&d.msg)||'No se pudo crear la VPN.';if(d&&d.need==='endpoint'){$('vp-h').focus()}return}
+vpDone(d);vpList()}).catch(()=>{window.GAX_VPN_PROG=null;vpShow(1);$('vp-e').textContent='No se pudo crear la VPN. Revisa la conexión con tu MikroTik o usa «Crear VPN con Winbox».'})}
+function vpWb(mode,why){const n=$('vp-n').value.trim()||'celular',h=$('vp-h').value.trim();$('vp-e').textContent='';
+if(!h){vpShow(1);$('vp-e').textContent='Escribe arriba la dirección que usas en Winbox cuando estás afuera (ej. abc123.sn.mynetname.net o tu IP pública).';$('vp-h').focus();return}
+vpShow(2);$('vp-s').textContent='Preparando el comando…';
+vpPost('api/vpn/script',{mode:mode,name:n,endpoint:h,port:$('vp-p').value.trim()}).then(d=>{
+if(!d||!d.ok){vpShow(1);$('vp-e').textContent=(d&&d.msg)||'No se pudo preparar el comando.';return}
+VM=mode;$('vp-cmd').value=d.script;$('vp-cc').textContent='Copiar comando';$('vp-e2').textContent='';$('vp-e2').className='note bad';
+$('vp-m').textContent=why||(mode==='vpn'?'Crea la VPN desde Winbox:':'Abre el acceso directo desde Winbox:');
+$('vp-fi').textContent=d.file?'Además deja el archivo «'+d.file+'» en Files de Winbox: bájalo a tu PC y pásalo al celular (WhatsApp, cable o Drive); en WireGuard toca + > Importar desde archivo. Cuando ya lo tengas en WireGuard, bórralo de Files.':'';$('vp-w').textContent=d.warn||'';$('vp-w').hidden=!d.warn;
+$('vp-ko').hidden=mode!=='vpn';$('vp-ko').open=false;$('vp-k').value='';$('vp-kx').textContent=d.serverPub?'Gax espera esta: '+d.serverPub:'';
+vpShow(4)}).catch(()=>{vpShow(1);$('vp-e').textContent='No se pudo preparar el comando.'})}
+function vpCopyCmd(){vpCopy($('vp-cmd').value,$('vp-cc'))}
+function vpFin(){const e=$('vp-e2');e.className='note';e.textContent='Guardando…';
+vpPost('api/vpn/finish',{serverPub:$('vp-k').value.trim()}).then(d=>{
+if(!d||!d.ok){e.className='note bad';e.textContent=(d&&d.msg)||'No se pudo terminar.';return}
+if(d.direct){e.className='note';e.textContent=d.msg;try{if(typeof cstRefresh==='function')cstRefresh()}catch(x){}return}
+vpDone(d);vpList()}).catch(()=>{e.className='note bad';e.textContent='No se pudo terminar. Vuelve a intentarlo.'})}
 function vpRow(k,v){const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('code'),x=document.createElement('button');
 b.textContent=k;c.textContent=v;x.type='button';x.className='sm';x.textContent='Copiar';x.onclick=()=>vpCopy(v,x);d.appendChild(b);d.appendChild(c);d.appendChild(x);return d}
 function vpDone(d){VP=d;$('vp-ok').textContent='«'+d.name+'» ya tiene su acceso. Gax usará '+d.serverIp+' como dirección desde lejos.';
 const q=$('vp-qr');q.textContent='';const sv=window.GAX_QR?window.GAX_QR(d.conf):'';
-if(sv){const w=document.createElement('div');w.innerHTML=sv;q.appendChild(w.firstChild);const s=document.createElement('small');s.textContent='Escanéalo con la app WireGuard desde otro celular. No sirve escanear desde el mismo celular que lo muestra.';q.appendChild(s)}
-else{const s=document.createElement('small');s.textContent='No se pudo armar el código QR. Usa «Guardar archivo» o «Datos a mano».';q.appendChild(s)}
+if(sv){const w=document.createElement('div');w.innerHTML=sv;q.appendChild(w.firstChild);const s=document.createElement('small');s.textContent='Escanéalo con la app WireGuard desde otro celular o desde la pantalla de la PC. No sirve escanear desde el mismo celular que lo muestra.';q.appendChild(s)}
+else{const s=document.createElement('small');s.textContent='No se pudo armar el código QR. Usa «Datos a mano».';q.appendChild(s)}
 const f=$('vp-f');f.textContent='';
+const p0=document.createElement('p');p0.className='wzp';p0.textContent='En WireGuard toca + y elige «Crear desde cero». Copia cada dato en su casilla:';f.appendChild(p0);
 [['Nombre del túnel','Gax'],['Clave privada',d.priv],['Direcciones',d.ip+'/32'],['Clave pública (del MikroTik)',d.serverPub],['Endpoint',d.endpoint+':'+d.port],['IPs permitidas',d.serverIp+'/32'],['Keepalive persistente','25']].forEach(a=>{if(a[1])f.appendChild(vpRow(a[0],a[1]))});
 const u=$('vp-st');u.textContent='';(d.steps||[]).concat((d.warns||[]).map(w=>'⚠ '+w)).forEach(t=>{const l=document.createElement('li');l.textContent=t;u.appendChild(l)});
 $('vp-qr').hidden=true;$('vp-f').hidden=true;$('vp-t').textContent='';$('vp-t').className='note';vpShow(3);if(!$('vpd').open)$('vpd').showModal();
@@ -2757,11 +2852,22 @@ function vpTog(id){const e=$(id),was=e.hidden;$('vp-qr').hidden=true;$('vp-f').h
 function vpCopy(t,b){if(!t)return;const ok=()=>{if(b){const o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent='¡Copiado!';setTimeout(()=>{b.textContent=o},1500)}};
 const old=()=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;left:-999px;top:0';$('vpd').appendChild(x);x.focus();x.select();try{document.execCommand('copy')&&ok()}catch(e){}x.remove()};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(old);else old()}
-async function vpFile(){if(!VP)return;const nm='gax-'+VP.name.replace(/\s+/g,'-')+'.conf',t=$('vp-t');t.className='note';
-try{const f=new File([VP.conf],nm,{type:'application/octet-stream'});
-if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});t.textContent='Elige WireGuard en la lista para importarla.';return}}catch(e){if(e&&e.name==='AbortError')return}
+function vpFn(n){return ('gax-'+String(n).replace(/[^A-Za-z0-9_.-]+/g,'-')).slice(0,15).replace(/[-.]+$/,'')+'.conf'}
+function vpNat(){try{const N=window.GaxNative;return N&&typeof N.saveFile==='function'?N:null}catch(e){return null}}
+function vpNoFile(pre){const t=$('vp-t');t.className='note bad';
+t.textContent=(pre||'')+'Esta versión de la app no puede guardar archivos en el celular, pero el archivo «'+(VP&&VP.name?vpFn(VP.name):'')+'» ya está en Files de tu MikroTik (Winbox > Files > Download): bájalo a la PC y pásalo al celular para «Importar desde archivo». O usa «Datos a mano» (cada dato con su botón Copiar) o «Código QR» desde otro celular o la PC. También puedes tocar «Copiar todo», pegarlo en un editor de texto que guarde archivos y guardarlo como gax.conf para importarlo en WireGuard.';
+$('vp-qr').hidden=true;const f=$('vp-f');f.hidden=false;
+if(!f.querySelector('.vpall')){const x=document.createElement('button');x.type='button';x.className='sm vpall';x.textContent='Copiar todo';x.onclick=()=>vpCopy(VP&&VP.conf,x);f.insertBefore(x,f.firstChild)}}
+async function vpFile(){if(!VP)return;const nm=vpFn(VP.name),t=$('vp-t');t.className='note';const N=vpNat();
+if(N){let r='';try{r=String(N.saveFile(nm,VP.conf))}catch(e){r=String((e&&e.message)||e)}
+if(r==='OK'){let w=false;try{w=!!N.openWireGuard()}catch(e){}
+t.textContent='✔ Guardé «'+nm+'» en tu carpeta Descargas. '+(w?'Ya abrí WireGuard: ':'Abre WireGuard (si no lo tienes, instálalo desde Play Store): ')+'toca + > «Importar desde archivo o archivo comprimido», elige «'+nm+'» y activa el interruptor del túnel. Cuando termine, borra ese archivo de Descargas (trae tu clave privada).';return}
+vpNoFile('No pude guardar el archivo ('+r+'). ');return}
+for(const ty of ['application/octet-stream','text/plain']){try{const f=new File([VP.conf],nm,{type:ty});
+if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});t.textContent='Elige WireGuard en la lista para importarla (o guárdalo y usa «Importar desde archivo»).';return}}catch(e){if(e&&e.name==='AbortError')return}}
+if(vpApp()){vpNoFile('Para que Gax guarde el archivo solo, instala una vez el APK más nuevo. ');return}
 try{const b=new Blob([VP.conf],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-t.textContent='Si tu celular no guardó el archivo, usa el código QR o «Datos a mano».'}catch(e){t.textContent='No se pudo guardar el archivo. Usa «Copiar todo» o «Datos a mano».'}}
+t.textContent='Listo: busca «'+nm+'» en Descargas y en WireGuard elige «Importar desde archivo». Si no aparece, usa «Datos a mano» o el código QR.'}catch(e){vpNoFile()}}
 function vpTest(){const t=$('vp-t');t.className='note';t.textContent='Probando…';
 vpPost('api/vpn/test',{name:VP?VP.name:''}).then(d=>{t.textContent=(d.ok?'✔ ':'✘ ')+d.msg;t.className='note'+(d.ok?'':' bad')}).catch(()=>{t.className='note bad';t.textContent='✘ No se pudo probar.'})}
 </script>
@@ -2781,6 +2887,12 @@ vpPost('api/vpn/test',{name:VP?VP.name:''}).then(d=>{t.textContent=(d.ok?'✔ ':
 #vpd details.vpo[open] summary{margin-bottom:0}
 #vpd .vpr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--b)}
 #vpd .vpr>span:first-child{min-width:0;overflow-wrap:anywhere;font-weight:600}
+#vpd [hidden]{display:none!important}
+#vpd .vpc{display:grid;gap:8px;padding:12px;border:1px dashed var(--b);border-radius:14px}
+#vpd .vpc .wzp{margin:0}
+#vpd #vp-cmd{width:100%;min-height:150px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--t);background:var(--s2);border:1px solid var(--b);padding:10px 12px;resize:none;border-radius:12px;box-sizing:border-box}
+#vpd .vpall{justify-self:start}
+#vpd #vp-kx{overflow-wrap:anywhere}
 </style>
 
 

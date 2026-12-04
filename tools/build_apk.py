@@ -8,6 +8,9 @@ Hace esto:
   1. Toma el APK base (apk/Gax.apk), cambia assets/public/app.html por apk.html y pone en
      assets/public/index.html la version de base (B=) igual a GAX_V de apk.html.
      Asi el APK ya nace en la ultima version y no depende de bajar nada por internet.
+  1b. Si existe tools/native/classes4.dex, lo pone en lugar de classes4.dex (la MainActivity con la puente
+     GaxNative; se genera con tools/native/make_native_dex.py). Asi el boton "Descargar archivo" de la VPN guarda el
+     .conf solo en Descargas y abre WireGuard.
   2. Quita la firma vieja (META-INF/CERT.*, MANIFEST.MF), alinea y vuelve a firmar con el MISMO .p12
      (para que el celular lo instale encima de la version anterior sin desinstalar).
 Necesita: python 3 y `pip install cryptography`.
@@ -21,6 +24,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa, ec
 from cryptography.hazmat.primitives.serialization import pkcs12, pkcs7
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NATIVE_DEX = os.path.join(ROOT, "tools", "native", "classes4.dex")  # MainActivity + puente nativa GaxNative (ver tools/native/)
 SIGFILES = re.compile(r"^META-INF/(MANIFEST\.MF|CERT\.[A-Z]+|[^/]+\.(SF|RSA|DSA|EC))$", re.I)
 
 
@@ -41,7 +45,9 @@ def build_unsigned(base_apk, apk_html, out):
             if SIGFILES.match(n) or n.endswith("/"):
                 continue
             data = zin.read(n)
-            if n == "assets/public/app.html":
+            if n == "classes4.dex" and os.path.exists(NATIVE_DEX):
+                data = open(NATIVE_DEX, "rb").read()  # puente nativa: guardar el .conf en Descargas y abrir WireGuard
+            elif n == "assets/public/app.html":
                 data = open(apk_html, "rb").read()
             elif n == "assets/public/index.html":
                 s = data.decode("utf-8")

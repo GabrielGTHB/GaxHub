@@ -1,8 +1,8 @@
 {
  "v": 53,
  "win": "31470d52b7e6e25dee440cb358ce4fdde0d429640e1fda597f3d409ccae53f1d",
- "apk": "4d3bfd96f40e21e0416a1cb28d4092e8195ce7a9f97a5865c48462b6bb90c3bc",
- "v_apk": 55,
+ "apk": "061dce023a4986055027291e25ebd85bffb91ebc4271909a269f27f2339ff316",
+ "v_apk": 56,
  "native_min": 9,
  "notes": [
   "Windows: Gax ya no usa pywebview ni pythonnet, as\u00ed que desaparece el error \u00abFailed to resolve Python.Runtime.Loader.Initialize\u00bb. Abre su ventana con Edge (o Chrome).",
@@ -10,9 +10,13 @@
   "Windows: cada versi\u00f3n se prueba sola antes de publicarse, para que un programa que no abre nunca llegue a tu PC."
  ],
  "notes_apk": [
-  "Nuevo: \u00abCrear VPN autom\u00e1tica\u00bb. Gax arma la VPN (WireGuard) en tu MikroTik con la direcci\u00f3n de tu propio router y te da el archivo, el c\u00f3digo QR y los datos para ponerla en el celular.",
-  "Al crearla, Gax usa sola la VPN como \u00abConexi\u00f3n desde lejos\u00bb y tiene un bot\u00f3n \u00abProbar VPN\u00bb.",
-  "La encuentras en Ajustes y en el men\u00fa de los 3 puntitos (Aplicaci\u00f3n > VPN)."
+  "Nuevo: \u00abCrear VPN con Winbox\u00bb. Si Gax no llega a tu MikroTik porque no est\u00e1s en tu red, te da un comando para pegar en Winbox (que s\u00ed entra desde afuera) y Gax hace el resto.",
+  "Men\u00fa de VPN m\u00e1s f\u00e1cil: escribes la direcci\u00f3n que usas en Winbox, tocas \u00abCrear VPN ahora\u00bb y sigues 3 pasos (instalar WireGuard, pasar la configuraci\u00f3n, activar el t\u00fanel).",
+  "Nuevo bot\u00f3n \u00abDescargar archivo\u00bb para WireGuard. El archivo .conf adem\u00e1s queda en Files de tu MikroTik (Winbox > Files) para bajarlo a la PC y pasarlo al celular.",
+  "Nuevo: \u00abSin VPN, directo\u00bb para entrar a Gax desde lejos con la misma direcci\u00f3n de Winbox (es m\u00e1s f\u00e1cil pero menos seguro).",
+  "Si usas la VPN y el t\u00fanel est\u00e1 apagado, el aviso te recuerda abrir WireGuard.",
+  "Nuevo: el bot\u00f3n \u00abDescargar archivo\u00bb de la VPN guarda el .conf solo en Descargas y abre WireGuard; solo tocas + > \u00abImportar desde archivo\u00bb. Instala el APK nuevo una vez.",
+  "El nombre del archivo de la VPN ya no pasa de 15 letras, el m\u00e1ximo que acepta WireGuard."
  ],
  "program": {
   "v": 49
