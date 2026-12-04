@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=53;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=54;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -516,20 +516,42 @@ var of=window.fetch.bind(window);
 var J=function(o,s){return new Response(JSON.stringify(o),{status:s||200,headers:{'Content-Type':'application/json'}})};
 var L=function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 var W=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-var cfg=function(){return Object.assign({host:'10.99.0.1',port:80,user:'gax',pass:'',repo:'GabrielGTHB/GaxHub'},L('isp.cfg',{}))};
+var cfg=function(){return Object.assign({host:'10.99.0.1',port:80,host2:'',port2:80,user:'gax',pass:'',repo:'GabrielGTHB/GaxHub'},L('isp.cfg',{}))};
 var base=function(c){var p=+c.port;return (p===443?'https://':'http://')+c.host+((p===80||p===443)?'':':'+p)+'/rest'};
 var hdr=function(c){return {'Authorization':'Basic '+btoa(unescape(encodeURIComponent(c.user+':'+c.pass))),'Content-Type':'application/json'}};
 var LIM=/^\d+(\.\d+)?[kM]\/\d+(\.\d+)?[kM]$/;
 var bps=function(s){var m=String(s).trim().match(/^(\d+(?:\.\d+)?)([kKmMgG]?)$/);return m?parseFloat(m[1])*({'':1,k:1e3,m:1e6,g:1e9})[m[2].toLowerCase()]:null};
 var ipOf=function(t){t=String(t||'').split(',')[0].trim();return t.slice(-3)==='/32'?t.slice(0,-3):t};
-function rest(c,path,opt){opt=opt||{};
-var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},15000):0;
-return of(base(c)+path,{method:opt.method||'GET',headers:hdr(c),body:opt.body,signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
+/* ===== conexion: en casa / desde lejos (v54) =====
+   Gax prueba primero la IP de casa (rapido: 5 s) y, si no responde, usa la direccion "desde lejos".
+   Recuerda cual funciono para no esperar de nuevo, y vuelve a probar sola cuando cambia la red (wifi <-> datos). */
+var NET={last:null,on:[]};
+function netSet(t){if(NET.last===t)return;NET.last=t;NET.on.forEach(function(f){try{f(t)}catch(e){}})}
+window.GAX_NET=function(){return NET.last};
+window.GAX_NET_ON=function(f){NET.on.push(f)};
+addEventListener('online',function(){NET.last=null});
+try{if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',function(){NET.last=null})}catch(e){}
+function cleanHost(x){x=String(x||'').trim().replace(/^[a-z]+:\/\//i,'').replace(/[\/?#].*$/,'');var m=x.match(/^([^:\[\]]+):(\d{2,5})$/);return m?{host:m[1],port:+m[2]}:{host:x,port:0}}
+function targets(c){var a={host:c.host,port:+c.port||80,tag:'casa',ms:15000},h=cleanHost(c.host2);
+if(!h.host||c.solo)return [a];
+a.ms=5000;var b={host:h.host,port:h.port||parseInt(c.port2,10)||80,tag:'lejos',ms:20000};
+return NET.last==='lejos'?[b,a]:[a,b]}
+function urlOf(t){var p=+t.port;return (p===443?'https://':'http://')+t.host+((p===80||p===443)?'':':'+p)+'/rest'}
+function once(c,t,path,opt){opt=opt||{};
+var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},t.ms):0;
+return of(urlOf(t)+path,{method:opt.method||'GET',headers:hdr(c),body:opt.body,signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}
 if(!r.ok){throw new Error(r.status===401?'usuario o clave incorrectos':r.status===404?'este MikroTik no tiene REST (necesita RouterOS 7.1 o mayor)':r.status===403?'el usuario no tiene permiso para esto (agrégale policy: read, write y api/rest-api)':((j&&(j.detail||j.message))||('HTTP '+r.status)))}return j})},function(e){clearTimeout(tm);
-var p=+c.port,msg=e&&e.name==='AbortError'?'el MikroTik no responde. Revisa la IP y que el celular esté en la misma red o VPN.':
+var er=new Error('net');er.net=true;er.abort=!!(e&&e.name==='AbortError');throw er})}
+function netMsg(c,ts,e){var p=+c.port;
+if(ts.length>1)return 'no se pudo llegar al MikroTik ni en casa ni desde lejos. Revisa que tengas internet, que la dirección de «Conexión desde lejos» (Ajustes) esté bien y que tu VPN o el puerto estén activos.';
+return e&&e.abort?'el MikroTik no responde. Revisa la IP y que el celular esté en la misma red o VPN. Si estás fuera de casa, agrega la «Conexión desde lejos» en Ajustes.':
 ((p===8728||p===8729)?'el celular usa el puerto web (80), no el '+p+' (ese es solo para la PC). Cámbialo a 80 en Ajustes.':
-'no se pudo llegar al MikroTik. Revisa: la IP, que el celular esté en la misma red o VPN, y que en IP > Services esté activo «www» (puerto 80) y que su «Available From» incluya al celular. Requiere RouterOS 7.1 o mayor.');
-throw new Error(msg)})}
+'no se pudo llegar al MikroTik. Revisa: la IP, que el celular esté en la misma red o VPN, y que en IP > Services esté activo «www» (puerto 80) y que su «Available From» incluya al celular. Requiere RouterOS 7.1 o mayor. Si estás fuera de casa, agrega la «Conexión desde lejos» en Ajustes.')}
+function rest(c,path,opt){var ts=targets(c),i=0;
+function go(){var t=ts[i++];return once(c,t,path,opt).then(function(j){netSet(t.tag);return j},function(e){if(!e||!e.net){netSet(t.tag);throw e}
+if(i<ts.length)return go();throw new Error(netMsg(c,ts,e))})}
+return go()}
+function probe(c){return Promise.all(targets(c).map(function(t){return once(c,t,'/system/resource').then(function(){return {tag:t.tag,ok:true}},function(e){return {tag:t.tag,ok:false,net:!!(e&&e.net),msg:e&&e.net?'':String((e&&e.message)||e)}})}))}
 function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id);return rest(c,u,{method:'PATCH',body:JSON.stringify(body)}).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){return rest(c,u,{method:'PATCH',body:JSON.stringify({'limit-at':'0/0'})}).catch(function(){}).then(function(){return rest(c,u,{method:'PATCH',body:JSON.stringify(body)})}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 50: ya se intento poner limit-at en 0]')})}throw e})}
 /* ===== sincronizacion (PC <-> celular, via scripts del MikroTik) ===== */
 var GS=(function(){
@@ -642,10 +664,10 @@ return rest(c,'/system/script?name=gax-prefs').then(function(r){if(r&&r.length)r
 return rest(c,'/system/script',{method:'PUT',body:JSON.stringify({name:'gax-prefs',source:src,policy:'read'})}).catch(function(){return rest(c,'/system/script',{method:'PUT',body:JSON.stringify({name:'gax-prefs',source:src})})})}).then(function(){return J({ok:true})}).catch(function(e){return J({ok:false,msg:e.message})})},
 'GET sync':function(){if(cfg().sync===false){var o=SY.snap();o.ok=true;o.off=true;return J(o)}return SY.sync().then(function(o){return J(o)})},
 'PUT clients':function(b){var a=JSON.parse(b||'[]');if(!Array.isArray(a))return J({error:'formato invalido'});SY.put(a.filter(function(x){return x&&x.id!=null}));kick();return J({ok:true})},
-'GET config':function(){var c=cfg();return J({host:c.host,port:c.port,user:c.user,has_pass:!!c.pass,has_panel_pass:true,configured:L('isp.cfg',null)!==null,repo:c.repo||'',lan:'',sync:c.sync!==false})},
-'POST check':function(b){var d=JSON.parse(b||'{}'),c=cfg();c.host=String(d.host||c.host).trim();c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');if(!c.port||+c.port===8728||+c.port===8729)c.port=80;
+'GET config':function(){var c=cfg();return J({host:c.host,port:c.port,user:c.user,has_pass:!!c.pass,has_panel_pass:true,configured:L('isp.cfg',null)!==null,repo:c.repo||'',lan:'',host2:c.host2||'',port2:c.port2||80,net:NET.last,sync:c.sync!==false})},
+'POST check':function(b){var d=JSON.parse(b||'{}'),c=cfg();c.solo=true;c.host=String(d.host||c.host).trim();c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');if(!c.port||+c.port===8728||+c.port===8729)c.port=80;
 return rest(c,'/system/resource').then(function(){return J({ok:true})},function(e){return J({ok:false,msg:String((e&&e.message)||e)})})},
-'POST setup':function(b){var d=JSON.parse(b||'{}'),c=cfg();c.host=String(d.host||c.host).trim();c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');var gp=String(d.gpass||''),gu=String(d.guser||'gax').trim();
+'POST setup':function(b){var d=JSON.parse(b||'{}'),c=cfg();c.solo=true;c.host=String(d.host||c.host).trim();c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');var gp=String(d.gpass||''),gu=String(d.guser||'gax').trim();
 if(!/^[A-Za-z0-9._-]{3,30}$/.test(gu))return J({ok:false,msg:'El usuario debe tener de 3 a 30 letras, números, punto, guion o guion bajo.'});
 if(!/^[^\s"'\\]{4,64}$/.test(gp))return J({ok:false,msg:'La clave debe tener mínimo 4 caracteres, sin espacios ni comillas.'});
 if(gu.toLowerCase()===c.user.toLowerCase())return J({ok:false,exists:true,msg:'Elige un usuario distinto al de tu MikroTik: Gax crea uno propio.'});
@@ -653,9 +675,17 @@ if(!c.port||+c.port===8728||+c.port===8729)c.port=80;
 var fail=function(e){return J({ok:false,msg:String((e&&e.message)||e)})},q=function(p,m,o){return rest(c,p,{method:m,body:JSON.stringify(o)})};
 return rest(c,'/system/resource').then(function(){return rest(c,'/ip/service?name=www').then(function(s){return(s&&s[0]&&String(s[0].disabled)==='true')?q('/ip/service/'+encodeURIComponent(s[0]['.id']),'PATCH',{disabled:'no'}):0}).catch(function(){})}).then(function(){
 return rest(c,'/user/group?name=gax').then(function(g){if(g&&g.length)return 'gax';return q('/user/group','PUT',{name:'gax',policy:'read,write,api,rest-api,policy,test'}).then(function(){return 'gax'},function(){return q('/user/group','PUT',{name:'gax',policy:'read,write,api,policy,test'}).then(function(){return 'gax'},function(){return 'full'})})})}).then(function(gn){
-return rest(c,'/user?name='+encodeURIComponent(gu)).then(function(u){if(u&&u.length){if(!/^gax/i.test(gu))return Promise.reject({exists:true,message:'Ya existe un usuario «'+gu+'» en tu MikroTik. Elige otro nombre, o vuelve atrás y usa tu usuario y clave de siempre.'});return q('/user/'+encodeURIComponent(u[0]['.id']),'PATCH',{password:gp,group:gn})}return q('/user','PUT',{name:gu,password:gp,group:gn})})}).then(function(){var n=Object.assign({},c,{user:gu,pass:gp});return rest(n,'/system/resource').then(function(){W('isp.cfg',n);SY.rev=null;return J({ok:true})})}).catch(function(e){return J({ok:false,exists:!!(e&&e.exists),msg:String((e&&e.message)||e)})})},
+return rest(c,'/user?name='+encodeURIComponent(gu)).then(function(u){if(u&&u.length){if(!/^gax/i.test(gu))return Promise.reject({exists:true,message:'Ya existe un usuario «'+gu+'» en tu MikroTik. Elige otro nombre, o vuelve atrás y usa tu usuario y clave de siempre.'});return q('/user/'+encodeURIComponent(u[0]['.id']),'PATCH',{password:gp,group:gn})}return q('/user','PUT',{name:gu,password:gp,group:gn})})}).then(function(){var n=Object.assign({},c,{user:gu,pass:gp});delete n.solo;return rest(n,'/system/resource').then(function(){W('isp.cfg',n);SY.rev=null;return J({ok:true})})}).catch(function(e){return J({ok:false,exists:!!(e&&e.exists),msg:String((e&&e.message)||e)})})},
 'PUT config':function(b){var d=JSON.parse(b||'{}'),c=cfg();
-c.host=String(d.host||c.host).trim();c.port=parseInt(d.port||c.port,10)||80;var pfix=(c.port===8728||c.port===8729);if(pfix)c.port=80;c.user=String(d.user||c.user).trim();if(d.pass||d.setpass)c.pass=String(d.pass||'');if(typeof d.sync==='boolean')c.sync=d.sync;if(typeof d.repo==='string')c.repo=REPO_RE.test(d.repo.trim())?d.repo.trim():'';W('isp.cfg',c);SY.rev=null;
+c.host=String(d.host||c.host).trim();c.port=parseInt(d.port||c.port,10)||80;var pfix=(c.port===8728||c.port===8729);if(pfix)c.port=80;c.user=String(d.user||c.user).trim();if(d.pass||d.setpass)c.pass=String(d.pass||'');if(typeof d.sync==='boolean')c.sync=d.sync;if(typeof d.repo==='string')c.repo=REPO_RE.test(d.repo.trim())?d.repo.trim():'';
+if(typeof d.host2==='string'){var h2=cleanHost(d.host2);c.host2=h2.host;c.port2=h2.port||parseInt(d.port2,10)||80}
+W('isp.cfg',c);SY.rev=null;
+if(String(c.host2||'').trim()){NET.last=null;return probe(c).then(function(rs){var by={};rs.forEach(function(r){by[r.tag]=r});
+var f=function(r,l){return l+': '+(r.ok?'✔ conectado':(r.net?'✘ no responde':'✘ '+r.msg))};var any=rs.some(function(r){return r.ok});
+var m='Guardado. '+f(by.casa,'En casa')+' · '+f(by.lejos,'Desde lejos')+'.';
+if(any)netSet(rs.filter(function(r){return r.ok})[0].tag);
+if(!any)m+=' Revisa las direcciones.';else if(!by.lejos.ok)m+=' (Si ahora estás en casa, prueba «Desde lejos» con datos móviles: a veces el router no deja entrar por su propia dirección pública.)';
+return J({ok:any,msg:m})})}
 return rest(c,'/system/resource').then(function(){return J({ok:true,msg:'Guardado. Conexión exitosa con el MikroTik.'+(pfix?' Usé el puerto 80 (el celular no usa el 8728/8729).':'')})}).catch(function(e){return J({ok:false,msg:'Guardado, pero no se pudo conectar: '+e.message})})},
 'POST apply':function(b){var c=cfg(),items=JSON.parse(b||'[]'),res=new Array(items.length);
 return rest(c,'/queue/simple?.proplist=.id,name,dynamic,target').then(function(rows){var ids={},lo={},byip={},dn={},di={};(rows||[]).forEach(function(x){if(x.name==null)return;var k=ipOf(x.target);if(x.dynamic===true||x.dynamic==='true'){dn[x.name]=1;if(k)di[k]=1;return}(ids[x.name]=ids[x.name]||[]).push(x['.id']);var lk=String(x.name).trim().toLowerCase();(lo[lk]=lo[lk]||[]).push(x['.id']);if(k)(byip[k]=byip[k]||[]).push(x['.id'])});return {ids:ids,lo:lo,byip:byip,dn:dn,di:di}},function(e){return {err:e.message}}).then(function(m){
@@ -858,8 +888,13 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 </div>
 </div>
 
-<div id="mm" class="menu" hidden>
-<button onclick="mmGo(()=>bulk('pay'))">Registrar pagos de varios</button><button onclick="mmGo(()=>bulk('back'))">Reactivar cortados</button><button onclick="mmGo(()=>bulk('cut'))">Cortar vencidos</button><button onclick="mmGo(openAuto)">Cortes automáticos</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(importQ)">Importar clientes del MikroTik</button><button onclick="mmGo(()=>bulk('unimp'))">Quitar clientes de Gax</button><button onclick="mmGo(sendAllRouter)">Enviar clientes al MikroTik</button><button id="hipb" onclick="mmGo(openHide)">Privacidad</button><button onclick="mmGo(openPrefs)">Personalizar</button><button onclick="mmGo(openSum)">Resumen del mes</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openCfg)">Ajustes</button>
+<div id="mmb" class="mm-back" hidden></div>
+<div id="mm" class="menu" role="menu" aria-label="Más opciones" hidden>
+<div class="mm-h"><b>Más opciones</b><span id="mm-net" class="mm-net"></span></div>
+<div class="mm-s">Cobros</div><div class="mm-g"><button type="button" class="c-ok" aria-label="Registrar pagos de varios" onclick="mmGo(()=>bulk('pay'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></i><span class="mm-l">Pagos de varios</span></button><button type="button" class="c-ok" aria-label="Reactivar cortados" onclick="mmGo(()=>bulk('back'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></i><span class="mm-l">Reactivar cortados</span></button><button type="button" class="c-bd" aria-label="Cortar vencidos" onclick="mmGo(()=>bulk('cut'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></i><span class="mm-l">Cortar vencidos</span></button><button type="button" aria-label="Cortes automáticos" onclick="mmGo(openAuto)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="mm-l">Cortes automáticos</span></button></div>
+<div class="mm-s">Clientes y MikroTik</div><div class="mm-g"><button type="button" aria-label="Grupos de clientes" onclick="mmGo(openGrp)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span class="mm-l">Grupos</span></button><button type="button" aria-label="Importar clientes del MikroTik" onclick="mmGo(importQ)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></i><span class="mm-l">Importar</span></button><button type="button" aria-label="Enviar clientes al MikroTik" onclick="mmGo(sendAllRouter)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 20h16"/></svg></i><span class="mm-l">Enviar</span></button><button type="button" class="c-bd" aria-label="Quitar clientes de Gax" onclick="mmGo(()=>bulk('unimp'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 8h5"/></svg></i><span class="mm-l">Quitar de Gax</span></button></div>
+<div class="mm-s">Reportes</div><div class="mm-g"><button type="button" class="c-wn" aria-label="Resumen del mes" onclick="mmGo(openSum)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span class="mm-l">Resumen del mes</span></button><button type="button" class="c-wn" aria-label="Exportar a Excel" onclick="mmGo(exportClients)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg></i><span class="mm-l">Exportar a Excel</span></button><button type="button" class="c-wn" aria-label="Deshacer último cambio" onclick="mmGo(undoLast)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span class="mm-l">Deshacer último</span></button></div>
+<div class="mm-s">Aplicación</div><div class="mm-g"><button type="button" class="c-mu" id="hipb" aria-label="Privacidad" onclick="mmGo(openHide)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="mm-l">Privacidad</span></button><button type="button" class="c-mu" aria-label="Personalizar" onclick="mmGo(openPrefs)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></i><span class="mm-l">Personalizar</span></button><button type="button" class="c-mu" aria-label="Ajustes" onclick="mmGo(openCfg)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="mm-l">Ajustes</span></button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -953,6 +988,10 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div><label for="c-port">Puerto web (REST)</label><input id="c-port" type="number"></div>
 <div><label for="c-user">Usuario del MikroTik</label><input id="c-user"></div>
 <div><label for="c-pass">Clave del MikroTik</label><input id="c-pass" type="password"></div>
+<div class="full gsec">Conexión desde lejos<small>Opcional. Para usar Gax con datos móviles fuera de casa: Gax prueba primero tu IP de casa y, si no responde, usa esta dirección. Cambia sola, sin que toques nada.</small></div>
+<div><label for="c-host2">Dirección desde lejos</label><input id="c-host2" placeholder="ej. abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+<div><label for="c-port2">Puerto desde lejos</label><input id="c-port2" type="number" placeholder="80"></div>
+<p class="full note" style="margin:0">Lo más seguro es entrar por una VPN (WireGuard): pon aquí la IP de tu MikroTik dentro de la VPN. Si abres el puerto web directo a internet, tu usuario y clave viajan sin cifrar.</p>
 <div class="full gsec">Sincronización<small>Para que la PC y el celular vean los mismos clientes.</small></div>
 <div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar clientes con el MikroTik</label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
 <div class="full gsec">Actualizaciones<small>Gax se actualiza solo desde tu GitHub.</small></div>
@@ -1061,7 +1100,7 @@ const HK={names:'hn',phones:'hp',ips:'hi',use:'hu',price:'hc'};
 let HID={names:false,phones:false,ips:false,use:false,price:false};
 try{const o=JSON.parse(localStorage.getItem('gax_hide')||'{}');Object.keys(HK).forEach(k=>{HID[k]=!!o[k]});if(localStorage.getItem('gax_hideip')==='1')HID.ips=true}catch(e){}
 const maskIp=ip=>ip;
-function paintHide(){const h=document.documentElement;let n=0;Object.keys(HK).forEach(k=>{h.classList.toggle(HK[k],HID[k]);if(HID[k])n++;const i=document.querySelector('[data-h="'+k+'"]');if(i)i.checked=HID[k]});$('hipb').textContent=n?'Privacidad ●':'Privacidad'}
+function paintHide(){const h=document.documentElement;let n=0;Object.keys(HK).forEach(k=>{h.classList.toggle(HK[k],HID[k]);if(HID[k])n++;const i=document.querySelector('[data-h="'+k+'"]');if(i)i.checked=HID[k]});$('hipb').querySelector('.mm-l').textContent=n?'Privacidad ●':'Privacidad'}
 function saveHide(){try{localStorage.setItem('gax_hide',JSON.stringify(HID))}catch(e){}paintHide()}
 function setAllHide(v){Object.keys(HK).forEach(k=>{HID[k]=v});saveHide();sfx('ok')}
 function openHide(){paintHide();$('vd').showModal()}
@@ -1244,6 +1283,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#rm')&&!e.target.clo
 addEventListener('scroll',()=>{$('rm').hidden=true},{passive:true});
 function openMore(b){const m=$('mm');m.hidden=!m.hidden;$('rm').hidden=true;const r=b.getBoundingClientRect();m.style.bottom='auto';m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'}
 function mmGo(f){$('mm').hidden=true;f()}
+(function(){const m=$('mm'),b=$('mmb'),n=$('mm-net');new MutationObserver(()=>{b.hidden=m.hidden;if(!m.hidden){const t=window.GAX_NET&&window.GAX_NET();n.textContent=t==='lejos'?'Desde lejos':t==='casa'?'En casa':'';n.dataset.n=t||''}}).observe(m,{attributes:true,attributeFilter:['hidden']});b.addEventListener('click',()=>{m.hidden=true})})();
 document.addEventListener('click',e=>{if(!e.target.closest('#mm')&&!e.target.closest('[onclick^="openMore"]'))$('mm').hidden=true});
 function del(id){const c=get(id);if(!c)return;const q=String(c.queue||'').trim(),shared=!!q&&clients.some(x=>x.id!==id&&String(x.queue||'').trim()===q);
 const m='¿Borrar a '+c.name+'?'+(q?(shared?'\n\nOtro cliente usa la misma queue «'+q+'», por eso en el MikroTik NO se borra.':'\n\nTambién se borrará su queue «'+q+'» en el MikroTik (Winbox).'):'');
@@ -1316,11 +1356,11 @@ try{localStorage.setItem('gax.imp',JSON.stringify({q:$('imp-q').checked,s:$('imp
 $('impd').close();importRun(o)}
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);
-e('host').value=c.host;e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';
+e('host').value=c.host;e('port').value=c.port;e('host2').value=c.host2||'';e('port2').value=c.host2?(c.port2||''):'';e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
 $('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
-fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{$('cmsg').textContent=d.msg;pollSync()}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
+fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),host2:e('host2').value.trim(),port2:e('port2').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{$('cmsg').textContent=d.msg;pollSync()}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
 /* ===== orden ===== */
 function syncSortUI(){$('so').value=sortBy;$('dirl').textContent=LBLDIR[sortBy][sortDir===1?0:1];$('dir').classList.toggle('desc',sortDir===-1);
@@ -2247,7 +2287,7 @@ function welShow(n){WEL=n;document.querySelectorAll('#wel .wl').forEach((e,i)=>e
 function welOpen(){welShow(0);$('wel').showModal()}
 function welNext(){if(WEL<2)welShow(WEL+1);else welEnd()}
 function welEnd(){P.wel=true;try{savePrefs()}catch(e){}$('wel').close();fetch('api/config').then(r=>r.json()).then(c=>{if(!c||!c.configured)wzOpen()}).catch(()=>wzOpen())}
-function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-t').textContent=ok?'Conectado a tu MikroTik ('+c.host+')':'Sin conexión: toca «Volver a conectar»'}).catch(()=>{$('cst').className='cst no';$('cst-t').textContent='Sin conexión'});$('abt').textContent='Gax versión '+(window.GAX_V||'')}
+function cstRefresh(){fetch('api/config').then(r=>r.json()).then(c=>{const ok=c&&c.configured&&c.host;$('cst').className='cst '+(ok?'ok':'no');$('cst-t').textContent=ok?(c.net==='lejos'?'Conectado desde lejos ('+c.host2+')':'Conectado a tu MikroTik ('+c.host+')'+(c.host2?' · en casa':'')):'Sin conexión: toca «Volver a conectar»'}).catch(()=>{$('cst').className='cst no';$('cst-t').textContent='Sin conexión'});$('abt').textContent='Gax versión '+(window.GAX_V||'')}
 (function(){const o=openCfg;openCfg=function(){o.apply(this,arguments);cstRefresh()}})();
 </script>
 <style id="v43">
@@ -2457,6 +2497,31 @@ dialog .foot button{min-height:48px}
 .gx-k .kv{font-size:23px}
 }
 </style>
+<style id="v54">
+.mm-back{position:fixed;inset:0;z-index:59;background:rgba(8,14,18,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);touch-action:none}
+.mm-back[hidden]{display:none}
+#mm.menu{left:0!important;right:0!important;top:auto!important;bottom:0!important;margin:0 auto;width:100%;max-width:560px;min-width:0;display:block;padding:8px 14px calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:26px 26px 0 0;box-shadow:0 -18px 50px -18px rgba(0,0,0,.55);max-height:84dvh;overflow-y:auto;overscroll-behavior:contain;transform-origin:bottom center}
+#mm.menu[hidden]{display:none}
+html.anim #mm:not([hidden]){animation:mmUp .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes mmUp{from{transform:translateY(46px);opacity:0}}
+#mm.menu::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:var(--b);margin:2px auto 10px}
+.mm-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 2px}
+.mm-h b{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.mm-net{font-size:12px;font-weight:700;color:var(--m);display:inline-flex;align-items:center;gap:7px}
+.mm-net:empty{display:none}
+.mm-net::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--okb)}
+.mm-net[data-n=lejos]::before{background:var(--wn);box-shadow:0 0 0 3px var(--wnb)}
+.mm-s{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--m);padding:14px 4px 6px}
+.mm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#mm .mm-g button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;text-align:center;min-height:0;padding:9px 2px 8px;border:0;border-radius:16px;background:none;font-size:12px;font-weight:700;line-height:1.15;color:var(--t)}
+#mm .mm-g button:active{background:var(--s2)}
+#mm .mm-g button i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-style:normal;background:color-mix(in srgb,var(--c,var(--a)) 14%,var(--s));color:var(--c,var(--a))}
+#mm .mm-g button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mm-l{display:block;max-width:100%;overflow-wrap:anywhere}
+#mm .mm-g .c-ok{--c:var(--ok)}#mm .mm-g .c-bd{--c:var(--bd)}#mm .mm-g .c-wn{--c:var(--wn)}#mm .mm-g .c-mu{--c:var(--m)}
+@media (max-width:340px){.mm-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
 
 </body>
 </html>

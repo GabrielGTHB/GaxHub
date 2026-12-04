@@ -1,7 +1,8 @@
 {
  "v": 53,
  "win": "31470d52b7e6e25dee440cb358ce4fdde0d429640e1fda597f3d409ccae53f1d",
- "apk": "3d4bf764b96f7125b857507dc0a6a0bccfe5871782964b632a54e2e76fcfe2d3",
+ "apk": "faabce738fb74636a19cd93e2fffdf7054008119774672e7189af2b650211ed3",
+ "v_apk": 54,
  "native_min": 9,
  "notes": [
   "Windows: Gax ya no usa pywebview ni pythonnet, as\u00ed que desaparece el error \u00abFailed to resolve Python.Runtime.Loader.Initialize\u00bb. Abre su ventana con Edge (o Chrome).",
@@ -9,7 +10,9 @@
   "Windows: cada versi\u00f3n se prueba sola antes de publicarse, para que un programa que no abre nunca llegue a tu PC."
  ],
  "notes_apk": [
-  "Sin cambios en el celular: esta versi\u00f3n corrige el programa de Windows."
+  "Conexi\u00f3n desde lejos: en Ajustes puedes agregar una direcci\u00f3n para usar Gax con datos m\u00f3viles. Gax prueba primero tu IP de casa y, si no responde, usa la de lejos, y cambia sola cuando cambias de wifi a datos.",
+  "Al guardar los ajustes, Gax prueba las dos rutas y te dice cu\u00e1l funciona.",
+  "El men\u00fa de los 3 puntitos ahora es una hoja desde abajo, con iconos y agrupado en Cobros, Clientes y MikroTik, Reportes y Aplicaci\u00f3n."
  ],
  "program": {
   "v": 49

@@ -1,1 +1,3 @@
-Sin cambios en el celular: esta versión corrige el programa de Windows.
+Conexión desde lejos: en Ajustes puedes agregar una dirección para usar Gax con datos móviles. Gax prueba primero tu IP de casa y, si no responde, usa la de lejos, y cambia sola cuando cambias de wifi a datos.
+Al guardar los ajustes, Gax prueba las dos rutas y te dice cuál funciona.
+El menú de los 3 puntitos ahora es una hoja desde abajo, con iconos y agrupado en Cobros, Clientes y MikroTik, Reportes y Aplicación.
