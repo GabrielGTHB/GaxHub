@@ -1,8 +1,8 @@
 {
  "v": 53,
  "win": "31470d52b7e6e25dee440cb358ce4fdde0d429640e1fda597f3d409ccae53f1d",
- "apk": "faabce738fb74636a19cd93e2fffdf7054008119774672e7189af2b650211ed3",
- "v_apk": 54,
+ "apk": "4d3bfd96f40e21e0416a1cb28d4092e8195ce7a9f97a5865c48462b6bb90c3bc",
+ "v_apk": 55,
  "native_min": 9,
  "notes": [
   "Windows: Gax ya no usa pywebview ni pythonnet, as\u00ed que desaparece el error \u00abFailed to resolve Python.Runtime.Loader.Initialize\u00bb. Abre su ventana con Edge (o Chrome).",
@@ -10,9 +10,9 @@
   "Windows: cada versi\u00f3n se prueba sola antes de publicarse, para que un programa que no abre nunca llegue a tu PC."
  ],
  "notes_apk": [
-  "Conexi\u00f3n desde lejos: en Ajustes puedes agregar una direcci\u00f3n para usar Gax con datos m\u00f3viles. Gax prueba primero tu IP de casa y, si no responde, usa la de lejos, y cambia sola cuando cambias de wifi a datos.",
-  "Al guardar los ajustes, Gax prueba las dos rutas y te dice cu\u00e1l funciona.",
-  "El men\u00fa de los 3 puntitos ahora es una hoja desde abajo, con iconos y agrupado en Cobros, Clientes y MikroTik, Reportes y Aplicaci\u00f3n."
+  "Nuevo: \u00abCrear VPN autom\u00e1tica\u00bb. Gax arma la VPN (WireGuard) en tu MikroTik con la direcci\u00f3n de tu propio router y te da el archivo, el c\u00f3digo QR y los datos para ponerla en el celular.",
+  "Al crearla, Gax usa sola la VPN como \u00abConexi\u00f3n desde lejos\u00bb y tiene un bot\u00f3n \u00abProbar VPN\u00bb.",
+  "La encuentras en Ajustes y en el men\u00fa de los 3 puntitos (Aplicaci\u00f3n > VPN)."
  ],
  "program": {
   "v": 49
