@@ -1,0 +1,14 @@
+{
+ "v": 61,
+ "win": "9f7376640987fcefeb7ff8e071e28debf0630ad79c0d78c700d7054dbb36738a",
+ "apk": "7184422796950ef6e4659cb2723c07d77d125aa3595e834bb5af2c56bd9314e4",
+ "notes": [
+  "Soporte remoto sin Winbox: tu cliente pega un c\u00f3digo en su Gax y listo, sin comandos. El comando para Winbox sigue como plan B y ahora crea su propio certificado y avisa si algo falla."
+ ],
+ "notes_apk": [
+  "Solo cambia el n\u00famero de versi\u00f3n: el celular sigue igual."
+ ],
+ "program": {
+  "v": 52
+ }
+}
