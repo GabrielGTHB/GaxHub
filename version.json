@@ -1,18 +1,15 @@
 {
- "v": 59,
- "win": "41889aa0f4236c99bae928586371d05fb3908b091b2d3780e66398d8caab296c",
- "apk": "6c3b68bdd02670f4f04998665c4c84720649bdfff4ce33c140e864dfd7ba17a7",
+ "v": 60,
+ "win": "588c83499daaae839f54cec1c913f5f6303dc124793880a0411e00c6bd6c70d7",
+ "apk": "804295f10e37c8010f16f673e14b32fe973a4bafc29c1e9e2198c870fd66796c",
  "notes": [
-  "La VPN ahora se crea tambi\u00e9n para tu PC (WireGuard para Windows), no solo para el celular: eliges \u00abEsta PC\u00bb o \u00abCelular\u00bb.",
-  "Gax siempre deja el archivo .conf listo en la carpeta Descargas y, si no puede, lo descarga por el navegador.",
-  "La VPN de la PC tambi\u00e9n abre el API del MikroTik (puerto 8728) por la VPN, para que Gax pueda entrar desde afuera.",
-  "Pantalla de VPN rehecha: pasos claros, estado del archivo .conf y lista de VPN creadas con \u00abAbrir\u00bb y \u00abQuitar\u00bb.",
-  "Las pantallas nuevas ya llegan a todas las PCs, aunque tengan un Gax.exe viejo. Para crear la VPN en la PC descarga Gax.exe versi\u00f3n 51."
+  "Nuevo \u00abSoporte remoto\u00bb (men\u00fa M\u00e1s): entra al MikroTik de otro cliente desde tu PC, sin estar en su red.",
+  "Gax te da un comando para pegar en el Terminal de Winbox del cliente; solo tu IP p\u00fablica podr\u00e1 entrar y la conexi\u00f3n va cifrada.",
+  "Despu\u00e9s puedes cambiar entre tu MikroTik y los de tus clientes desde \u00abCuentas\u00bb. Cada uno guarda sus propios clientes.",
+  "Esta funci\u00f3n no necesita actualizar Gax.exe."
  ],
  "notes_apk": [
-  "Pantalla de la VPN rehecha: un solo bot\u00f3n \u00abCrear VPN\u00bb, con mucho menos texto.",
-  "Al terminar, un bot\u00f3n guarda el archivo .conf en Descargas y abre WireGuard.",
-  "Los pasos para WireGuard son solo 3 y cortos; QR, \u00abCopiar todo\u00bb y \u00abA mano\u00bb quedan en \u00abOtras formas\u00bb."
+  "Solo cambia el n\u00famero de versi\u00f3n: el celular sigue igual."
  ],
  "program": {
   "v": 51

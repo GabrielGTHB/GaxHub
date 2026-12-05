@@ -1,3 +1,1 @@
-Pantalla de la VPN rehecha: un solo botón «Crear VPN», con mucho menos texto.
-Al terminar, un botón guarda el archivo .conf en Descargas y abre WireGuard.
-Los pasos para WireGuard son solo 3 y cortos; QR, «Copiar todo» y «A mano» quedan en «Otras formas».
+Solo cambia el número de versión: el celular sigue igual.

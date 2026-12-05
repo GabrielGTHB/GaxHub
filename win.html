@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=59;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=60;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -711,7 +711,7 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
 <button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
+<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(spOpen)">Soporte remoto</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -2382,6 +2382,23 @@ BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik
 </script>
 <style id="v48">.acts .cl-free{padding:0 12px;font-size:13px}@media (max-width:380px){.acts .cl-free{padding:0 9px;font-size:12px}}</style>
 
+<dialog id="spd"><h2>Soporte remoto</h2>
+<div class="wzs" id="sp1">
+<p class="wzp">Entra a otro MikroTik desde tu PC, sin estar en su red.</p>
+<div class="wzf"><label for="sp-h">Dirección del MikroTik del cliente</label><input id="sp-h" placeholder="abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false"><small>La misma que usas en Winbox.</small></div>
+<div class="wzf"><label for="sp-ip">Tu IP pública (esta PC)</label><input id="sp-ip" placeholder="Buscando…" autocomplete="off" spellcheck="false"><small>Solo esta IP podrá entrar.</small></div>
+<p class="note bad" id="sp-e"></p>
+<div class="foot"><button type="button" onclick="$('spd').close()">Cerrar</button><button class="pri" type="button" onclick="spGen()">Preparar</button></div></div>
+<div class="wzs" id="sp2" hidden>
+<ol class="wzn"><li>Abre <b>Winbox</b> y entra al MikroTik del cliente.</li><li>Toca <b>New Terminal</b>.</li><li>Pega esto y presiona <b>Enter</b>:</li></ol>
+<textarea id="sp-cmd" readonly onclick="this.select()"></textarea>
+<div class="vpb"><button class="sm" type="button" id="sp-cc" onclick="vpCopy($('sp-cmd').value,this)">Copiar comando</button></div>
+<p class="note" id="sp-m" aria-live="polite"></p>
+<details class="vpo"><summary>Quitar el acceso después</summary>
+<div class="vpc"><p class="wzp">Pega esto en el mismo Terminal cuando termines el soporte:</p><textarea id="sp-rm" readonly onclick="this.select()"></textarea><div class="vpb"><button class="sm" type="button" onclick="vpCopy($('sp-rm').value,this)">Copiar</button></div></div>
+</details>
+<div class="foot"><button type="button" onclick="spShow(1)">Atrás</button><button class="pri" type="button" onclick="spGo()">Ya lo pegué, conectar</button></div></div>
+</dialog>
 <dialog id="vpd"><h2>VPN WireGuard</h2>
 <div class="wzs" id="vp1">
 <p class="wzp">Con la VPN usas Gax y tu MikroTik desde cualquier lugar. Gax la prepara sola y <b>siempre te deja el archivo .conf</b> listo para WireGuard.</p>
@@ -2444,6 +2461,11 @@ BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik
 #vpd .vpup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;font-size:13.5px}
 #vpd .vpr small{display:block;color:var(--m);font-weight:400;font-size:12px}
 #vpd .vpb{display:flex;flex-wrap:wrap;gap:8px}
+
+#spd textarea{width:100%;min-height:150px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--t);background:var(--s2);border:1px solid var(--b);padding:10px 12px;resize:none;border-radius:12px;box-sizing:border-box}
+#spd #sp-rm{min-height:84px}
+#spd [hidden]{display:none!important}
+#spd .note:empty{display:none}
 </style>
 <script>
 var GAXWG=(function(){
@@ -2593,6 +2615,30 @@ if(vpBlob(nm,VP.conf))good('✔ Descargado por el navegador: búscalo en Descarg
 else{bad('No pude crear el archivo ('+((e&&e.message)||'error')+'). Abre «Más opciones» › «Copiar todo el .conf» y guárdalo como '+nm+'.');const d=$('vpd').querySelector('details.vpo');if(d)d.open=true}})}
 function vpTest(){const t=$('vp-t');t.className='note';t.textContent='Probando…';
 vpPost('api/vpn/test',{name:VP?VP.name:'',kind:VP?VP.kind:'pc'}).then(d=>{t.textContent=(d.ok?'✔ ':'✘ ')+d.msg;t.className='note'+(d.ok?'':' bad')}).catch(e=>{t.className='note bad';t.textContent='✘ '+((e&&e.message)||'No se pudo probar.')})}
+
+let SPW=null;
+function spShow(n){for(let i=1;i<=2;i++){const e=$('sp'+i);if(e)e.hidden=i!==n}}
+function spPass(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(16);crypto.getRandomValues(u);return Array.from(u,x=>c[x%c.length]).join('')}
+function spOpen(){$('sp-e').textContent='';spShow(1);if(!$('sp-ip').value){fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(d=>{if(d&&d.ip&&!$('sp-ip').value)$('sp-ip').value=d.ip}).catch(()=>{$('sp-ip').placeholder='Escríbela (busca «cuál es mi ip»)'})}if(!$('spd').open)$('spd').showModal()}
+function spGen(){const e=$('sp-e');e.textContent='';
+let h=$('sp-h').value.trim().replace(/^[a-z]+:\/\//i,'').split('/')[0].split(':')[0];const ip=$('sp-ip').value.trim();
+if(!/^[A-Za-z0-9][A-Za-z0-9.\-]*$/.test(h)){e.textContent='Escribe la dirección del MikroTik del cliente.';return}
+const m=ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m||m.slice(1).some(x=>+x>255)){e.textContent='Escribe tu IP pública (ej. 190.12.34.56).';return}
+const pw=spPass(),A=ip+'/32';SPW={host:h,pass:pw};
+$('sp-cmd').value=[':do {/user remove [find name=gax-soporte]} on-error={}','/user add name=gax-soporte group=full password='+pw+' comment=gax-soporte',
+':do {/certificate add name=gax-ssl common-name=gax-ssl days-valid=3650 key-usage=digital-signature,key-encipherment,tls-server; /certificate sign gax-ssl; :delay 6s} on-error={}',
+'/ip service set api-ssl certificate=gax-ssl address='+A+' disabled=no',
+':do {/ip firewall filter remove [find comment=gax-soporte]} on-error={}',
+':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}'].join('\n');
+$('sp-rm').value=['/user remove [find name=gax-soporte]','/ip firewall filter remove [find comment=gax-soporte]','/ip service set api-ssl disabled=yes'].join('\n');
+$('sp-m').textContent='';$('sp-m').className='note';spShow(2)}
+function spGo(){if(!SPW)return;const t=$('sp-m');t.className='note';t.textContent='Conectando…';
+const b={host:SPW.host,user:'gax-soporte',pass:SPW.pass};
+fetch('api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).then(d=>{
+if(!d||!d.ok){t.className='note bad';t.textContent='No conectó: '+((d&&d.msg)||'revisa que el comando se pegó completo y que tu IP pública sea la correcta.');return}
+return fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:b.host,port:8729,user:b.user,pass:b.pass,setpass:true})}).then(r=>r.json()).then(d2=>{
+t.className='note'+(d2&&d2.ok?'':' bad');t.textContent=(d2&&d2.ok?'✔ Conectado. Para volver a tu MikroTik usa «Cuentas». ':'')+((d2&&d2.msg)||'');
+if(d2&&d2.ok)setTimeout(()=>location.reload(),1200)})}).catch(e=>{t.className='note bad';t.textContent='No se pudo conectar: '+((e&&e.message)||'error')})}
 </script>
 </body>
 </html>
