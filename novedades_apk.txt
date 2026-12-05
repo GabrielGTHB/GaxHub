@@ -1,7 +1,4 @@
-Nuevo: «Crear VPN con Winbox». Si Gax no llega a tu MikroTik porque no estás en tu red, te da un comando para pegar en Winbox (que sí entra desde afuera) y Gax hace el resto.
-Menú de VPN más fácil: escribes la dirección que usas en Winbox, tocas «Crear VPN ahora» y sigues 3 pasos (instalar WireGuard, pasar la configuración, activar el túnel).
-Nuevo botón «Descargar archivo» para WireGuard. El archivo .conf además queda en Files de tu MikroTik (Winbox > Files) para bajarlo a la PC y pasarlo al celular.
-Nuevo: «Sin VPN, directo» para entrar a Gax desde lejos con la misma dirección de Winbox (es más fácil pero menos seguro).
-Si usas la VPN y el túnel está apagado, el aviso te recuerda abrir WireGuard.
-Nuevo: el botón «Descargar archivo» de la VPN guarda el .conf solo en Descargas y abre WireGuard; solo tocas + > «Importar desde archivo». Instala el APK nuevo una vez.
-El nombre del archivo de la VPN ya no pasa de 15 letras, el máximo que acepta WireGuard.
+La VPN ahora es de un solo toque: tocas «Crear VPN» y Gax la arma sola.
+El archivo .conf de WireGuard ya NO se crea en el MikroTik (Winbox > Files): se guarda solo en la carpeta Descargas de tu celular.
+Al terminar, un botón grande «Guardar en Descargas y abrir WireGuard» y solo importas el archivo.
+Pantalla de la VPN más corta: la dirección del MikroTik solo se pide si Gax no la encuentra; QR y datos a mano quedan en «Otras formas».
