@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=57;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=58;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -2820,7 +2820,7 @@ if(d&&d.net&&h){vpWb('vpn','Gax no llegó a tu MikroTik desde aquí, y no pasa n
 vpShow(1);
 if(d&&d.net){vpHost();$('vp-e').textContent='Gax no llega a tu MikroTik desde aquí. Escribe arriba la dirección que usas en Winbox desde afuera y toca «Crear VPN».';$('vp-h').focus();return}
 $('vp-e').textContent=(d&&d.msg)||'No se pudo crear la VPN.';if(d&&d.need==='endpoint'){vpHost();$('vp-h').focus()}return}
-vpDone(d);vpList()}).catch(()=>{window.GAX_VPN_PROG=null;vpShow(1);$('vp-e').textContent='No se pudo crear la VPN. Revisa la conexión con tu MikroTik o usa «Crear VPN con Winbox».'})}
+vpDone(d,true);vpList()}).catch(()=>{window.GAX_VPN_PROG=null;vpShow(1);$('vp-e').textContent='No se pudo crear la VPN. Revisa la conexión con tu MikroTik o usa «Crear VPN con Winbox».'})}
 function vpWb(mode,why){const n=$('vp-n').value.trim()||'celular',h=$('vp-h').value.trim();$('vp-e').textContent='';
 if(!h){vpShow(1);vpHost();$('vp-e').textContent='Escribe arriba la dirección que usas en Winbox cuando estás afuera (ej. abc123.sn.mynetname.net o tu IP pública).';$('vp-h').focus();return}
 vpShow(2);$('vp-s').textContent='Preparando el comando…';
@@ -2836,10 +2836,10 @@ function vpFin(){const e=$('vp-e2');e.className='note';e.textContent='Guardando�
 vpPost('api/vpn/finish',{serverPub:$('vp-k').value.trim()}).then(d=>{
 if(!d||!d.ok){e.className='note bad';e.textContent=(d&&d.msg)||'No se pudo terminar.';return}
 if(d.direct){e.className='note';e.textContent=d.msg;try{if(typeof cstRefresh==='function')cstRefresh()}catch(x){}return}
-vpDone(d);vpList()}).catch(()=>{e.className='note bad';e.textContent='No se pudo terminar. Vuelve a intentarlo.'})}
+vpDone(d,true);vpList()}).catch(()=>{e.className='note bad';e.textContent='No se pudo terminar. Vuelve a intentarlo.'})}
 function vpRow(k,v){const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('code'),x=document.createElement('button');
 b.textContent=k;c.textContent=v;x.type='button';x.className='sm';x.textContent='Copiar';x.onclick=()=>vpCopy(v,x);d.appendChild(b);d.appendChild(c);d.appendChild(x);return d}
-function vpDone(d){VP=d;$('vp-ok').textContent='«'+d.name+'» ya tiene su acceso. Gax usará '+d.serverIp+' como dirección desde lejos.';
+function vpDone(d,auto){VP=d;$('vp-ok').textContent='«'+d.name+'» ya tiene su acceso. Gax usará '+d.serverIp+' como dirección desde lejos.';
 const q=$('vp-qr');q.textContent='';const sv=window.GAX_QR?window.GAX_QR(d.conf):'';
 if(sv){const w=document.createElement('div');w.innerHTML=sv;q.appendChild(w.firstChild);const s=document.createElement('small');s.textContent='Escanéalo con la app WireGuard desde otro celular o desde la pantalla de la PC. No sirve escanear desde el mismo celular que lo muestra.';q.appendChild(s)}
 else{const s=document.createElement('small');s.textContent='No se pudo armar el código QR. Usa «Datos a mano».';q.appendChild(s)}
@@ -2848,7 +2848,8 @@ const p0=document.createElement('p');p0.className='wzp';p0.textContent='En WireG
 [['Nombre del túnel','Gax'],['Clave privada',d.priv],['Direcciones',d.ip+'/32'],['Clave pública (del MikroTik)',d.serverPub],['Endpoint',d.endpoint+':'+d.port],['IPs permitidas',d.serverIp+'/32'],['Keepalive persistente','25']].forEach(a=>{if(a[1])f.appendChild(vpRow(a[0],a[1]))});
 const u=$('vp-st');u.textContent='';(d.warns||[]).map(w=>'⚠ '+w).forEach(t=>{const l=document.createElement('li');l.textContent=t;u.appendChild(l)});
 $('vp-qr').hidden=true;$('vp-f').hidden=true;$('vp-t').textContent='';$('vp-t').className='note';vpShow(3);if(!$('vpd').open)$('vpd').showModal();
-try{if(typeof cstRefresh==='function')cstRefresh()}catch(e){}}
+try{if(typeof cstRefresh==='function')cstRefresh()}catch(e){}
+if(auto&&vpNat())setTimeout(vpFile,400)}
 function vpTog(id){const e=$(id),was=e.hidden;$('vp-qr').hidden=true;$('vp-f').hidden=true;e.hidden=!was;if(was)e.scrollIntoView({block:'nearest'})}
 function vpCopy(t,b){if(!t)return;const ok=()=>{if(b){const o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent='¡Copiado!';setTimeout(()=>{b.textContent=o},1500)}};
 const old=()=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;left:-999px;top:0';$('vpd').appendChild(x);x.focus();x.select();try{document.execCommand('copy')&&ok()}catch(e){}x.remove()};

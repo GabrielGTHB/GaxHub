@@ -1,21 +1,20 @@
 {
- "v": 53,
- "win": "31470d52b7e6e25dee440cb358ce4fdde0d429640e1fda597f3d409ccae53f1d",
- "apk": "4650fe1dcda2dc7a81ea1f452fad120fa9a20491f99d15ded7aa9608d7a57040",
- "v_apk": 57,
- "native_min": 9,
+ "v": 58,
+ "win": "af11811e1d54e4417653538d53a939719ed6399987b0a53220ba62081fb7efef",
+ "apk": "bea40f54d5f5227d82f1b5e9ace7072aeba0619ec59fc02336adea0b5f461e89",
+ "native_min": 50,
  "notes": [
-  "Windows: Gax ya no usa pywebview ni pythonnet, as\u00ed que desaparece el error \u00abFailed to resolve Python.Runtime.Loader.Initialize\u00bb. Abre su ventana con Edge (o Chrome).",
-  "Windows: si Gax no puede abrir, ahora lo dice en una ventana y guarda el detalle en Gax-datos\\gax-error.log en vez de cerrarse en silencio.",
-  "Windows: cada versi\u00f3n se prueba sola antes de publicarse, para que un programa que no abre nunca llegue a tu PC."
+  "Nueva pantalla \u00abVPN\u00bb en la PC (men\u00fa M\u00e1s): Gax arma la VPN WireGuard en tu MikroTik y te muestra un c\u00f3digo QR para escanearlo con el celular.",
+  "El archivo .conf de la VPN no se crea en el MikroTik: si lo quieres, se guarda en la carpeta Descargas de tu PC.",
+  "Necesita el programa nuevo Gax.exe (versi\u00f3n 50): desc\u00e1rgalo desde la p\u00e1gina de la versi\u00f3n en GitHub."
  ],
  "notes_apk": [
-  "La VPN ahora es de un solo toque: tocas \u00abCrear VPN\u00bb y Gax la arma sola.",
-  "El archivo .conf de WireGuard ya NO se crea en el MikroTik (Winbox > Files): se guarda solo en la carpeta Descargas de tu celular.",
-  "Al terminar, un bot\u00f3n grande \u00abGuardar en Descargas y abrir WireGuard\u00bb y solo importas el archivo.",
-  "Pantalla de la VPN m\u00e1s corta: la direcci\u00f3n del MikroTik solo se pide si Gax no la encuentra; QR y datos a mano quedan en \u00abOtras formas\u00bb."
+  "Al crear la VPN, Gax guarda solo el archivo .conf en Descargas y abre WireGuard, sin tocar nada m\u00e1s.",
+  "Si no se puede guardar, la pantalla te dice el motivo exacto y te deja usar \u00abOtras formas\u00bb (QR o datos a mano).",
+  "El archivo de la VPN ya no se crea en el MikroTik (Winbox > Files).",
+  "La VPN es de un solo toque: \u00abCrear VPN\u00bb. La direcci\u00f3n del MikroTik solo se pide si Gax no la encuentra."
  ],
  "program": {
-  "v": 49
+  "v": 50
  }
 }
