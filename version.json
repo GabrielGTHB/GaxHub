@@ -1,14 +1,14 @@
 {
  "v": 61,
- "win": "0a3cad877f80d60b35fdf89467ad4546b4232757b8b2597490b757026546f9e5",
+ "win": "9f7376640987fcefeb7ff8e071e28debf0630ad79c0d78c700d7054dbb36738a",
  "apk": "7184422796950ef6e4659cb2723c07d77d125aa3595e834bb5af2c56bd9314e4",
  "notes": [
-  "Soporte remoto corregido: el comando ahora crea su propio certificado firmado, activa el API cifrado aunque falle y avisa en pantalla si algo sale mal."
+  "Soporte remoto sin Winbox: tu cliente pega un c\u00f3digo en su Gax y listo, sin comandos. El comando para Winbox sigue como plan B y ahora crea su propio certificado y avisa si algo falla."
  ],
  "notes_apk": [
   "Solo cambia el n\u00famero de versi\u00f3n: el celular sigue igual."
  ],
  "program": {
-  "v": 51
+  "v": 52
  }
 }

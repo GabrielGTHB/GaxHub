@@ -532,6 +532,9 @@ if(u==='api/vpn/setup')return typeof a.vpn_setup==='function'?a.vpn_setup(body):
 if(u==='api/vpn/remove')return typeof a.vpn_remove==='function'?a.vpn_remove(body):{ok:true,msg:''};
 if(u==='api/vpn/test')return typeof a.vpn_test==='function'?a.vpn_test(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
 if(u==='api/vpn/save')return typeof a.vpn_save==='function'?a.vpn_save(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
+if(u==='api/support/enable')return typeof a.support_enable==='function'?a.support_enable(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v52).'};
+if(u==='api/support/disable')return typeof a.support_disable==='function'?a.support_disable():{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v52).'};
+if(u==='api/support/status')return typeof a.support_status==='function'?a.support_status():{ok:true,on:false};
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
 if(u==='api/update/status')return typeof a.update_status==='function'?a.update_status():{ok:false};
@@ -2383,21 +2386,50 @@ BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik
 <style id="v48">.acts .cl-free{padding:0 12px;font-size:13px}@media (max-width:380px){.acts .cl-free{padding:0 9px;font-size:12px}}</style>
 
 <dialog id="spd"><h2>Soporte remoto</h2>
-<div class="wzs" id="sp1">
-<p class="wzp">Entra a otro MikroTik desde tu PC, sin estar en su red.</p>
-<div class="wzf"><label for="sp-h">Dirección del MikroTik del cliente</label><input id="sp-h" placeholder="abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false"><small>La misma que usas en Winbox.</small></div>
+<div class="wzs" id="sp0">
+<p class="wzp">¿Qué necesitas hacer?</p>
+<div class="spch">
+<button type="button" onclick="spTech()"><b>Soy el técnico</b><small>Quiero entrar al MikroTik de un cliente.</small></button>
+<button type="button" onclick="spCliOpen()"><b>Mi técnico me pidió un código</b><small>Quiero darle acceso a mi MikroTik.</small></button>
+</div>
+<div class="foot"><button type="button" onclick="$('spd').close()">Cerrar</button></div></div>
+<div class="wzs" id="sp1" hidden>
+<p class="wzp">Prepara un código para tu cliente. Con él, su Gax deja todo listo sin usar Winbox.</p>
 <div class="wzf"><label for="sp-ip">Tu IP pública (esta PC)</label><input id="sp-ip" placeholder="Buscando…" autocomplete="off" spellcheck="false"><small>Solo esta IP podrá entrar.</small></div>
 <p class="note bad" id="sp-e"></p>
-<div class="foot"><button type="button" onclick="$('spd').close()">Cerrar</button><button class="pri" type="button" onclick="spGen()">Preparar</button></div></div>
+<div class="foot"><button type="button" onclick="spShow(0)">Atrás</button><button class="pri" type="button" onclick="spGen()">Generar código</button></div></div>
 <div class="wzs" id="sp2" hidden>
-<ol class="wzn"><li>Abre <b>Winbox</b> y entra al MikroTik del cliente.</li><li>Toca <b>New Terminal</b>.</li><li>Pega esto y presiona <b>Enter</b> (tarda unos 20 segundos):</li></ol>
+<p class="wzp"><b>1.</b> Mándale este código a tu cliente (por WhatsApp, por ejemplo):</p>
+<textarea id="sp-code" readonly onclick="this.select()"></textarea>
+<div class="vpb"><button class="sm" type="button" onclick="vpCopy($('sp-code').value,this)">Copiar código</button></div>
+<p class="wzp"><b>2.</b> Tu cliente lo pega en su Gax (<b>Soporte remoto › Mi técnico me pidió un código</b>) y Gax le muestra otro código. Pégalo aquí:</p>
+<div class="wzf"><input id="sp-back" placeholder="GAXR-…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<p class="note" id="sp-m" aria-live="polite"></p>
+<details class="vpo"><summary>Otra forma: el cliente no usa Gax</summary>
+<div class="vpc"><div class="wzf"><label for="sp-h">Dirección del MikroTik del cliente</label><input id="sp-h" placeholder="abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false"><small>La misma que usas en Winbox.</small></div>
+<p class="wzp">Que tu cliente abra <b>Winbox › New Terminal</b>, pegue esto y presione <b>Enter</b> (tarda unos 20 segundos):</p>
 <textarea id="sp-cmd" readonly onclick="this.select()"></textarea>
 <div class="vpb"><button class="sm" type="button" id="sp-cc" onclick="vpCopy($('sp-cmd').value,this)">Copiar comando</button></div>
-<p class="note" id="sp-m" aria-live="polite"></p>
-<details class="vpo"><summary>Quitar el acceso después</summary>
-<div class="vpc"><p class="wzp">Pega esto en el mismo Terminal cuando termines el soporte:</p><textarea id="sp-rm" readonly onclick="this.select()"></textarea><div class="vpb"><button class="sm" type="button" onclick="vpCopy($('sp-rm').value,this)">Copiar</button></div></div>
+<p class="wzp">Y esto cuando termines el soporte:</p><textarea id="sp-rm" readonly onclick="this.select()"></textarea><div class="vpb"><button class="sm" type="button" onclick="vpCopy($('sp-rm').value,this)">Copiar</button></div></div>
 </details>
-<div class="foot"><button type="button" onclick="spShow(1)">Atrás</button><button class="pri" type="button" onclick="spGo()">Ya lo pegué, conectar</button></div></div>
+<div class="foot"><button type="button" onclick="spShow(1)">Atrás</button><button class="pri" type="button" onclick="spGo()">Conectar</button></div></div>
+<div class="wzs" id="sp3" hidden>
+<p class="wzp">Pega el código que te mandó tu técnico. Gax dejará todo listo en tu MikroTik, sin usar Winbox.</p>
+<div class="wzf"><input id="sp-in" placeholder="GAX-S1-…" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="spCliCheck()"></div>
+<p class="note" id="sp-ci"></p>
+<p class="note bad" id="sp-ce"></p>
+<div class="foot"><button type="button" onclick="spShow(0)">Atrás</button><button class="pri" type="button" id="sp-act" onclick="spCliGo()" disabled>Activar soporte</button></div></div>
+<div class="wzs" id="sp4" hidden>
+<p class="wzp" id="sp-r"></p>
+<div id="sp-rb">
+<p class="wzp">Mándale este código a tu técnico:</p>
+<textarea id="sp-rc" readonly onclick="this.select()"></textarea>
+<div class="vpb"><button class="sm" type="button" onclick="vpCopy($('sp-rc').value,this)">Copiar código</button></div>
+</div>
+<p class="note" id="sp-rs"></p>
+<p class="note bad" id="sp-rw"></p>
+<p class="note" id="sp-ro" aria-live="polite"></p>
+<div class="foot"><button type="button" id="sp-off" onclick="spCliOff()">Quitar soporte</button><button class="pri" type="button" onclick="$('spd').close()">Listo</button></div></div>
 </dialog>
 <dialog id="vpd"><h2>VPN WireGuard</h2>
 <div class="wzs" id="vp1">
@@ -2464,6 +2496,10 @@ BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik
 
 #spd textarea{width:100%;min-height:150px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--t);background:var(--s2);border:1px solid var(--b);padding:10px 12px;resize:none;border-radius:12px;box-sizing:border-box}
 #spd #sp-rm{min-height:84px}
+#spd #sp-code,#spd #sp-rc{min-height:96px}
+#spd .spch{display:grid;gap:10px;margin:6px 0 14px}
+#spd .spch button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);cursor:pointer;font:inherit}
+#spd .spch button small{display:block;color:var(--m);margin-top:3px;font-weight:400;font-size:12px}
 #spd [hidden]{display:none!important}
 #spd .note:empty{display:none}
 </style>
@@ -2617,14 +2653,17 @@ function vpTest(){const t=$('vp-t');t.className='note';t.textContent='Probando�
 vpPost('api/vpn/test',{name:VP?VP.name:'',kind:VP?VP.kind:'pc'}).then(d=>{t.textContent=(d.ok?'✔ ':'✘ ')+d.msg;t.className='note'+(d.ok?'':' bad')}).catch(e=>{t.className='note bad';t.textContent='✘ '+((e&&e.message)||'No se pudo probar.')})}
 
 let SPW=null;
-function spShow(n){for(let i=1;i<=2;i++){const e=$('sp'+i);if(e)e.hidden=i!==n}}
+function spShow(n){for(let i=0;i<=4;i++){const e=$('sp'+i);if(e)e.hidden=i!==n}}
 function spPass(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(16);crypto.getRandomValues(u);return Array.from(u,x=>c[x%c.length]).join('')}
-function spOpen(){$('sp-e').textContent='';spShow(1);if(!$('sp-ip').value){fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(d=>{if(d&&d.ip&&!$('sp-ip').value)$('sp-ip').value=d.ip}).catch(()=>{$('sp-ip').placeholder='Escríbela (busca «cuál es mi ip»)'})}if(!$('spd').open)$('spd').showModal()}
-function spGen(){const e=$('sp-e');e.textContent='';
-let h=$('sp-h').value.trim().replace(/^[a-z]+:\/\//i,'').split('/')[0].split(':')[0];const ip=$('sp-ip').value.trim();
-if(!/^[A-Za-z0-9][A-Za-z0-9.\-]*$/.test(h)){e.textContent='Escribe la dirección del MikroTik del cliente.';return}
+function spB64(o){return btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function spCode(t,p){const m=String(t||'').replace(/\s+/g,'').match(new RegExp('^'+p+'([A-Za-z0-9_-]{4,300})$'));if(!m)return null;try{let s=m[1].replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(atob(s))}catch(e){return null}}
+function spOpen(){['sp-e','sp-m','sp-ce','sp-ro'].forEach(i=>{$(i).textContent=''});spShow(0);if(!$('spd').open)$('spd').showModal();
+fetch('api/support/status').then(r=>r.json()).then(d=>{if(d&&d.on&&!$('sp0').hidden)spActive(d)}).catch(()=>{})}
+function spTech(){$('sp-e').textContent='';spShow(1);if(!$('sp-ip').value){fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(d=>{if(d&&d.ip&&!$('sp-ip').value)$('sp-ip').value=d.ip}).catch(()=>{$('sp-ip').placeholder='Escríbela (busca «cuál es mi ip»)'})}}
+function spGen(){const e=$('sp-e');e.textContent='';const ip=$('sp-ip').value.trim();
 const m=ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m||m.slice(1).some(x=>+x>255)){e.textContent='Escribe tu IP pública (ej. 190.12.34.56).';return}
-const pw=spPass(),A=ip+'/32';SPW={host:h,pass:pw};
+const pw=spPass(),A=ip+'/32';SPW={host:'',pass:pw};
+$('sp-code').value='GAX-S1-'+spB64({i:ip,p:pw});$('sp-back').value='';$('sp-h').value='';
 $('sp-cmd').value=[':do {/user remove [find name=gax-soporte]} on-error={}','/user add name=gax-soporte group=full password='+pw+' comment=gax-soporte',
 '/ip service set api-ssl address='+A+' disabled=no',
 ':do {/ip service set api-ssl certificate=none} on-error={}',
@@ -2638,16 +2677,42 @@ $('sp-cmd').value=[':do {/user remove [find name=gax-soporte]} on-error={}','/us
 ':delay 8s',
 ':do {/ip service set api-ssl certificate=gax-ssl} on-error={:put "AVISO: no se pudo asignar el certificado gax-ssl"}',
 ':do {/ip firewall filter remove [find comment=gax-soporte]} on-error={}',
-':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}'].join('\\n');
-$('sp-rm').value=['/user remove [find name=gax-soporte]','/ip firewall filter remove [find comment=gax-soporte]','/ip service set api-ssl disabled=yes',':do {/ip service set api-ssl certificate=none} on-error={}',':do {/certificate remove [find name=gax-ssl]} on-error={}',':do {/certificate remove [find name=gax-ca]} on-error={}'].join('\\n');
+':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}'].join('\n');
+$('sp-rm').value=['/user remove [find name=gax-soporte]','/ip firewall filter remove [find comment=gax-soporte]','/ip service set api-ssl disabled=yes',':do {/ip service set api-ssl certificate=none} on-error={}',':do {/certificate remove [find name=gax-ssl]} on-error={}',':do {/certificate remove [find name=gax-ca]} on-error={}'].join('\n');
 $('sp-m').textContent='';$('sp-m').className='note';spShow(2)}
-function spGo(){if(!SPW)return;const t=$('sp-m');t.className='note';t.textContent='Conectando…';
+function spGo(){if(!SPW)return;const t=$('sp-m'),bk=$('sp-back').value.trim();let h='';
+if(bk){const o=spCode(bk,'GAXR-');if(!o||!o.h){t.className='note bad';t.textContent='Ese código no es válido. Pídele a tu cliente que lo copie completo.';return}h=String(o.h)}
+else h=$('sp-h').value.trim().replace(/^[a-z]+:\/\//i,'').split('/')[0].split(':')[0];
+if(!/^[A-Za-z0-9][A-Za-z0-9.\-]*$/.test(h)){t.className='note bad';t.textContent='Pega el código que te devolvió tu cliente (o escribe su dirección en «Otra forma»).';return}
+SPW.host=h;t.className='note';t.textContent='Conectando…';
 const b={host:SPW.host,user:'gax-soporte',pass:SPW.pass};
 fetch('api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).then(d=>{
-if(!d||!d.ok){t.className='note bad';t.textContent='No conectó: '+((d&&d.msg)||'espera unos segundos a que termine el comando, revisa que se pegó completo y que tu IP pública sea la correcta.');return}
+if(!d||!d.ok){t.className='note bad';t.textContent='No conectó: '+((d&&d.msg)||'espera unos segundos a que tu cliente termine, revisa que el código esté completo y que tu IP pública sea la correcta.');return}
 return fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:b.host,port:8729,user:b.user,pass:b.pass,setpass:true})}).then(r=>r.json()).then(d2=>{
 t.className='note'+(d2&&d2.ok?'':' bad');t.textContent=(d2&&d2.ok?'✔ Conectado. Para volver a tu MikroTik usa «Cuentas». ':'')+((d2&&d2.msg)||'');
 if(d2&&d2.ok)setTimeout(()=>location.reload(),1200)})}).catch(e=>{t.className='note bad';t.textContent='No se pudo conectar: '+((e&&e.message)||'error')})}
+function spCliOpen(){$('sp-in').value='';$('sp-ci').textContent='';$('sp-ce').textContent='';$('sp-act').disabled=true;spShow(3)}
+function spCliCheck(){const v=$('sp-in').value.trim(),o=spCode(v,'GAX-S1-'),ci=$('sp-ci'),ok=!!(o&&/^\d{1,3}(\.\d{1,3}){3}$/.test(String(o.i||''))&&o.p);
+$('sp-ce').textContent='';$('sp-act').disabled=!ok;ci.className='note'+(ok||!v?'':' bad');
+ci.textContent=ok?'Este código le dará acceso completo a tu MikroTik a quien entre desde la IP '+o.i+'. Actívalo solo si tu técnico te lo pidió.':(v?'El código no parece completo.':'')}
+function spCliGo(){const e=$('sp-ce'),b=$('sp-act');e.textContent='';b.disabled=true;b.textContent='Activando… (puede tardar un minuto)';
+const back=()=>{b.textContent='Activar soporte';spCliCheck()};
+fetch('api/support/enable',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('sp-in').value})}).then(r=>r.json()).then(d=>{back();
+if(!d||!d.ok){e.textContent=(d&&d.msg)||'No se pudo activar el soporte.';return}
+spDone(d)}).catch(x=>{back();e.textContent='No se pudo activar el soporte: '+((x&&x.message)||'error')})}
+function spDone(d){$('sp-r').textContent='✔ Soporte activado.';$('sp-ro').textContent='';
+$('sp-rb').hidden=false;$('sp-rc').value=d.code||'';
+$('sp-rs').textContent=(d.steps||[]).join('. ')+'.';
+const w=(d.warns||[]).slice();
+if(!d.code){w.push('No pude saber la dirección de tu MikroTik. Dile a tu técnico la que usas en Winbox.')}
+else if(d.guess){w.push('Usé la IP pública de esta PC como dirección. Si tu MikroTik no es el que da internet en tu casa, dile a tu técnico la que usas en Winbox.')}
+$('sp-rw').textContent=w.join(' ');$('sp-off').hidden=false;spShow(4)}
+function spActive(d){$('sp-r').textContent='El soporte está activo para la IP '+(d.ip||'de tu técnico')+'. Cuando termine, toca «Quitar soporte».';
+$('sp-rb').hidden=true;$('sp-rs').textContent='';$('sp-rw').textContent='';$('sp-ro').textContent='';$('sp-off').hidden=false;spShow(4)}
+function spCliOff(){const o=$('sp-ro'),b=$('sp-off');o.className='note';o.textContent='Quitando…';b.disabled=true;
+fetch('api/support/disable',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{b.disabled=false;
+o.className='note'+(d&&d.ok?'':' bad');o.textContent=(d&&d.msg)||(d&&d.ok?'Listo.':'No se pudo quitar el soporte.');
+if(d&&d.ok){$('sp-rb').hidden=true;$('sp-rs').textContent='';$('sp-rw').textContent='';$('sp-r').textContent='Soporte quitado.';b.hidden=true}}).catch(x=>{b.disabled=false;o.className='note bad';o.textContent='No se pudo quitar el soporte: '+((x&&x.message)||'error')})}
 </script>
 </body>
 </html>
