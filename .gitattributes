@@ -1,4 +1,0 @@
-# Que Git no cambie los saltos de linea: el SHA-256 de version.json tiene que coincidir con los archivos tal cual
-* -text
-*.apk binary
-*.zip binary
