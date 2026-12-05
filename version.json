@@ -1,8 +1,7 @@
 {
  "v": 59,
  "win": "41889aa0f4236c99bae928586371d05fb3908b091b2d3780e66398d8caab296c",
- "apk": "804295f10e37c8010f16f673e14b32fe973a4bafc29c1e9e2198c870fd66796c",
- "v_apk": 60,
+ "apk": "6c3b68bdd02670f4f04998665c4c84720649bdfff4ce33c140e864dfd7ba17a7",
  "notes": [
   "La VPN ahora se crea tambi\u00e9n para tu PC (WireGuard para Windows), no solo para el celular: eliges \u00abEsta PC\u00bb o \u00abCelular\u00bb.",
   "Gax siempre deja el archivo .conf listo en la carpeta Descargas y, si no puede, lo descarga por el navegador.",
