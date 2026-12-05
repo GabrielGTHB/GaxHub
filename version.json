@@ -1,12 +1,9 @@
 {
- "v": 60,
- "win": "588c83499daaae839f54cec1c913f5f6303dc124793880a0411e00c6bd6c70d7",
- "apk": "804295f10e37c8010f16f673e14b32fe973a4bafc29c1e9e2198c870fd66796c",
+ "v": 61,
+ "win": "0a3cad877f80d60b35fdf89467ad4546b4232757b8b2597490b757026546f9e5",
+ "apk": "7184422796950ef6e4659cb2723c07d77d125aa3595e834bb5af2c56bd9314e4",
  "notes": [
-  "Nuevo \u00abSoporte remoto\u00bb (men\u00fa M\u00e1s): entra al MikroTik de otro cliente desde tu PC, sin estar en su red.",
-  "Gax te da un comando para pegar en el Terminal de Winbox del cliente; solo tu IP p\u00fablica podr\u00e1 entrar y la conexi\u00f3n va cifrada.",
-  "Despu\u00e9s puedes cambiar entre tu MikroTik y los de tus clientes desde \u00abCuentas\u00bb. Cada uno guarda sus propios clientes.",
-  "Esta funci\u00f3n no necesita actualizar Gax.exe."
+  "Soporte remoto corregido: el comando ahora crea su propio certificado firmado, activa el API cifrado aunque falle y avisa en pantalla si algo sale mal."
  ],
  "notes_apk": [
   "Solo cambia el n\u00famero de versi\u00f3n: el celular sigue igual."

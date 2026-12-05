@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=60;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=61;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -2390,7 +2390,7 @@ BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik
 <p class="note bad" id="sp-e"></p>
 <div class="foot"><button type="button" onclick="$('spd').close()">Cerrar</button><button class="pri" type="button" onclick="spGen()">Preparar</button></div></div>
 <div class="wzs" id="sp2" hidden>
-<ol class="wzn"><li>Abre <b>Winbox</b> y entra al MikroTik del cliente.</li><li>Toca <b>New Terminal</b>.</li><li>Pega esto y presiona <b>Enter</b>:</li></ol>
+<ol class="wzn"><li>Abre <b>Winbox</b> y entra al MikroTik del cliente.</li><li>Toca <b>New Terminal</b>.</li><li>Pega esto y presiona <b>Enter</b> (tarda unos 20 segundos):</li></ol>
 <textarea id="sp-cmd" readonly onclick="this.select()"></textarea>
 <div class="vpb"><button class="sm" type="button" id="sp-cc" onclick="vpCopy($('sp-cmd').value,this)">Copiar comando</button></div>
 <p class="note" id="sp-m" aria-live="polite"></p>
@@ -2626,16 +2626,25 @@ if(!/^[A-Za-z0-9][A-Za-z0-9.\-]*$/.test(h)){e.textContent='Escribe la dirección
 const m=ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m||m.slice(1).some(x=>+x>255)){e.textContent='Escribe tu IP pública (ej. 190.12.34.56).';return}
 const pw=spPass(),A=ip+'/32';SPW={host:h,pass:pw};
 $('sp-cmd').value=[':do {/user remove [find name=gax-soporte]} on-error={}','/user add name=gax-soporte group=full password='+pw+' comment=gax-soporte',
-':do {/certificate add name=gax-ssl common-name=gax-ssl days-valid=3650 key-usage=digital-signature,key-encipherment,tls-server; /certificate sign gax-ssl; :delay 6s} on-error={}',
-'/ip service set api-ssl certificate=gax-ssl address='+A+' disabled=no',
+'/ip service set api-ssl address='+A+' disabled=no',
+':do {/ip service set api-ssl certificate=none} on-error={}',
+':do {/certificate remove [find name=gax-ssl]} on-error={}',
+':do {/certificate remove [find name=gax-ca]} on-error={}',
+'/certificate add name=gax-ca common-name=gax-ca days-valid=3650 key-usage=key-cert-sign,crl-sign',
+'/certificate sign gax-ca',
+':delay 8s',
+'/certificate add name=gax-ssl common-name=gax-ssl days-valid=3650 key-usage=digital-signature,key-encipherment,tls-server',
+'/certificate sign gax-ssl ca=gax-ca',
+':delay 8s',
+':do {/ip service set api-ssl certificate=gax-ssl} on-error={:put "AVISO: no se pudo asignar el certificado gax-ssl"}',
 ':do {/ip firewall filter remove [find comment=gax-soporte]} on-error={}',
-':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}'].join('\n');
-$('sp-rm').value=['/user remove [find name=gax-soporte]','/ip firewall filter remove [find comment=gax-soporte]','/ip service set api-ssl disabled=yes'].join('\n');
+':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}'].join('\\n');
+$('sp-rm').value=['/user remove [find name=gax-soporte]','/ip firewall filter remove [find comment=gax-soporte]','/ip service set api-ssl disabled=yes',':do {/ip service set api-ssl certificate=none} on-error={}',':do {/certificate remove [find name=gax-ssl]} on-error={}',':do {/certificate remove [find name=gax-ca]} on-error={}'].join('\\n');
 $('sp-m').textContent='';$('sp-m').className='note';spShow(2)}
 function spGo(){if(!SPW)return;const t=$('sp-m');t.className='note';t.textContent='Conectando…';
 const b={host:SPW.host,user:'gax-soporte',pass:SPW.pass};
 fetch('api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).then(d=>{
-if(!d||!d.ok){t.className='note bad';t.textContent='No conectó: '+((d&&d.msg)||'revisa que el comando se pegó completo y que tu IP pública sea la correcta.');return}
+if(!d||!d.ok){t.className='note bad';t.textContent='No conectó: '+((d&&d.msg)||'espera unos segundos a que termine el comando, revisa que se pegó completo y que tu IP pública sea la correcta.');return}
 return fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:b.host,port:8729,user:b.user,pass:b.pass,setpass:true})}).then(r=>r.json()).then(d2=>{
 t.className='note'+(d2&&d2.ok?'':' bad');t.textContent=(d2&&d2.ok?'✔ Conectado. Para volver a tu MikroTik usa «Cuentas». ':'')+((d2&&d2.msg)||'');
 if(d2&&d2.ok)setTimeout(()=>location.reload(),1200)})}).catch(e=>{t.className='note bad';t.textContent='No se pudo conectar: '+((e&&e.message)||'error')})}
