@@ -1,5 +1,0 @@
-Nuevo: Gax es portable. Al abrirlo por primera vez te pregunta dónde guardar tus datos (por defecto Descargas) y crea ahí su propia carpeta «Gax-datos». Ya no usa AppData (necesita el programa nuevo).
-Nuevo: panel de ajustes en el espacio libre de la pantalla (ventanas anchas), con cada ajuste en su propia tarjeta: conexión, sincronización, cortes automáticos, privacidad, apariencia, grupos y herramientas.
-La IP, el usuario y la clave del MikroTik ya no están escondidos en «Avanzado», ni la IP del cliente en «Más datos».
-Mejorado: el buscador ignora tildes y mayúsculas, busca por palabras sueltas, encuentra teléfonos con o sin espacios y avisa si un filtro esconde coincidencias. Atajo: «/» o Ctrl+K.
-Nuevo: botón «Cambiar carpeta de datos» en Ajustes (necesita el programa nuevo).

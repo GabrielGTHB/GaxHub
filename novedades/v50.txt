@@ -1,3 +1,0 @@
-Nueva «Promesa de pago» en la ficha del cliente vencido o cortado: eliges hasta qué fecha prometió pagar y, mientras tanto, no se le corta (ni en «Cortar vencidos» ni en el corte automático). Si está cortado, puedes activarlo al guardar la promesa.
-Si pasa la fecha y no pagó, se marca «Promesa vencida» y vuelve a salir para cortar. Al cobrarle, la promesa se borra sola.
-Refuerzo del arreglo del error «download-max-limit less than download-limit»: ahora Gax pone el Limit At en 0 primero y luego cambia la velocidad.

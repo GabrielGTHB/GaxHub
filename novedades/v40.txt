@@ -1,1 +1,0 @@
-Nuevo: en «Nuevo cliente» hay un apartado «Crear usuario PPP en el MikroTik» (como el panel de Winbox) que crea el PPP Secret al guardar. Necesita el programa v40.

@@ -1,1 +1,0 @@
-Nuevo botón «Activar» al lado de «Cobrar» en cada cliente, y «Activar sin cobrar» en su ficha: le pone su velocidad en el MikroTik sin registrar ningún pago, sea cual sea su estado.

@@ -1,4 +1,0 @@
-Nuevo: Cortes automáticos (Menú ⋯ > Cortar o reactivar > Cortes automáticos). Cortan solos a los vencidos, con días de gracia opcionales, mientras Gax esté abierto.
-Menú de los 3 puntitos más corto: «Importar» y «Enviar» ahora están juntos en «MikroTik», y «Privacidad» pasó dentro de «Personalizar».
-Gax ahora guarda sus datos en su propia carpeta (AppData\Local\Gax) y ya no ensucia la carpeta donde lo descargaste. Tus clientes se copian solos. Nuevo botón «Abrir carpeta de datos» en Ajustes.
-Gax.exe v13: se compila de otra forma para que Microsoft Defender lo marque menos como virus.

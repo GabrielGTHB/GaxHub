@@ -1,3 +1,0 @@
-Windows: Gax ya no usa pywebview ni pythonnet, así que desaparece el error «Failed to resolve Python.Runtime.Loader.Initialize». Abre su ventana con Edge (o Chrome).
-Windows: si Gax no puede abrir, ahora lo dice en una ventana y guarda el detalle en Gax-datos\gax-error.log en vez de cerrarse en silencio.
-Windows: cada versión se prueba sola antes de publicarse, para que un programa que no abre nunca llegue a tu PC.

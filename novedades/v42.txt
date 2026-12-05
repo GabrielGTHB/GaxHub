@@ -1,2 +1,0 @@
-Cambio: Gax ya no recuerda lo que escribes en los menús. El usuario y la clave del PPP, y los datos del asistente de conexión, se borran al cerrar la ventana y el programa no ofrece guardar claves.
-Programa v42: desactiva el guardado de claves del navegador interno.
