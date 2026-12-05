@@ -1,20 +1,21 @@
 {
- "v": 58,
- "win": "af11811e1d54e4417653538d53a939719ed6399987b0a53220ba62081fb7efef",
- "apk": "bea40f54d5f5227d82f1b5e9ace7072aeba0619ec59fc02336adea0b5f461e89",
- "native_min": 50,
+ "v": 59,
+ "win": "41889aa0f4236c99bae928586371d05fb3908b091b2d3780e66398d8caab296c",
+ "apk": "804295f10e37c8010f16f673e14b32fe973a4bafc29c1e9e2198c870fd66796c",
+ "v_apk": 60,
  "notes": [
-  "Nueva pantalla \u00abVPN\u00bb en la PC (men\u00fa M\u00e1s): Gax arma la VPN WireGuard en tu MikroTik y te muestra un c\u00f3digo QR para escanearlo con el celular.",
-  "El archivo .conf de la VPN no se crea en el MikroTik: si lo quieres, se guarda en la carpeta Descargas de tu PC.",
-  "Necesita el programa nuevo Gax.exe (versi\u00f3n 50): desc\u00e1rgalo desde la p\u00e1gina de la versi\u00f3n en GitHub."
+  "La VPN ahora se crea tambi\u00e9n para tu PC (WireGuard para Windows), no solo para el celular: eliges \u00abEsta PC\u00bb o \u00abCelular\u00bb.",
+  "Gax siempre deja el archivo .conf listo en la carpeta Descargas y, si no puede, lo descarga por el navegador.",
+  "La VPN de la PC tambi\u00e9n abre el API del MikroTik (puerto 8728) por la VPN, para que Gax pueda entrar desde afuera.",
+  "Pantalla de VPN rehecha: pasos claros, estado del archivo .conf y lista de VPN creadas con \u00abAbrir\u00bb y \u00abQuitar\u00bb.",
+  "Las pantallas nuevas ya llegan a todas las PCs, aunque tengan un Gax.exe viejo. Para crear la VPN en la PC descarga Gax.exe versi\u00f3n 51."
  ],
  "notes_apk": [
-  "Al crear la VPN, Gax guarda solo el archivo .conf en Descargas y abre WireGuard, sin tocar nada m\u00e1s.",
-  "Si no se puede guardar, la pantalla te dice el motivo exacto y te deja usar \u00abOtras formas\u00bb (QR o datos a mano).",
-  "El archivo de la VPN ya no se crea en el MikroTik (Winbox > Files).",
-  "La VPN es de un solo toque: \u00abCrear VPN\u00bb. La direcci\u00f3n del MikroTik solo se pide si Gax no la encuentra."
+  "Pantalla de la VPN rehecha: un solo bot\u00f3n \u00abCrear VPN\u00bb, con mucho menos texto.",
+  "Al terminar, un bot\u00f3n guarda el archivo .conf en Descargas y abre WireGuard.",
+  "Los pasos para WireGuard son solo 3 y cortos; QR, \u00abCopiar todo\u00bb y \u00abA mano\u00bb quedan en \u00abOtras formas\u00bb."
  ],
  "program": {
-  "v": 50
+  "v": 51
  }
 }

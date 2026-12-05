@@ -698,7 +698,7 @@ RAW = "https://raw.githubusercontent.com/%s/main/%s"
 MAX_UPD = 3 * 1024 * 1024
 # Version del programa (la parte de Python/.exe). Subela cada vez que publiques un Gax.exe nuevo.
 # Es distinta de GAX_V (version de la pantalla/HTML).
-NATIVE_V = 49
+NATIVE_V = 51
 RUN_V = [0]  # version de la pantalla que se esta mostrando
 
 
@@ -912,6 +912,264 @@ def _pc_user():
     """Usuario propio de esta PC en el MikroTik (gax-nombredelpc), para no pisar la clave del «gax» de otra PC."""
     h = re.sub(r"[^a-z0-9]", "", (socket.gethostname() or "").lower())[:12] or "pc"
     return "gax-" + h
+
+
+VPN_IF = "gax-vpn"
+
+
+def _vpn_ip(s):
+    p = str(s).split(".")
+    if len(p) != 4:
+        return None
+    n = 0
+    for x in p:
+        if not x.isdigit() or len(x) > 3 or int(x) > 255:
+            return None
+        n = n * 256 + int(x)
+    return n
+
+
+def _vpn_dot(n):
+    return ".".join(str((n >> s) & 255) for s in (24, 16, 8, 0))
+
+
+def _vpn_cidr(s):
+    a, _, b = str(s or "").strip().partition("/")
+    ip = _vpn_ip(a)
+    if ip is None:
+        return None
+    bits = 32 if b == "" else (int(b) if b.isdigit() else -1)
+    if bits < 0 or bits > 32:
+        return None
+    size = 1 << (32 - bits)
+    return {"ip": ip, "bits": bits, "size": size, "net": ip // size * size}
+
+
+def _vpn_private(h):
+    n = _vpn_ip(h)
+    if n is None:
+        return False
+    a, b = n >> 24, (n >> 16) & 255
+    return a in (10, 127) or (a == 172 and 16 <= b <= 31) or (a == 192 and b == 168) or (a == 169 and b == 254) or (a == 100 and 64 <= b <= 127)
+
+
+def _vpn_name(s, kind="celular"):
+    return re.sub(r"[^A-Za-z0-9 _.\-]", "", str(s or "")).strip()[:24] or ("mi-pc" if kind == "pc" else "celular")
+
+
+def _vpn_kind(d):
+    return "pc" if str((d or {}).get("kind") or "").lower() == "pc" else "celular"
+
+
+def _vpn_host(s):
+    s = re.sub(r"^[a-z]+://", "", str(s or "").strip(), flags=re.I).split("/")[0].strip()
+    if s.count(":") == 1:
+        s = s.split(":")[0]
+    return s if re.match(r"^[A-Za-z0-9][A-Za-z0-9.\-]*$", s) else ""
+
+
+def _vpn_file(name):
+    n = re.sub(r"[^A-Za-z0-9_.\-]+", "-", "gax-" + str(name))[:15]
+    return re.sub(r"[-.]+$", "", n) + ".conf"
+
+
+def _vpn_b64(x):
+    return bool(re.match(r"^[A-Za-z0-9+/]{43}=$", str(x or "").strip()))
+
+
+def _vpn_endpoint(api, want, steps):
+    h = _vpn_host(want)
+    if h:
+        return h
+    cl = {}
+    try:
+        rows = list(api.path("ip", "cloud"))
+        cl = dict(rows[0]) if rows else {}
+    except Exception:
+        cl = {}
+    if cl.get("dns-name"):
+        return cl["dns-name"]
+    try:
+        tuple(api("/ip/cloud/set", **{"ddns-enabled": "yes"}))
+        try:
+            tuple(api("/ip/cloud/force-update"))
+        except Exception:
+            pass
+        for i in range(6):
+            time.sleep(1.5)
+            rows = list(api.path("ip", "cloud"))
+            x = dict(rows[0]) if rows else {}
+            if x.get("dns-name"):
+                steps.append("Activé IP > Cloud para tener una dirección fija")
+                return x["dns-name"]
+            if i == 5 and x.get("public-address") and not _vpn_private(x["public-address"]):
+                return x["public-address"]
+    except Exception:
+        pass
+    pa = cl.get("public-address")
+    return pa if pa and not _vpn_private(pa) else ""
+
+
+def _vpn_allow_service(sp, svc, nstr):
+    """Deja que el servicio (www, api...) acepte conexiones desde la red de la VPN. Devuelve el puerto del servicio."""
+    sv = next((dict(r) for r in sp if r.get("name") == svc), None)
+    if not sv:
+        return None
+    try:
+        port = int(sv.get("port") or 0)
+    except ValueError:
+        port = 0
+    body = {}
+    if sv.get("disabled") in (True, "true", "yes"):
+        body["disabled"] = False
+    av = str(sv.get("address") or "").strip()
+    if av and nstr not in [x.strip() for x in av.split(",")]:
+        body["address"] = av + "," + nstr
+    if body:
+        body[".id"] = sv[".id"]
+        sp.update(**body)
+    return port
+
+
+def _vpn_setup(api, d):
+    kind = _vpn_kind(d)
+    name = _vpn_name(d.get("name"), kind)
+    tag = "gax-vpn " + name
+    steps, warns = [], []
+    cpub = str(d.get("clientPub") or "").strip()
+    if not _vpn_b64(cpub):
+        return {"ok": False, "msg": "No se pudo preparar la llave de seguridad. Vuelve a intentarlo."}
+    res = list(api.path("system", "resource"))
+    ver = str((res[0] if res else {}).get("version") or "7")
+    try:
+        major = int(ver.split(".")[0])
+    except ValueError:
+        major = 7
+    if major < 7:
+        return {"ok": False, "msg": "La VPN WireGuard necesita RouterOS 7 o mayor. Tu MikroTik tiene la versión " + ver + "."}
+    endpoint = _vpn_endpoint(api, d.get("endpoint"), steps)
+    if not endpoint:
+        return {"ok": False, "need": "endpoint", "msg": "No pude saber la dirección de internet de tu MikroTik. Escríbela en el campo «Dirección de tu MikroTik desde internet» (la misma que usas en Winbox desde afuera) y vuelve a tocar «Crear VPN»."}
+    if _vpn_private(endpoint):
+        return {"ok": False, "need": "endpoint", "msg": "«" + endpoint + "» es una dirección de red interna y no sirve desde lejos. Escribe en el campo «Dirección de tu MikroTik desde internet» la dirección pública (la que usas en Winbox desde afuera)."}
+    wg = api.path("interface", "wireguard")
+    ifs = [dict(r) for r in wg]
+    mine = next((x for x in ifs if x.get("name") == VPN_IF), None)
+    if mine:
+        try:
+            port = int(mine.get("listen-port") or 13231)
+        except ValueError:
+            port = 13231
+        if mine.get("disabled") in (True, "true", "yes"):
+            wg.update(**{".id": mine[".id"], "disabled": False})
+    else:
+        used = set(str(x.get("listen-port")) for x in ifs)
+        try:
+            port = int(d.get("port") or 13231)
+        except (TypeError, ValueError):
+            port = 13231
+        while str(port) in used:
+            port += 1
+        wg.add(**{"name": VPN_IF, "listen-port": str(port), "comment": "gax-vpn"})
+        mine = next((dict(r) for r in api.path("interface", "wireguard") if r.get("name") == VPN_IF), None)
+        steps.append("Creé la interfaz WireGuard «" + VPN_IF + "» (puerto " + str(port) + ")")
+    server_pub = (mine or {}).get("public-key")
+    if not server_pub:
+        return {"ok": False, "msg": "El MikroTik no devolvió la llave pública de la VPN. Intenta de nuevo."}
+    addrs = [dict(r) for r in api.path("ip", "address")]
+    ours = next((x for x in addrs if x.get("interface") == VPN_IF), None)
+    net = None
+    if ours:
+        net = _vpn_cidr(ours.get("address"))
+    if not net:
+        others = [c for c in (_vpn_cidr(x.get("address")) for x in addrs) if c]
+        for k in range(99, 79, -1):
+            cand = _vpn_cidr("10.%d.0.0/24" % k)
+            if not any(o["net"] < cand["net"] + cand["size"] and cand["net"] < o["net"] + o["size"] for o in others):
+                net = cand
+                break
+        if not net:
+            return {"ok": False, "msg": "No encontré un rango de red libre para la VPN (probé 10.99.0.0 a 10.80.0.0)."}
+        api.path("ip", "address").add(address=_vpn_dot(net["net"] + 1) + "/" + str(net["bits"]), interface=VPN_IF, comment="gax-vpn")
+        net = {"ip": net["net"] + 1, "bits": net["bits"], "size": net["size"], "net": net["net"]}
+        steps.append("Le puse la dirección " + _vpn_dot(net["ip"]) + "/" + str(net["bits"]) + " a la VPN")
+    server_ip = _vpn_dot(net["ip"])
+    pp = api.path("interface", "wireguard", "peers")
+    peers = [dict(r) for r in pp]
+    olds = [x for x in peers if x.get("comment") == tag]
+    for o in olds:
+        pp.remove(o[".id"])
+    if olds:
+        steps.append("Reemplacé la VPN anterior llamada «" + name + "»")
+    taken = {net["ip"]}
+    for x in peers:
+        if x in olds:
+            continue
+        for s in str(x.get("allowed-address") or "").split(","):
+            c = _vpn_cidr(s)
+            if c:
+                taken.add(c["ip"])
+    cip = 0
+    h = net["net"] + 2
+    while h < net["net"] + net["size"] - 1 and h < net["net"] + 250:
+        if h not in taken:
+            cip = h
+            break
+        h += 1
+    if not cip:
+        return {"ok": False, "msg": "La VPN ya tiene demasiados celulares. Quita alguno que no uses."}
+    pp.add(**{"interface": VPN_IF, "public-key": cpub, "allowed-address": _vpn_dot(cip) + "/32", "comment": tag})
+    steps.append("Agregué «" + name + "» con la dirección " + _vpn_dot(cip))
+    fwp = api.path("ip", "firewall", "filter")
+    fw = [dict(r) for r in fwp if r.get("chain") == "input"]
+    first = next((x for x in fw if not str(x.get("comment") or "").startswith("gax-vpn") and x.get("dynamic") not in (True, "true")), None)
+
+    def add_top(body):
+        b2 = dict(body)
+        if first:
+            b2["place-before"] = first[".id"]
+        try:
+            fwp.add(**b2)
+        except Exception:
+            b2.pop("place-before", None)
+            made = fwp.add(**b2)
+            if first and made:
+                try:
+                    tuple(api("/ip/firewall/filter/move", **{"numbers": made, "destination": first[".id"]}))
+                except Exception:
+                    warns.append("Revisa en Winbox (IP > Firewall) que las reglas «gax-vpn» estén arriba de las reglas drop.")
+
+    fu = next((x for x in fw if x.get("comment") == "gax-vpn udp"), None)
+    if fu:
+        if str(fu.get("dst-port")) != str(port) or fu.get("disabled") in (True, "true", "yes"):
+            fwp.update(**{".id": fu[".id"], "dst-port": str(port), "disabled": False})
+    else:
+        add_top({"chain": "input", "action": "accept", "protocol": "udp", "dst-port": str(port), "comment": "gax-vpn udp"})
+        steps.append("Abrí el puerto UDP " + str(port) + " en el firewall")
+    if not any(x.get("comment") == "gax-vpn acceso" for x in fw):
+        add_top({"chain": "input", "action": "accept", "in-interface": VPN_IF, "comment": "gax-vpn acceso"})
+        steps.append("Permití entrar a Gax por la VPN")
+    wport, aport = 80, 8728
+    nstr = _vpn_dot(net["net"]) + "/" + str(net["bits"])
+    try:
+        sp = api.path("ip", "service")
+        got = _vpn_allow_service(sp, "www", nstr)
+        if got:
+            wport = got
+        steps.append("Permití el puerto web de Gax desde la VPN")
+    except Exception:
+        warns.append("No pude revisar IP > Services > www. Revisa que esté activo y que «Available From» incluya " + nstr + ".")
+    if kind == "pc":
+        # la PC se conecta por el API (puerto 8728), no por la web: sin esto la VPN levanta pero Gax no entra
+        try:
+            sp = api.path("ip", "service")
+            got = _vpn_allow_service(sp, "api", nstr)
+            if got:
+                aport = got
+            steps.append("Permití el API de Gax (puerto " + str(aport) + ") desde la VPN")
+        except Exception:
+            warns.append("No pude revisar IP > Services > api. Revisa que esté activo y que «Available From» incluya " + nstr + ".")
+    return {"ok": True, "kind": kind, "name": name, "ip": _vpn_dot(cip), "serverIp": server_ip, "serverPub": server_pub, "endpoint": endpoint, "port": port, "wport": wport, "aport": aport, "steps": steps, "warns": warns}
 
 
 class Api:
@@ -1550,6 +1808,94 @@ class Api:
         finally:
             api.close()
         return {"arp": out}
+
+    def vpn_setup(self, d):
+        d = d if isinstance(d, dict) else {}
+        try:
+            api = connect(load_cfg())
+        except Exception as e:
+            return {"ok": False, "net": True, "msg": "No se pudo conectar al MikroTik: " + why(e)}
+        try:
+            return _vpn_setup(api, d)
+        except Exception as e:
+            return {"ok": False, "msg": "No se pudo crear la VPN: " + str(e)}
+        finally:
+            try:
+                api.close()
+            except Exception:
+                pass
+
+    def vpn_remove(self, d):
+        name = _vpn_name((d or {}).get("name") if isinstance(d, dict) else d, _vpn_kind(d if isinstance(d, dict) else {}))
+        try:
+            api = connect(load_cfg())
+        except Exception as e:
+            return {"ok": True, "msg": " (no pude quitarla del MikroTik: " + why(e) + "; bórrala en Winbox > WireGuard > Peers)"}
+        try:
+            pp = api.path("interface", "wireguard", "peers")
+            for r in [dict(x) for x in pp]:
+                if r.get("comment") == "gax-vpn " + name:
+                    pp.remove(r[".id"])
+            return {"ok": True, "msg": ""}
+        except Exception as e:
+            return {"ok": True, "msg": " (no pude quitarla del MikroTik: " + str(e) + "; bórrala en Winbox > WireGuard > Peers)"}
+        finally:
+            try:
+                api.close()
+            except Exception:
+                pass
+
+    def vpn_test(self, d):
+        d = d if isinstance(d, dict) else {"name": d}
+        kind = _vpn_kind(d)
+        name = _vpn_name(d.get("name"), kind)
+        who = "tu PC" if kind == "pc" else "tu celular"
+        try:
+            api = connect(load_cfg())
+        except Exception as e:
+            return {"ok": False, "msg": "No se pudo conectar al MikroTik: " + why(e)}
+        try:
+            found = False
+            for r in api.path("interface", "wireguard", "peers"):
+                if r.get("comment") == "gax-vpn " + name:
+                    found = True
+                    hs = r.get("last-handshake")
+                    if hs:
+                        return {"ok": True, "msg": "El MikroTik ya ve " + who + " conectada por la VPN (último contacto hace " + str(hs) + ")."}
+                    break
+            if not found:
+                return {"ok": False, "msg": "No encuentro la VPN «" + name + "» en el MikroTik. Créala otra vez."}
+            return {"ok": False, "msg": "El MikroTik todavía no ve " + who + ". Abre WireGuard, activa el túnel y espera unos segundos; luego prueba otra vez."}
+        except Exception as e:
+            return {"ok": False, "msg": "No se pudo revisar: " + str(e)}
+        finally:
+            try:
+                api.close()
+            except Exception:
+                pass
+
+    def vpn_save(self, d):
+        """Guarda SIEMPRE el .conf de WireGuard en la carpeta Descargas de la PC (y la muestra en el Explorador)."""
+        d = d if isinstance(d, dict) else {}
+        conf = str(d.get("conf") or "")
+        if "[Interface]" not in conf or "[Peer]" not in conf:
+            return {"ok": False, "msg": "No hay configuración para guardar."}
+        try:
+            folder = _downloads_dir()
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, _vpn_file(_vpn_name(d.get("name"), _vpn_kind(d))))
+            with open(path, "w", encoding="utf-8", newline="\r\n") as f:  # CRLF: abre bien en el Bloc de notas
+                f.write(conf.replace("\r\n", "\n"))
+            if not os.path.isfile(path) or os.path.getsize(path) < 40:
+                return {"ok": False, "msg": "El archivo no quedó bien guardado en Descargas."}
+        except Exception as e:
+            return {"ok": False, "msg": "No pude guardar el archivo en Descargas: " + str(e)}
+        try:
+            if os.name == "nt":
+                subprocess.Popen(["explorer", "/select," + path], creationflags=0x08000000)
+        except Exception:
+            pass
+        return {"ok": True, "path": path, "dir": folder, "file": os.path.basename(path)}
 
     def router_queues(self):
         try:

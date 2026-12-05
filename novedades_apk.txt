@@ -1,4 +1,3 @@
-Al crear la VPN, Gax guarda solo el archivo .conf en Descargas y abre WireGuard, sin tocar nada más.
-Si no se puede guardar, la pantalla te dice el motivo exacto y te deja usar «Otras formas» (QR o datos a mano).
-El archivo de la VPN ya no se crea en el MikroTik (Winbox > Files).
-La VPN es de un solo toque: «Crear VPN». La dirección del MikroTik solo se pide si Gax no la encuentra.
+Pantalla de la VPN rehecha: un solo botón «Crear VPN», con mucho menos texto.
+Al terminar, un botón guarda el archivo .conf en Descargas y abre WireGuard.
+Los pasos para WireGuard son solo 3 y cortos; QR, «Copiar todo» y «A mano» quedan en «Otras formas».

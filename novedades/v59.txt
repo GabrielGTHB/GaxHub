@@ -1,0 +1,5 @@
+La VPN ahora se crea también para tu PC (WireGuard para Windows), no solo para el celular: eliges «Esta PC» o «Celular».
+Gax siempre deja el archivo .conf listo en la carpeta Descargas y, si no puede, lo descarga por el navegador.
+La VPN de la PC también abre el API del MikroTik (puerto 8728) por la VPN, para que Gax pueda entrar desde afuera.
+Pantalla de VPN rehecha: pasos claros, estado del archivo .conf y lista de VPN creadas con «Abrir» y «Quitar».
+Las pantallas nuevas ya llegan a todas las PCs, aunque tengan un Gax.exe viejo. Para crear la VPN en la PC descarga Gax.exe versión 51.

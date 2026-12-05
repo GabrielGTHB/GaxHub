@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=53;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=59;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -528,6 +528,10 @@ if(u==='api/router/ppp'){if(typeof a.router_ppp==='function')return a.router_ppp
 if(u==='api/router/ppp_profiles'){if(typeof a.router_ppp_profiles!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.router_ppp_profiles()}
 if(u==='api/router/ppp_add'){if(typeof a.router_ppp_add!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.router_ppp_add(body)}
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
+if(u==='api/vpn/setup')return typeof a.vpn_setup==='function'?a.vpn_setup(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
+if(u==='api/vpn/remove')return typeof a.vpn_remove==='function'?a.vpn_remove(body):{ok:true,msg:''};
+if(u==='api/vpn/test')return typeof a.vpn_test==='function'?a.vpn_test(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
+if(u==='api/vpn/save')return typeof a.vpn_save==='function'?a.vpn_save(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
 if(u==='api/update/status')return typeof a.update_status==='function'?a.update_status():{ok:false};
@@ -707,7 +711,7 @@ input.mask{-webkit-text-security:disc}#f-sbox{display:grid;gap:8px;margin-top:6p
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
 <button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
+<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -2377,5 +2381,218 @@ snapBefore();clients=clients.filter(function(x){return x.id!==id});if(window.rsF
 BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik: ni queues ni usuarios PPP.',cls:'r-cut',ok:function(n){return 'Quitar '+n+' cliente'+(n==1?'':'s')},all:function(c){return true},pre:function(c){return false},flag:function(c){return null}};
 </script>
 <style id="v48">.acts .cl-free{padding:0 12px;font-size:13px}@media (max-width:380px){.acts .cl-free{padding:0 9px;font-size:12px}}</style>
+
+<dialog id="vpd"><h2>VPN WireGuard</h2>
+<div class="wzs" id="vp1">
+<p class="wzp">Con la VPN usas Gax y tu MikroTik desde cualquier lugar. Gax la prepara sola y <b>siempre te deja el archivo .conf</b> listo para WireGuard.</p>
+<div class="vpk" role="radiogroup" aria-label="¿Para qué equipo?">
+<button type="button" id="vk-pc" class="on" role="radio" aria-checked="true" onclick="vpKind('pc')"><b>💻 Esta PC</b><small>Windows con WireGuard</small></button>
+<button type="button" id="vk-cel" role="radio" aria-checked="false" onclick="vpKind('celular')"><b>📱 Celular</b><small>Con código QR</small></button>
+</div>
+<div class="wzf"><label for="vp-n">Nombre</label><input id="vp-n" value="mi-pc" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"><small>Solo para reconocerlo. Si ya existe uno con ese nombre, se reemplaza.</small></div>
+<div class="wzf" id="vp-hw" hidden><label for="vp-h">Dirección de tu MikroTik desde internet</label><input id="vp-h" placeholder="abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false"><small>La misma que escribes en Winbox cuando estás afuera.</small></div>
+<p class="note bad" id="vp-e"></p>
+<div id="vp-up" class="vpup" hidden><span>Esta PC tiene un Gax.exe viejo y no puede crear la VPN.</span><button class="sm" type="button" onclick="vpUpd()">Descargar programa nuevo</button></div>
+<div id="vp-l"></div>
+<div class="foot"><button type="button" onclick="$('vpd').close()">Cerrar</button><button class="pri" type="button" id="vp-go" onclick="vpGo()">Crear VPN y guardar .conf</button></div></div>
+<div class="wzs" id="vp2" hidden><div class="wzsp"></div><p class="wzp" id="vp-s" style="text-align:center">Preparando…</p></div>
+<div class="wzs" id="vp3" hidden>
+<div class="wzok">✓</div><p class="wzp" style="text-align:center"><b id="vp-ttl">¡VPN lista!</b></p>
+<div class="vpfile" id="vp-fb"><div><b id="vp-fn">gax.conf</b><small id="vp-fs">Guardando…</small></div><button class="sm" type="button" onclick="vpFile(true)">Guardar de nuevo</button></div>
+<ol class="vpst" id="vp-st"></ol>
+<div id="vp-qr" class="vpq" hidden></div>
+<div id="vp-w"></div>
+<p class="note" id="vp-t" aria-live="polite"></p>
+<details class="vpo"><summary>Más opciones</summary>
+<div class="vpb"><button class="sm" type="button" onclick="vpCopy(VP&&VP.conf,this)">Copiar todo el .conf</button><button class="sm" type="button" onclick="vpTog('vp-qr')">Código QR</button><button class="sm" type="button" onclick="vpTog('vp-f')">Datos a mano</button></div>
+<div id="vp-f" class="vpf" hidden></div>
+</details>
+<div class="foot"><button type="button" onclick="vpOpen()">Otra VPN</button><button class="pri" type="button" onclick="vpTest()">Probar VPN</button></div></div>
+</dialog>
+<style id="v59">
+#vpd .vpb{display:flex;flex-wrap:wrap;gap:8px}
+#vpd .vpq{display:grid;gap:8px;justify-items:center}
+#vpd .vpq svg{display:block;width:min(70vw,260px);height:auto;border-radius:12px;background:#fff}
+#vpd .vpq small{color:var(--m);font-size:12.5px;text-align:center}
+#vpd .vpf{display:grid;gap:8px}
+#vpd .vpf[hidden],#vpd .vpq[hidden]{display:none}
+#vpd .vpf>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:9px 12px;border:1px solid var(--b);border-radius:12px}
+#vpd .vpf b{grid-column:1/-1;font-size:12.5px;color:var(--m)}
+#vpd .vpf code{font-size:12.5px;overflow-wrap:anywhere}
+#vpd details.vpo{border:1px solid var(--b);border-radius:14px;padding:0 14px}
+#vpd details.vpo summary{display:flex;align-items:center;min-height:46px;font-weight:700;cursor:pointer}
+#vpd details.vpo[open]{display:grid;gap:12px;padding-bottom:14px}
+#vpd .vpr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--b)}
+#vpd .vpr>span:first-child{min-width:0;overflow-wrap:anywhere;font-weight:600}
+#vpd [hidden]{display:none!important}
+#vpd .note:empty{display:none}
+
+#vpd .vpk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vpd .vpk button{display:grid;gap:2px;justify-items:start;text-align:left;padding:12px 14px;border:2px solid var(--b);border-radius:14px;background:var(--s);color:var(--t);cursor:pointer;font:inherit}
+#vpd .vpk button b{font-size:15px}
+#vpd .vpk button small{color:var(--m);font-size:12.5px}
+#vpd .vpk button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,var(--s))}
+#vpd .vpk button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#vpd .vpfile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--b);border-radius:14px;background:var(--s2)}
+#vpd .vpfile>div{display:grid;gap:2px;min-width:0}
+#vpd .vpfile b{overflow-wrap:anywhere}
+#vpd .vpfile small{color:var(--m);font-size:12.5px;overflow-wrap:anywhere}
+#vpd .vpfile.ok{border-color:var(--ok)}
+#vpd .vpfile.bad{border-color:var(--bd)}
+#vpd .vpst{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.45}
+#vpd .vpst code{font-size:12.5px;overflow-wrap:anywhere;background:var(--s2);padding:1px 6px;border-radius:6px}
+#vpd .vpup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;font-size:13.5px}
+#vpd .vpr small{display:block;color:var(--m);font-weight:400;font-size:12px}
+#vpd .vpb{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<script>
+var GAXWG=(function(){
+var gf=function(init){var i,r=new Float64Array(16);if(init)for(i=0;i<init.length;i++)r[i]=init[i];return r};
+var C121665=gf([0xdb41,1]);
+function car(o){var i,v,c=1;for(i=0;i<16;i++){v=o[i]+c+65535;c=Math.floor(v/65536);o[i]=v-c*65536}o[0]+=c-1+37*(c-1)}
+function sel(p,q,b){var t,c=~(b-1);for(var i=0;i<16;i++){t=c&(p[i]^q[i]);p[i]^=t;q[i]^=t}}
+function pack(o,n){var i,j,b,m=gf(),t=gf();for(i=0;i<16;i++)t[i]=n[i];car(t);car(t);car(t);
+for(j=0;j<2;j++){m[0]=t[0]-0xffed;for(i=1;i<15;i++){m[i]=t[i]-0xffff-((m[i-1]>>16)&1);m[i-1]&=0xffff}m[15]=t[15]-0x7fff-((m[14]>>16)&1);b=(m[15]>>16)&1;m[14]&=0xffff;sel(t,m,1-b)}
+for(i=0;i<16;i++){o[2*i]=t[i]&0xff;o[2*i+1]=t[i]>>8}}
+function unpack(o,n){for(var i=0;i<16;i++)o[i]=n[2*i]+(n[2*i+1]<<8);o[15]&=0x7fff}
+function A(o,a,b){for(var i=0;i<16;i++)o[i]=a[i]+b[i]}
+function Z(o,a,b){for(var i=0;i<16;i++)o[i]=a[i]-b[i]}
+function M(o,a,b){var i,j,t=new Float64Array(31);for(i=0;i<16;i++)for(j=0;j<16;j++)t[i+j]+=a[i]*b[j];for(i=0;i<15;i++)t[i]+=38*t[i+16];for(i=0;i<16;i++)o[i]=t[i];car(o);car(o)}
+function S(o,a){M(o,a,a)}
+function inv(o,i){var c=gf(),a;for(a=0;a<16;a++)c[a]=i[a];for(a=253;a>=0;a--){S(c,c);if(a!==2&&a!==4)M(c,c,i)}for(a=0;a<16;a++)o[a]=c[a]}
+function mult(n,p){var z=new Uint8Array(32),x=new Float64Array(80),r,i,a=gf(),b=gf(),c=gf(),d=gf(),e=gf(),f=gf();
+for(i=0;i<31;i++)z[i]=n[i];z[31]=(n[31]&127)|64;z[0]&=248;unpack(x,p);
+for(i=0;i<16;i++){b[i]=x[i];d[i]=a[i]=c[i]=0}a[0]=d[0]=1;
+for(i=254;i>=0;--i){r=(z[i>>>3]>>>(i&7))&1;sel(a,b,r);sel(c,d,r);A(e,a,c);Z(a,a,c);A(c,b,d);Z(b,b,d);S(d,e);S(f,a);M(a,c,a);M(c,b,e);A(e,a,c);Z(a,a,c);S(b,a);Z(c,d,f);M(a,c,C121665);A(a,a,d);M(c,c,a);M(a,d,f);M(d,b,x);S(b,e);sel(a,b,r);sel(c,d,r)}
+for(i=0;i<16;i++){x[i+16]=a[i];x[i+32]=c[i];x[i+48]=b[i];x[i+64]=d[i]}
+var x32=x.subarray(32),x16=x.subarray(16);inv(x32,x32);M(x16,x16,x32);var q=new Uint8Array(32);pack(q,x16);return q}
+function b64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+function rnd(n){var u=new Uint8Array(n);if(!(window.crypto&&crypto.getRandomValues))throw new Error('este celular no puede generar llaves seguras');crypto.getRandomValues(u);return u}
+function keypair(seed){var k=seed||rnd(32);k[0]&=248;k[31]=(k[31]&127)|64;var base=new Uint8Array(32);base[0]=9;return {priv:b64(k),pub:b64(mult(k,base))}}
+return {keypair:keypair,mult:mult,b64:b64}
+})();
+
+var GAXQR=(function(){
+var ECC=[[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28],[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26]];
+var BLK=[[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8],[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16]];
+var FMT=[1,0];
+function raw(v){var r=(16*v+128)*v+64;if(v>=2){var n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r}
+function cap(v,e){return Math.floor(raw(v)/8)-ECC[e][v]*BLK[e][v]}
+function gmul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z}
+function rsDiv(deg){var r=[],i,j,root=1;for(i=0;i<deg-1;i++)r.push(0);r.push(1);for(i=0;i<deg;i++){for(j=0;j<r.length;j++){r[j]=gmul(r[j],root);if(j+1<r.length)r[j]^=r[j+1]}root=gmul(root,2)}return r}
+function rsRem(data,div){var r=div.map(function(){return 0});data.forEach(function(b){var f=b^r.shift();r.push(0);div.forEach(function(c,i){r[i]^=gmul(c,f)})});return r}
+function addEcc(data,v,e){var nb=BLK[e][v],eb=ECC[e][v],rw=Math.floor(raw(v)/8),nsb=nb-rw%nb,sbl=Math.floor(rw/nb),div=rsDiv(eb),blocks=[],k=0,i,out=[];
+for(i=0;i<nb;i++){var dl=sbl-eb+(i<nsb?0:1),dat=data.slice(k,k+dl);k+=dl;var ec=rsRem(dat,div);if(i<nsb)dat.push(0);blocks.push(dat.concat(ec))}
+for(i=0;i<blocks[0].length;i++)blocks.forEach(function(b,j){if(i!==sbl-eb||j>=nsb)out.push(b[i])});return out}
+function bytesOf(s){return Array.prototype.slice.call(new TextEncoder().encode(s))}
+function grid(n,v){var g=[];for(var y=0;y<n;y++)g.push(new Array(n).fill(v));return g}
+function build(v,e,cw){
+var size=v*4+17,m=grid(size,false),f=grid(size,false),i,j;
+function set(x,y,d){m[y][x]=!!d;f[y][x]=true}
+for(i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+function finder(x,y){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var d=Math.max(Math.abs(dx),Math.abs(dy)),xx=x+dx,yy=y+dy;if(xx>=0&&xx<size&&yy>=0&&yy<size)set(xx,yy,d!==2&&d!==4)}}
+finder(3,3);finder(size-4,3);finder(3,size-4);
+function align(x,y){for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+var pos=[];if(v>1){var na=Math.floor(v/7)+2,st=v===32?26:Math.ceil((v*4+4)/(na*2-2))*2;pos=[6];for(var p=size-7;pos.length<na;p-=st)pos.splice(1,0,p);
+for(i=0;i<na;i++)for(j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;align(pos[i],pos[j])}}
+function fmt(mask){var d=(FMT[e]<<3)|mask,r=d,k;for(k=0;k<10;k++)r=(r<<1)^((r>>>9)*0x537);var bits=((d<<10)|r)^0x5412;function bt(n){return((bits>>>n)&1)!==0}
+for(k=0;k<=5;k++)set(8,k,bt(k));set(8,7,bt(6));set(8,8,bt(7));set(7,8,bt(8));for(k=9;k<15;k++)set(14-k,8,bt(k));
+for(k=0;k<8;k++)set(size-1-k,8,bt(k));for(k=8;k<15;k++)set(8,size-15+k,bt(k));set(8,size-8,true)}
+fmt(0);
+if(v>=7){var r=v,k2;for(k2=0;k2<12;k2++)r=(r<<1)^((r>>>11)*0x1F25);var vb=(v<<12)|r;for(k2=0;k2<18;k2++){var c=((vb>>>k2)&1)!==0,a=size-11+k2%3,b=Math.floor(k2/3);set(a,b,c);set(b,a,c)}}
+var idx=0;for(var right=size-1;right>=1;right-=2){if(right===6)right=5;for(var vert=0;vert<size;vert++)for(var jj=0;jj<2;jj++){var x=right-jj,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(!f[y][x]&&idx<cw.length*8){m[y][x]=((cw[idx>>>3]>>>(7-(idx&7)))&1)!==0;idx++}}}
+function mask(k){for(var y=0;y<size;y++)for(var x=0;x<size;x++){var inv;switch(k){case 0:inv=(x+y)%2===0;break;case 1:inv=y%2===0;break;case 2:inv=x%3===0;break;case 3:inv=(x+y)%3===0;break;case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;case 5:inv=x*y%2+x*y%3===0;break;case 6:inv=(x*y%2+x*y%3)%2===0;break;default:inv=((x+y)%2+x*y%3)%2===0}if(!f[y][x]&&inv)m[y][x]=!m[y][x]}}
+function pen(){var P=0,x,y,s,re;function runs(line){var c=1,t=0;for(var q=1;q<line.length;q++){if(line[q]===line[q-1]){c++}else{if(c>=5)t+=3+c-5;c=1}}if(c>=5)t+=3+c-5;return t}
+for(y=0;y<size;y++){P+=runs(m[y]);s=m[y].map(function(b){return b?'1':'0'}).join('');P+=40*((s.match(/(?=10111010000)/g)||[]).length+(s.match(/(?=00001011101)/g)||[]).length)}
+for(x=0;x<size;x++){var col=[];for(y=0;y<size;y++)col.push(m[y][x]);P+=runs(col);s=col.map(function(b){return b?'1':'0'}).join('');P+=40*((s.match(/(?=10111010000)/g)||[]).length+(s.match(/(?=00001011101)/g)||[]).length)}
+for(y=0;y<size-1;y++)for(x=0;x<size-1;x++){var q=m[y][x];if(q===m[y][x+1]&&q===m[y+1][x]&&q===m[y+1][x+1])P+=3}
+var dark=0;for(y=0;y<size;y++)for(x=0;x<size;x++)if(m[y][x])dark++;var tot=size*size;P+=(Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;return P}
+var best=0,bp=1e9;for(var k=0;k<8;k++){mask(k);fmt(k);var pp=pen();if(pp<bp){bp=pp;best=k}mask(k)}
+mask(best);fmt(best);return m}
+function make(text,e){e=e||0;var data=bytesOf(text),v,n=data.length;
+for(v=1;v<=20;v++){var cc=v<=9?8:16;if(Math.ceil((4+cc+8*n)/8)<=cap(v,e))break}
+if(v>20)return null;
+var cc2=v<=9?8:16,bits=[];function put(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1)}
+put(4,4);put(n,cc2);data.forEach(function(b){put(b,8)});
+var cb=cap(v,e)*8;put(0,Math.min(4,cb-bits.length));while(bits.length%8)bits.push(0);
+var cw=[];for(var i=0;i<bits.length;i+=8){var byte=0;for(var j=0;j<8;j++)byte=(byte<<1)|bits[i+j];cw.push(byte)}
+for(var pad=0xEC;cw.length<cap(v,e);pad^=0xEC^0x11)cw.push(pad);
+return build(v,e,addEcc(cw,v,e))}
+function svg(text,e){var m=make(text,e);if(!m)return '';var n=m.length,q=4,d='';
+for(var y=0;y<n;y++){var x=0;while(x<n){if(m[y][x]){var s=x;while(x<n&&m[y][x])x++;d+='M'+(s+q)+','+(y+q)+'h'+(x-s)+'v1h-'+(x-s)+'z'}else x++}}
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
+return {make:make,svg:svg,cap:cap}
+})();
+window.GAX_QR=function(t){return GAXQR.svg(t,0)};
+let VP=null,VK='pc';
+function vpShow(n){for(let i=1;i<=3;i++){const e=$('vp'+i);if(e)e.hidden=i!==n}}
+function vpHost(){const w=$('vp-hw');if(w)w.hidden=false}
+function vpSaved(){try{const a=JSON.parse(localStorage.getItem('gax.vpn')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function vpPut(a){try{localStorage.setItem('gax.vpn',JSON.stringify(a))}catch(e){}}
+function vpNm(s,k){return String(s||'').replace(/[^A-Za-z0-9 _.\-]/g,'').trim().slice(0,24)||(k==='pc'?'mi-pc':'celular')}
+function vpFn(n){return ('gax-'+String(n).replace(/[^A-Za-z0-9_.-]+/g,'-')).slice(0,15).replace(/[-.]+$/,'')+'.conf'}
+function vpConf(r){return '[Interface]\nPrivateKey = '+r.priv+'\nAddress = '+r.ip+'/32\n\n[Peer]\nPublicKey = '+r.serverPub+'\nEndpoint = '+r.endpoint+':'+r.port+'\nAllowedIPs = '+r.serverIp+'/32\nPersistentKeepalive = 25\n'}
+function vpPost(u,o){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o||{})}).then(r=>r.json())}
+function vpOld(m){return /Falta actualizar el programa|actualiza el programa|metodo desconocido/i.test(String(m||''))}
+function vpUpd(){vpPost('api/open_release',{}).catch(()=>{})}
+function vpKind(k){VK=k==='celular'?'celular':'pc';const a=$('vk-pc'),c=$('vk-cel');a.classList.toggle('on',VK==='pc');c.classList.toggle('on',VK==='celular');a.setAttribute('aria-checked',VK==='pc');c.setAttribute('aria-checked',VK==='celular');
+const n=$('vp-n');if(n.value==='mi-pc'||n.value==='celular'||!n.value.trim())n.value=VK==='pc'?'mi-pc':'celular'}
+function vpOpen(){$('vp-e').textContent='';$('vp-up').hidden=true;vpShow(1);vpList();if(!$('vpd').open)$('vpd').showModal()}
+function vpList(){const a=vpSaved(),b=$('vp-l');b.textContent='';if(!a.length)return;
+const z=a[a.length-1];if(z&&z.endpoint&&!$('vp-h').value)$('vp-h').value=z.endpoint;
+const h=document.createElement('p');h.className='wzp';h.innerHTML='<b>VPN ya creadas</b>';b.appendChild(h);
+a.forEach(x=>{const r=document.createElement('div');r.className='vpr';const s=document.createElement('span');s.textContent=(x.kind==='celular'?'📱 ':'💻 ')+x.name;const sm=document.createElement('small');sm.textContent=x.ip;s.appendChild(sm);r.appendChild(s);
+const g=document.createElement('span');g.className='vpb';
+const v=document.createElement('button');v.type='button';v.className='sm';v.textContent='Abrir';v.onclick=()=>vpDone(x,[]);
+const q=document.createElement('button');q.type='button';q.className='sm';q.textContent='Quitar';q.onclick=()=>vpDel(x.name,x.kind);
+g.appendChild(v);g.appendChild(q);r.appendChild(g);b.appendChild(r)})}
+function vpDel(n,k){if(!confirm('¿Quitar la VPN «'+n+'»? Ese equipo dejará de poder conectarse por la VPN.'))return;
+const fin=()=>{vpPut(vpSaved().filter(x=>x.name!==n));vpList()};
+vpPost('api/vpn/remove',{name:n,kind:k}).then(d=>{if(d&&d.msg)alert('Se quitó de Gax'+d.msg);fin()}).catch(fin)}
+function vpGo(){const k=VK,n=vpNm($('vp-n').value,k),h=$('vp-h').value.trim();$('vp-e').textContent='';$('vp-up').hidden=true;vpShow(2);$('vp-s').textContent='Preparando la VPN en tu MikroTik…';
+let kp;try{kp=GAXWG.keypair()}catch(e){vpShow(1);$('vp-e').textContent='No se pudo preparar la llave de seguridad en esta ventana.';return}
+vpPost('api/vpn/setup',{name:n,kind:k,endpoint:h,port:'',clientPub:kp.pub}).then(d=>{
+if(!d||!d.ok){vpShow(1);if(d&&d.need==='endpoint'){vpHost();$('vp-h').focus()}
+$('vp-e').textContent=(d&&d.msg)||'No se pudo crear la VPN.';if(d&&vpOld(d.msg)){$('vp-e').textContent='';$('vp-up').hidden=false}return}
+const rec={kind:k,name:d.name||n,ip:d.ip,serverIp:d.serverIp,serverPub:d.serverPub,endpoint:d.endpoint,port:d.port,aport:d.aport||8728,priv:kp.priv,at:Date.now()};rec.conf=vpConf(rec);
+vpPut(vpSaved().filter(x=>x.name!==rec.name).concat([rec]));vpDone(rec,d.warns||[],true);vpList()}).catch(e=>{vpShow(1);$('vp-e').textContent=(e&&e.message)||'No se pudo crear la VPN. Revisa la conexión con tu MikroTik.';if(vpOld(e&&e.message)){$('vp-e').textContent='';$('vp-up').hidden=false}})}
+function vpRow(k,v){const d=document.createElement('div'),b=document.createElement('b'),c=document.createElement('code'),x=document.createElement('button');
+b.textContent=k;c.textContent=v;x.type='button';x.className='sm';x.textContent='Copiar';x.onclick=()=>vpCopy(v,x);d.appendChild(b);d.appendChild(c);d.appendChild(x);return d}
+function vpDone(d,warns,auto){VP=d;const pc=d.kind!=='celular',nm=vpFn(d.name);
+$('vp-ttl').textContent=pc?'¡VPN de tu PC lista!':'¡VPN del celular lista!';$('vp-fn').textContent=nm;
+const fb=$('vp-fb');fb.className='vpfile';$('vp-fs').textContent='Guardando…';
+const st=$('vp-st');st.textContent='';
+const li=h=>{const e=document.createElement('li');e.innerHTML=h;st.appendChild(e)};
+if(pc){li('Instala <b>WireGuard para Windows</b> (gratis, en wireguard.com/install) y ábrelo.');li('Toca <b>Importar túnel(es) desde archivo</b> y elige <code></code>.');li('Pulsa <b>Activar</b> y luego <b>Probar VPN</b> aquí abajo.');li('Para que Gax entre por la VPN, en <b>Ajustes</b> cambia la IP del MikroTik por <code></code> mientras estés afuera.');
+const c=st.querySelectorAll('code');c[0].textContent=nm;c[1].textContent=d.serverIp}
+else{li('En el celular instala <b>WireGuard</b> (Play Store, gratis) y ábrelo.');li('Toca <b>+</b> › <b>Escanear desde código QR</b> y apunta a esta pantalla.');li('Activa el interruptor del túnel y toca <b>Probar VPN</b>.')}
+const q=$('vp-qr');q.textContent='';let sv='';try{sv=window.GAX_QR?window.GAX_QR(d.conf):''}catch(e){}
+if(sv){const w=document.createElement('div');w.innerHTML=sv;q.appendChild(w.firstChild);const s=document.createElement('small');s.textContent='Escanéalo con la app WireGuard del celular.';q.appendChild(s)}
+else{const s=document.createElement('small');s.textContent='No se pudo armar el código QR. Usa el archivo .conf.';q.appendChild(s)}
+q.hidden=pc;
+const f=$('vp-f');f.textContent='';
+const p0=document.createElement('p');p0.className='wzp';p0.textContent='En WireGuard elige «Añadir túnel vacío» (o + › Crear desde cero) y copia cada dato en su casilla:';f.appendChild(p0);
+[['Clave privada',d.priv],['Direcciones',d.ip+'/32'],['Clave pública (del MikroTik)',d.serverPub],['Endpoint',d.endpoint+':'+d.port],['IPs permitidas',d.serverIp+'/32'],['Keepalive persistente','25']].forEach(a=>{if(a[1])f.appendChild(vpRow(a[0],a[1]))});
+f.hidden=true;
+const w=$('vp-w');w.textContent='';(warns||[]).forEach(t=>{const p=document.createElement('p');p.className='note bad';p.textContent='⚠ '+t;w.appendChild(p)});
+$('vp-t').textContent='';$('vp-t').className='note';vpShow(3);if(!$('vpd').open)$('vpd').showModal();
+if(auto)vpFile();else{fb.className='vpfile';$('vp-fs').textContent='Toca «Guardar de nuevo» para volver a crear el archivo en Descargas.'}}
+function vpTog(id){const e=$(id);e.hidden=!e.hidden}
+function vpCopy(t,b){if(!t)return;const ok=()=>{if(b){const o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent='¡Copiado!';setTimeout(()=>{b.textContent=o},1500)}};
+const old=()=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;left:-999px;top:0';$('vpd').appendChild(x);x.focus();x.select();try{document.execCommand('copy')&&ok()}catch(e){}x.remove()};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(old);else old()}
+function vpBlob(nm,conf){try{const b=new Blob([conf],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+function vpFile(){if(!VP)return;const nm=vpFn(VP.name),fb=$('vp-fb'),fs=$('vp-fs');
+const good=m=>{fb.className='vpfile ok';fs.textContent=m};
+const bad=(m)=>{fb.className='vpfile bad';fs.textContent=m};
+vpPost('api/vpn/save',{name:VP.name,kind:VP.kind,conf:VP.conf}).then(d=>{
+if(d&&d.ok){good('✔ Guardado en tu carpeta Descargas ('+(d.dir||'Descargas')+'). Es secreto: trae tu clave privada, bórralo después de importarlo.');return}
+throw new Error((d&&d.msg)||'No se pudo guardar')}).catch(e=>{
+// respaldo: descarga por el navegador (funciona aunque Gax.exe sea viejo)
+if(vpBlob(nm,VP.conf))good('✔ Descargado por el navegador: búscalo en Descargas como «'+nm+'».');
+else{bad('No pude crear el archivo ('+((e&&e.message)||'error')+'). Abre «Más opciones» › «Copiar todo el .conf» y guárdalo como '+nm+'.');const d=$('vpd').querySelector('details.vpo');if(d)d.open=true}})}
+function vpTest(){const t=$('vp-t');t.className='note';t.textContent='Probando…';
+vpPost('api/vpn/test',{name:VP?VP.name:'',kind:VP?VP.kind:'pc'}).then(d=>{t.textContent=(d.ok?'✔ ':'✘ ')+d.msg;t.className='note'+(d.ok?'':' bad')}).catch(e=>{t.className='note bad';t.textContent='✘ '+((e&&e.message)||'No se pudo probar.')})}
+</script>
 </body>
 </html>
