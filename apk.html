@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=62;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=63;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -483,13 +483,23 @@ dialog{max-width:100vw}
 .ib{width:28px;height:28px}
 .acts{gap:2px}
 }
-/* v18: ventana de version nueva */
-#ud .ver{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:-6px 0 14px;font-size:13.5px;color:var(--m)}
-#ud .ver b{font-size:15px;color:var(--a)}
-#ud .nw{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-height:min(46vh,320px);overflow:auto}
-#ud .nw li{position:relative;padding-left:18px;font-size:14px;line-height:1.45}
-#ud .nw li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--a)}
+/* v63: ventana de version nueva rediseñada */
+#ud{padding:0;overflow:hidden;max-height:min(90dvh,760px);flex-direction:column;--k:var(--a);width:min(520px,calc(100% - 24px))}
+#ud[open]{display:flex}
+#ud .ver{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--m)}
+#ud .ver b{font-size:13px;font-weight:800;padding:3px 11px;border-radius:99px;background:color-mix(in srgb,var(--a) 16%,var(--s));color:var(--a)}
+#ud .ver span:empty{display:none}
+#ud .gd-b{gap:10px;padding-top:6px}
+#ud .nw{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:min(40vh,300px);overflow:auto}
+#ud .nw li{position:relative;padding:11px 14px 11px 46px;font-size:14px;line-height:1.45;border:1px solid var(--b);border-radius:14px;background:var(--s2)}
+#ud .nw li::before{content:"✓";position:absolute;left:13px;top:11px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:color-mix(in srgb,var(--a) 18%,var(--s));color:var(--a)}
+#ud .note{margin:2px 2px 0}
 #ud .note:empty{display:none}
+#ud .pbar{height:10px;margin:6px 0 2px}
+#ud .foot{margin:0;padding:14px 24px 18px;border-top:1px solid var(--b);background:var(--s);flex-wrap:wrap;align-items:center}
+#ud .foot .pri{min-width:150px;font-weight:800}
+#ud .foot button[disabled]{opacity:.5;cursor:not-allowed}
+@media (max-width:700px){#ud{max-height:92dvh;border-radius:26px 26px 0 0;width:100%}#ud .foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}#ud .foot button{flex:1}}
 /* v21 rendimiento (celular): menos trabajo por fotograma */
 dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,20,25,.55)}
 @keyframes fdown{from{opacity:0;transform:var(--adn,translateY(-18px))}}
@@ -542,7 +552,8 @@ var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(functi
 return of(urlOf(t)+path,{method:opt.method||'GET',headers:hdr(c),body:opt.body,signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}
 if(!r.ok){throw new Error(r.status===401?'usuario o clave incorrectos':r.status===404?'este MikroTik no tiene REST (necesita RouterOS 7.1 o mayor)':r.status===403?'el usuario no tiene permiso para esto (agrégale policy: read, write y api/rest-api)':((j&&(j.detail||j.message))||('HTTP '+r.status)))}return j})},function(e){clearTimeout(tm);
 var er=new Error('net');er.net=true;er.abort=!!(e&&e.name==='AbortError');throw er})}
-function netMsg(c,ts,e){var p=+c.port;
+function netMsg(c,ts,e){var m=netMsg0(c,ts,e);if(ts.length<2){try{var a=vSaved(),l=a[a.length-1];if(l&&l.serverIp)m+=' Si usas la VPN, activa el túnel en WireGuard y escribe la IP de la VPN ('+l.serverIp+') en vez de la de casa.'}catch(x){}}return m}
+function netMsg0(c,ts,e){var p=+c.port;
 if(ts.length>1)return 'no se pudo llegar al MikroTik ni en casa ni desde lejos. Revisa que tengas internet, que la dirección de «Conexión desde lejos» (Ajustes) esté bien y que tu VPN o el puerto estén activos.'+(vPrivate(cleanHost(c.host2).host)?' Si usas la VPN, abre la app WireGuard y activa el túnel «Gax».':'');
 return e&&e.abort?'el MikroTik no responde. Revisa la IP y que el celular esté en la misma red o VPN. Si estás fuera de casa, agrega la «Conexión desde lejos» en Ajustes.':
 ((p===8728||p===8729)?'el celular usa el puerto web (80), no el '+p+' (ese es solo para la PC). Cámbialo a 80 en Ajustes.':
@@ -665,7 +676,10 @@ return rest(c,'/system/script',{method:'PUT',body:JSON.stringify({name:'gax-pref
 'GET sync':function(){if(cfg().sync===false){var o=SY.snap();o.ok=true;o.off=true;return J(o)}return SY.sync().then(function(o){return J(o)})},
 'PUT clients':function(b){var a=JSON.parse(b||'[]');if(!Array.isArray(a))return J({error:'formato invalido'});SY.put(a.filter(function(x){return x&&x.id!=null}));kick();return J({ok:true})},
 'GET config':function(){var c=cfg();return J({host:c.host,port:c.port,user:c.user,has_pass:!!c.pass,has_panel_pass:true,configured:L('isp.cfg',null)!==null,repo:c.repo||'',lan:'',host2:c.host2||'',port2:c.port2||80,net:NET.last,sync:c.sync!==false})},
-'POST check':function(b){var d=JSON.parse(b||'{}'),c=cfg();c.solo=true;c.host=String(d.host||c.host).trim();c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');if(!c.port||+c.port===8728||+c.port===8729)c.port=80;
+'POST check':function(b){var d=JSON.parse(b||'{}'),sv=cfg(),c=cfg(),typed=String(d.host||sv.host).trim(),vs=[];try{vs=vSaved()}catch(x){}
+var lv=vs.length?vs[vs.length-1]:null,h2=String(c.host2||'').trim(),fromVpn=false;
+if(!h2&&lv&&lv.serverIp&&typed!==lv.serverIp){c.host2=lv.serverIp;c.port2=80;h2=c.host2;fromVpn=true}
+c.solo=!(h2&&(fromVpn||typed===String(sv.host||'').trim()));c.host=typed;c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');if(!c.port||+c.port===8728||+c.port===8729)c.port=80;
 return rest(c,'/system/resource').then(function(){return J({ok:true})},function(e){return J({ok:false,msg:String((e&&e.message)||e)})})},
 'POST setup':function(b){var d=JSON.parse(b||'{}'),c=cfg();c.solo=true;c.host=String(d.host||c.host).trim();c.user=String(d.user||'admin').trim();c.pass=String(d.pass||'');var gp=String(d.gpass||''),gu=String(d.guser||'gax').trim();
 if(!/^[A-Za-z0-9._-]{3,30}$/.test(gu))return J({ok:false,msg:'El usuario debe tener de 3 a 30 letras, números, punto, guion o guion bajo.'});
@@ -679,6 +693,7 @@ return rest(c,'/user?name='+encodeURIComponent(gu)).then(function(u){if(u&&u.len
 'PUT config':function(b){var d=JSON.parse(b||'{}'),c=cfg();
 c.host=String(d.host||c.host).trim();c.port=parseInt(d.port||c.port,10)||80;var pfix=(c.port===8728||c.port===8729);if(pfix)c.port=80;c.user=String(d.user||c.user).trim();if(d.pass||d.setpass)c.pass=String(d.pass||'');if(typeof d.sync==='boolean')c.sync=d.sync;if(typeof d.repo==='string')c.repo=REPO_RE.test(d.repo.trim())?d.repo.trim():'';
 if(typeof d.host2==='string'){var h2=cleanHost(d.host2);c.host2=h2.host;c.port2=h2.port||parseInt(d.port2,10)||80}
+if(d.setpass&&!String(c.host2||'').trim()){try{var vv=vSaved(),lv2=vv[vv.length-1];if(lv2&&lv2.serverIp){c.host2=lv2.serverIp;c.port2=80}}catch(x){}}
 W('isp.cfg',c);SY.rev=null;
 if(String(c.host2||'').trim()){NET.last=null;return probe(c).then(function(rs){var by={};rs.forEach(function(r){by[r.tag]=r});
 var f=function(r,l){return l+': '+(r.ok?'✔ conectado':(r.net?'✘ no responde':'✘ '+r.msg))};var any=rs.some(function(r){return r.ok});
@@ -1181,10 +1196,10 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div id="mmb" class="mm-back" hidden></div>
 <div id="mm" class="menu" role="menu" aria-label="Más opciones" hidden>
 <div class="mm-h"><b>Más opciones</b><span id="mm-net" class="mm-net"></span></div>
-<div class="mm-s">Cobros</div><div class="mm-g"><button type="button" class="c-ok" aria-label="Registrar pagos de varios" onclick="mmGo(()=>bulk('pay'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></i><span class="mm-l">Pagos de varios</span></button><button type="button" class="c-ok" aria-label="Reactivar cortados" onclick="mmGo(()=>bulk('back'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></i><span class="mm-l">Reactivar cortados</span></button><button type="button" class="c-bd" aria-label="Cortar vencidos" onclick="mmGo(()=>bulk('cut'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></i><span class="mm-l">Cortar vencidos</span></button><button type="button" aria-label="Cortes automáticos" onclick="mmGo(openAuto)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="mm-l">Cortes automáticos</span></button></div>
-<div class="mm-s">Clientes y MikroTik</div><div class="mm-g"><button type="button" aria-label="Grupos de clientes" onclick="mmGo(openGrp)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span class="mm-l">Grupos</span></button><button type="button" aria-label="Importar clientes del MikroTik" onclick="mmGo(importQ)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></i><span class="mm-l">Importar</span></button><button type="button" aria-label="Enviar clientes al MikroTik" onclick="mmGo(sendAllRouter)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 20h16"/></svg></i><span class="mm-l">Enviar</span></button><button type="button" class="c-bd" aria-label="Quitar clientes de Gax" onclick="mmGo(()=>bulk('unimp'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 8h5"/></svg></i><span class="mm-l">Quitar de Gax</span></button></div>
-<div class="mm-s">Reportes</div><div class="mm-g"><button type="button" class="c-wn" aria-label="Resumen del mes" onclick="mmGo(openSum)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span class="mm-l">Resumen del mes</span></button><button type="button" class="c-wn" aria-label="Exportar a Excel" onclick="mmGo(exportClients)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg></i><span class="mm-l">Exportar a Excel</span></button><button type="button" class="c-wn" aria-label="Deshacer último cambio" onclick="mmGo(undoLast)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span class="mm-l">Deshacer último</span></button></div>
-<div class="mm-s">Aplicación</div><div class="mm-g"><button type="button" class="c-mu" id="hipb" aria-label="Privacidad" onclick="mmGo(openHide)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="mm-l">Privacidad</span></button><button type="button" class="c-mu" aria-label="Personalizar" onclick="mmGo(openPrefs)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></i><span class="mm-l">Personalizar</span></button><button type="button" class="c-ok" aria-label="VPN" onclick="mmGo(vpOpen)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></i><span class="mm-l">VPN</span></button><button type="button" class="c-mu" aria-label="Ajustes" onclick="mmGo(openCfg)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="mm-l">Ajustes</span></button></div>
+<div class="mm-s">Cobros</div><div class="mm-g"><button type="button" class="c-ok" aria-label="Registrar pagos de varios" onclick="mmGo(()=>bulk('pay'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></i><span class="mm-l">Pagos de varios</span></button><button type="button" class="c-bd" aria-label="Cortar vencidos" onclick="mmGo(()=>bulk('cut'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></i><span class="mm-l">Cortar vencidos</span></button><button type="button" class="c-ok" aria-label="Reactivar cortados" onclick="mmGo(()=>bulk('back'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></i><span class="mm-l">Reactivar cortados</span></button><button type="button" aria-label="Cortes automáticos" onclick="mmGo(openAuto)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="mm-l">Cortes automáticos</span></button></div>
+<div class="mm-s">Clientes y MikroTik</div><div class="mm-g"><button type="button" aria-label="Importar clientes del MikroTik" onclick="mmGo(importQ)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></i><span class="mm-l">Importar</span></button><button type="button" aria-label="Enviar clientes al MikroTik" onclick="mmGo(sendAllRouter)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 20h16"/></svg></i><span class="mm-l">Enviar</span></button><button type="button" aria-label="Grupos de clientes" onclick="mmGo(openGrp)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span class="mm-l">Grupos</span></button><button type="button" class="c-bd" aria-label="Quitar clientes de Gax" onclick="mmGo(()=>bulk('unimp'))"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 8h5"/></svg></i><span class="mm-l">Quitar de Gax</span></button></div>
+<div class="mm-s">Reportes y vista</div><div class="mm-g"><button type="button" class="c-wn" aria-label="Resumen del mes" onclick="mmGo(openSum)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span class="mm-l">Resumen del mes</span></button><button type="button" class="c-wn" aria-label="Exportar a Excel" onclick="mmGo(exportClients)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg></i><span class="mm-l">Exportar a Excel</span></button><button type="button" class="c-wn" aria-label="Deshacer último cambio" onclick="mmGo(undoLast)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span class="mm-l">Deshacer último</span></button><button type="button" class="c-mu" id="hipb" aria-label="Privacidad" onclick="mmGo(openHide)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="mm-l">Privacidad</span></button></div>
+<div class="mm-s">Aplicación</div><div class="mm-g"><button type="button" class="c-mu" aria-label="Cuentas" onclick="mmGo(acOpen)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.5 2.9-5.8 6.5-5.8s6.5 2.3 6.5 5.8"/><path d="M17 4.5l3 3-3 3M20 7.5h-5"/></svg></i><span class="mm-l">Cuentas</span></button><button type="button" class="c-ok" aria-label="VPN" onclick="mmGo(vpOpen)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></i><span class="mm-l">VPN</span></button><button type="button" class="c-mu" aria-label="Personalizar" onclick="mmGo(openPrefs)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></i><span class="mm-l">Personalizar</span></button><button type="button" class="c-mu" aria-label="Ajustes" onclick="mmGo(openCfg)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="mm-l">Ajustes</span></button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -1240,7 +1255,7 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 
 <dialog id="wz"><h2>Conectar tu MikroTik</h2>
 <div class="wzs" id="wz1"><p class="wzp">Escribe la IP, el usuario y la clave de tu MikroTik y elige cómo quieres entrar a Gax. No necesitas abrir Winbox.</p>
-<div class="wzf"><label for="wz-h">IP de tu MikroTik</label><input id="wz-h" value="192.168.88.1" inputmode="decimal" autocomplete="off"><small>La misma que escribes en Winbox. Si no la cambiaste, es 192.168.88.1</small></div>
+<div class="wzf"><label for="wz-h">IP de tu MikroTik</label><input id="wz-h" value="192.168.88.1" inputmode="decimal" autocomplete="off"><small>La misma que escribes en Winbox. Si no la cambiaste, es 192.168.88.1. Con la VPN activa también sirve la IP de la VPN (ej. 10.99.0.1).</small></div>
 <div class="wzf"><label for="wz-u">Usuario</label><input id="wz-u" value="admin" autocomplete="off" autocapitalize="off"></div>
 <div class="wzf"><label for="wz-p">Clave</label><input id="wz-p" type="password" autocomplete="off"><small>La de siempre en Winbox (si no tiene, déjala vacía).</small></div>
 <div class="wzf"><label for="wz-m">¿Cómo quieres entrar a Gax?</label><select id="wz-m" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:inherit;font:inherit"><option value="use">Con ese mismo usuario y clave (no se crea nada)</option><option value="new">Creando un usuario nuevo para Gax (tú eliges nombre y clave)</option></select></div>
@@ -1273,6 +1288,8 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div class="sx-h"><h2>Ajustes</h2><button type="button" class="sx-x" aria-label="Cerrar" onclick="$('sd').close()">×</button></div>
 <div class="sx-b" tabindex="-1" autofocus>
 <div class="cst" id="cst"><i></i><span id="cst-t">Revisando…</span><button class="sm" type="button" onclick="$('sd').close();wzOpen()">Volver a conectar</button></div>
+<section class="sx-c" id="ac-card"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.5 2.9-5.8 6.5-5.8s6.5 2.3 6.5 5.8"/><path d="M17 4.5l3 3-3 3M20 7.5h-5"/></svg></i><div><b>Cuenta</b><small>Cada cuenta es un MikroTik distinto. Cambia entre ellos sin volver a escribir los datos.</small></div></div>
+<div class="ac-cur"><span class="ac-av" id="ac-av">G</span><div class="ac-w"><b id="ac-nm"></b><small id="ac-ho"></small></div><button class="sm" type="button" onclick="$('sd').close();acOpen()">Cambiar cuenta</button></div></section>
 <section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg></i><div><b>Conexión</b><small>Los datos con los que Gax entra a tu MikroTik. Si no sabes cuáles son, usa «Volver a conectar».</small></div></div>
 <div class="sx-g r21"><div><label for="c-host">IP del MikroTik</label><input id="c-host"></div><div><label for="c-port">Puerto web</label><input id="c-port" type="number"></div></div>
 <div class="sx-g"><div><label for="c-user">Usuario</label><input id="c-user"></div><div><label for="c-pass">Clave</label><div class="sx-pw"><input id="c-pass" type="password"><button type="button" class="sx-eye" onclick="var i=$('c-pass'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'Ocultar':'Ver'">Ver</button></div></div></div>
@@ -1296,6 +1313,11 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 </div>
 <div class="sx-f"><p class="note" id="cmsg"></p><div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar y probar</button></div></div>
 </dialog>
+<dialog id="acd"><div class="gd-h" tabindex="-1" autofocus><i class="gd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.5 2.9-5.8 6.5-5.8s6.5 2.3 6.5 5.8"/><path d="M17 4.5l3 3-3 3M20 7.5h-5"/></svg></i><div><h2>Cuentas</h2><p class="gd-d">Toca una cuenta para cambiar a ese MikroTik. Cada una guarda su propia conexión, clientes y VPN en este celular.</p></div></div>
+<div class="gd-b"><div class="ac-l" id="ac-l"></div>
+<div class="ac-new" id="ac-new" hidden><input id="ac-nn" placeholder="Nombre (ej. Torre Norte)" maxlength="30" autocomplete="off"><button class="pri" type="button" onclick="acAdd()">Crear y conectar</button></div>
+<p class="note" id="ac-m" aria-live="polite"></p></div>
+<div class="foot"><button type="button" onclick="$('acd').close()">Cerrar</button><button class="pri" type="button" onclick="acShowNew()">＋ Agregar cuenta</button></div></dialog>
 <dialog id="vpd"><h2>VPN</h2>
 <div class="wzs" id="vp1">
 <p class="wzp">Usa Gax desde cualquier lugar.</p>
@@ -1314,6 +1336,7 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡VPN lista!</b></p><span id="vp-ok" hidden></span>
 <div class="vpb"><button id="vp-go" class="pri big" type="button" onclick="vpFile()">Guardar .conf y abrir WireGuard</button></div>
 <p class="note" id="vp-t" aria-live="polite"></p>
+<div class="vpb" id="vp-wg" hidden><button class="sm" type="button" onclick="vpOpenWG()">Abrir WireGuard</button><button class="sm" type="button" onclick="vpPlay()">Instalar WireGuard</button></div>
 <ol class="wzn"><li>En WireGuard toca <b>+</b> › <b>Importar desde archivo</b>.</li><li>Activa el interruptor.</li><li>Vuelve y toca <b>Probar VPN</b>.</li></ol>
 <ul class="nw" id="vp-st"></ul>
 <details class="vpo"><summary>Otras formas</summary>
@@ -1355,11 +1378,11 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <p class="note">Lo oculto se muestra con puntos. En el formulario de un cliente se ve mientras escribes en ese campo.</p>
 <div class="foot"><button onclick="setAllHide(false)">Mostrar todo</button><button onclick="setAllHide(true)">Ocultar todo</button><button class="pri" onclick="$('vd').close()">Listo</button></div>
 </dialog>
-<dialog id="ud"><h2>Hay una versión nueva</h2>
-<p class="ver"><b id="ud-v"></b><span id="ud-c"></span></p>
+<dialog id="ud"><div class="gd-h" tabindex="-1" autofocus><i class="gd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/></svg></i><div><h2>Hay una versión nueva</h2><p class="ver"><b id="ud-v"></b><span id="ud-c"></span></p></div></div>
+<div class="gd-b"><div class="gd-sec">Qué hay de nuevo</div>
 <ul class="nw" id="ud-n"></ul>
 <p class="note" id="ud-s" aria-live="polite"></p>
-<div class="pbar" id="ud-bar" hidden><i></i></div>
+<div class="pbar" id="ud-bar" hidden><i></i></div></div>
 <div class="foot"><button id="ud-no" type="button" onclick="updLater()">Ahora no</button><button id="ud-go" class="pri" type="button" onclick="updInstall()">Instalar ahora</button></div>
 </dialog>
 <dialog id="arpd"><h2>ARP del MikroTik</h2><input id="arq" class="arq" placeholder="Buscar IP, MAC o cliente" autocomplete="off"><div id="arso" class="pills arso" aria-label="Ordenar"><button class="pill" data-k="ip" onclick="arpSort('ip')">IP</button><button class="pill" data-k="mac" onclick="arpSort('mac')">MAC</button><button class="pill" data-k="cli" onclick="arpSort('cli')">Cliente</button><button class="pill" data-k="if" onclick="arpSort('if')">Interfaz</button><button class="pill" data-k="st" onclick="arpSort('st')">Estado</button></div><div id="arl" class="arl"></div><div class="foot"><button onclick="loadArp()">Actualizar</button><button class="pri" onclick="$('arpd').close()">Cerrar</button></div></dialog>
@@ -2985,13 +3008,17 @@ catch(e){t.className='note bad';t.textContent='No pude activar la VPN integrada 
 const N=vpNat();
 if(N){let r='';try{r=String(N.saveFile(nm,VP.conf))}catch(e){r=String((e&&e.message)||e)}
 if(r==='OK'){let w=false;try{w=!!N.openWireGuard()}catch(e){}
-t.textContent='✔ Guardado «'+nm+'» en Descargas. '+(w?'':'Abre WireGuard (Play Store). ')+'Bórralo después: es secreto.';return}
+$('vp-wg').hidden=false;
+t.textContent='✔ Guardado «'+nm+'» en Descargas. '+(w?'Se abrió WireGuard: toca + › Importar desde archivo y elige ese archivo. ':'No pude abrir WireGuard solo: toca «Abrir WireGuard» (o «Instalar WireGuard» si no lo tienes). ')+'Bórralo después: es secreto.';return}
 vpNoFile('('+r+') ');return}
 for(const ty of ['application/octet-stream','text/plain']){try{const f=new File([VP.conf],nm,{type:ty});
 if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});t.textContent='Elige WireGuard en la lista.';return}}catch(e){if(e&&e.name==='AbortError')return}}
-if(vpApp()){vpNoFile('');return}
+if(vpApp()){$('vp-wg').hidden=false;vpNoFile('Este APK no trae la función de guardar archivos: instala el APK más nuevo de Gax. ');return}
 try{const b=new Blob([VP.conf],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 t.textContent='✔ Descargado: «'+nm+'» en Descargas.'}catch(e){vpNoFile()}}
+const VP_PLAY='https://play.google.com/store/apps/details?id=com.wireguard.android';
+function vpPlay(){try{window.open(VP_PLAY,'_blank')}catch(e){location.href=VP_PLAY}}
+function vpOpenWG(){let ok=false;try{const N=vpNat();ok=!!(N&&N.openWireGuard())}catch(e){}const t=$('vp-t');if(!ok){t.className='note bad';t.textContent='No pude abrir WireGuard. Si no lo tienes, toca «Instalar WireGuard».'}}
 function vpTest(){const t=$('vp-t');t.className='note';t.textContent='Probando…';
 vpPost('api/vpn/test',{name:VP?VP.name:''}).then(d=>{t.textContent=(d.ok?'✔ ':'✘ ')+d.msg;t.className='note'+(d.ok?'':' bad')}).catch(()=>{t.className='note bad';t.textContent='✘ No se pudo probar.'})}
 setTimeout(function(){try{const E=vpEmb();if(E)E.status().then(function(x){if(x&&x.saved&&x.auto&&x.prepared&&!x.up)E.up({}).catch(function(){})}).catch(function(){})}catch(e){}},2500);
@@ -3022,5 +3049,72 @@ setTimeout(function(){try{const E=vpEmb();if(E)E.status().then(function(x){if(x&
 </style>
 
 
+<style id="acct63">
+#acd{padding:0;overflow:hidden;max-height:min(90dvh,720px);flex-direction:column;--k:var(--a);width:min(520px,calc(100% - 24px))}
+#acd[open]{display:flex}
+#acd .foot{margin:0;padding:14px 24px 18px;border-top:1px solid var(--b);background:var(--s);flex-wrap:wrap;align-items:center}
+#acd .foot .pri{font-weight:800;white-space:nowrap}
+#acd .foot button:first-child{flex:0 1 110px}
+.ac-l{display:grid;gap:8px}
+.ac-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--b);border-radius:16px;background:var(--s2);cursor:pointer;transition:background .15s,border-color .15s}
+.ac-r.on{cursor:default;background:color-mix(in srgb,var(--a) 9%,var(--s));border-color:color-mix(in srgb,var(--a) 36%,transparent)}
+.ac-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:16px;background:color-mix(in srgb,var(--a) 16%,var(--s));color:var(--a)}
+.ac-w{min-width:0;display:grid;gap:1px}
+.ac-w b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-w small{font-size:12.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-bt{display:flex;align-items:center;gap:6px}
+.ac-tag{font-size:12px;font-weight:800;padding:4px 11px;border-radius:99px;background:color-mix(in srgb,var(--a) 16%,var(--s));color:var(--a)}
+.ac-ic{width:34px;height:34px;padding:0;border-radius:11px;display:grid;place-items:center;min-height:0}
+.ac-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ac-new{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ac-new[hidden]{display:none}
+.ac-new input{flex:1 1 180px;min-width:0}
+.ac-cur{display:flex;align-items:center;gap:12px;margin-top:10px}
+.ac-cur .ac-w{flex:1}
+@media (max-width:700px){#acd{max-height:92dvh;border-radius:26px 26px 0 0;width:100%}#acd .foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}#acd .foot .pri{flex:1}}
+</style>
+<script id="acct63">
+/* v63: cuentas (varios MikroTik en el mismo celular). La cuenta activa vive en las llaves normales de localStorage;
+   las demas se guardan como foto en gax.accts y se intercambian al cambiar (luego la pantalla se recarga). */
+var AC_K='gax.accts',AC_KEYS=['isp.cfg','isp.clients','isp.dead','gax.hist','gax.vpn','gax.vpn.pend','gax.rs','gax.rn','gax.rdel','gax.autocut'];
+function acGet(){var o=null;try{o=JSON.parse(localStorage.getItem(AC_K)||'null')}catch(e){}
+if(!o||!Array.isArray(o.list)||!o.list.length)o={act:'a1',list:[{id:'a1',name:'Principal',snap:null}]};
+if(!o.list.some(function(x){return x.id===o.act}))o.act=o.list[0].id;return o}
+function acPut(o){try{localStorage.setItem(AC_K,JSON.stringify(o));return true}catch(e){return false}}
+function acSnap(){try{if(typeof _hT!=='undefined'&&typeof HIST!=='undefined'){clearTimeout(_hT);localStorage.setItem('gax.hist',JSON.stringify(HIST))}}catch(e){}
+var s={};AC_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)s[k]=v});return s}
+function acCfgOf(e,o){try{var raw=e.id===o.act?localStorage.getItem('isp.cfg'):(e.snap&&e.snap['isp.cfg']);return raw?JSON.parse(raw):null}catch(x){return null}}
+function acHost(e,o){var c=acCfgOf(e,o);return c&&c.host?c.host+(c.user?' · '+c.user:''):'Sin conectar'}
+function acPaintCard(){try{var o=acGet(),e=o.list.filter(function(x){return x.id===o.act})[0];$('ac-nm').textContent=e.name;$('ac-ho').textContent=acHost(e,o);$('ac-av').textContent=(e.name||'?').trim().charAt(0).toUpperCase()||'?'}catch(x){}}
+function acPaint(){var o=acGet(),l=$('ac-l');l.textContent='';
+o.list.forEach(function(e){var on=e.id===o.act,r=document.createElement('div');r.className='ac-r'+(on?' on':'');
+var av=document.createElement('span');av.className='ac-av';av.textContent=(e.name||'?').trim().charAt(0).toUpperCase()||'?';
+var w=document.createElement('span');w.className='ac-w';var b=document.createElement('b');b.textContent=e.name;var s=document.createElement('small');s.textContent=acHost(e,o);w.appendChild(b);w.appendChild(s);
+var bt=document.createElement('span');bt.className='ac-bt';
+if(on){var tg=document.createElement('span');tg.className='ac-tag';tg.textContent='Activa';bt.appendChild(tg)}
+var ed=document.createElement('button');ed.type='button';ed.className='sm ac-ic';ed.title='Cambiar nombre';ed.setAttribute('aria-label','Cambiar nombre');ed.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>';ed.onclick=function(ev){ev.stopPropagation();acRename(e.id)};bt.appendChild(ed);
+if(!on){var dl=document.createElement('button');dl.type='button';dl.className='sm ac-ic';dl.title='Quitar cuenta';dl.setAttribute('aria-label','Quitar cuenta');dl.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';dl.onclick=function(ev){ev.stopPropagation();acDel(e.id)};bt.appendChild(dl);r.onclick=function(){acSwitch(e.id)}}
+r.appendChild(av);r.appendChild(w);r.appendChild(bt);l.appendChild(r)})}
+function acOpen(){$('ac-m').textContent='';$('ac-new').hidden=true;acPaint();$('acd').showModal()}
+function acShowNew(){var n=$('ac-new');n.hidden=false;var i=$('ac-nn');i.value='';i.focus()}
+function acGo(o,tgt,snap){/* guarda la lista y cambia las llaves vivas; recarga */
+if(!acPut(o)){$('ac-m').textContent='No se pudo guardar: el celular no tiene espacio.';return}
+AC_KEYS.forEach(function(k){localStorage.removeItem(k)});Object.keys(snap).forEach(function(k){localStorage.setItem(k,snap[k])});
+Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};/* nada se escribe mientras se recarga */
+$('ac-m').textContent='Cambiando a «'+tgt.name+'»…';setTimeout(function(){location.reload()},120)}
+function acSwitch(id){var o=acGet();if(id===o.act)return;var cur=o.list.filter(function(x){return x.id===o.act})[0],tgt=o.list.filter(function(x){return x.id===id})[0];if(!tgt)return;
+cur.snap=acSnap();var snap=tgt.snap||{};tgt.snap=null;o.act=tgt.id;acGo(o,tgt,snap)}
+function acAdd(){var nm=($('ac-nn').value||'').trim().slice(0,30);if(!nm){$('ac-m').textContent='Escribe un nombre para la cuenta.';return}
+var o=acGet();if(o.list.some(function(x){return x.name.toLowerCase()===nm.toLowerCase()})){$('ac-m').textContent='Ya tienes una cuenta con ese nombre.';return}
+var cur=o.list.filter(function(x){return x.id===o.act})[0];cur.snap=acSnap();
+var tgt={id:'a'+Date.now().toString(36),name:nm,snap:null};o.list.push(tgt);o.act=tgt.id;acGo(o,tgt,{})}
+function acRename(id){var o=acGet(),e=o.list.filter(function(x){return x.id===id})[0];if(!e)return;var n=prompt('Nombre de la cuenta',e.name);if(n===null)return;n=n.trim().slice(0,30);if(!n)return;
+if(o.list.some(function(x){return x.id!==id&&x.name.toLowerCase()===n.toLowerCase()})){$('ac-m').textContent='Ya tienes una cuenta con ese nombre.';return}
+e.name=n;acPut(o);acPaint();acPaintCard()}
+function acDel(id){var o=acGet(),e=o.list.filter(function(x){return x.id===id})[0];if(!e||id===o.act)return;
+if(!confirm('¿Quitar la cuenta «'+e.name+'» de este celular? No borra nada del MikroTik.'))return;
+o.list=o.list.filter(function(x){return x.id!==id});acPut(o);acPaint()}
+(function(){var _oc=window.openCfg;window.openCfg=function(){acPaintCard();return _oc.apply(this,arguments)}})();
+</script>
 </body>
 </html>

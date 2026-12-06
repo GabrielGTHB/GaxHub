@@ -1,18 +1,16 @@
 {
- "v": 62,
- "win": "9fb6af5041055286e644a8ef67188a2fbe14e27fdb4bcf59612253c5bb9d9f60",
- "apk": "c968ce3557a6c59b325f15124a2484fceb7beca421f26e90673e76591bdd1f7a",
+ "v": 63,
+ "win": "daefcccfe6c39c3b00ceec62d89daecbcd8341222dac89d3e9c2cd238fab4965",
+ "apk": "93bad0d4e2ee5f5df7cb52932ed5725d81be12568763c3612cbf5711397ff3a6",
  "notes": [
-  "Nueva ventana \"Importar clientes\": interruptores claros, fecha de pago opcional y bot\u00f3n que se apaga si no marcas nada",
-  "Nueva ventana de cortes: lista con inicial, fecha de pago y d\u00edas vencidos, botones Todos y Ninguno, y contador de marcados",
-  "La ventana de cortes ya no muestra barra horizontal y se ve c\u00f3moda en el celular",
-  "Si un corte falla por mala respuesta del MikroTik, ahora te avisa en vez de deshacerlo en silencio",
-  "Arreglado \"1 d\u00edas\" por \"1 d\u00eda\" en la lista de vencidos"
+  "Nueva ventana de actualizaciones: m\u00e1s clara, con lo nuevo en lista y barra de avance"
  ],
  "notes_apk": [
-  "Ventana \"Importar clientes\" redise\u00f1ada: interruptores claros y fecha de pago opcional",
-  "Ventana de cortes redise\u00f1ada: lista con inicial, d\u00edas vencidos, Todos/Ninguno y contador; sin barra horizontal en el celular",
-  "Si un corte falla, ahora te avisa; m\u00e1s intentos al poner velocidades cuando el MikroTik rechaza el l\u00edmite"
+  "Arreglado: \u00abVolver a conectar\u00bb ya funciona con la VPN activa y te dice qu\u00e9 IP usar si no llega",
+  "Nueva ventana de actualizaciones: m\u00e1s clara, con lo nuevo en lista y barra de avance",
+  "Ajustes: ahora puedes tener varias cuentas (varios MikroTik) y cambiar entre ellas sin volver a escribir los datos",
+  "Men\u00fa \u00abM\u00e1s\u00bb reordenado en cuatro grupos, y con acceso directo a Cuentas",
+  "VPN: Gax guarda el archivo en Descargas y abre WireGuard; si no se puede, te muestra botones para abrirlo o instalarlo"
  ],
  "program": {
   "v": 52,
