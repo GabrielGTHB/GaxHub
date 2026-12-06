@@ -1,12 +1,18 @@
 {
- "v": 61,
- "win": "9f7376640987fcefeb7ff8e071e28debf0630ad79c0d78c700d7054dbb36738a",
- "apk": "7184422796950ef6e4659cb2723c07d77d125aa3595e834bb5af2c56bd9314e4",
+ "v": 62,
+ "win": "9fb6af5041055286e644a8ef67188a2fbe14e27fdb4bcf59612253c5bb9d9f60",
+ "apk": "c968ce3557a6c59b325f15124a2484fceb7beca421f26e90673e76591bdd1f7a",
  "notes": [
-  "Soporte remoto sin Winbox: tu cliente pega un c\u00f3digo en su Gax y listo, sin comandos. El comando para Winbox sigue como plan B y ahora crea su propio certificado y avisa si algo falla."
+  "Nueva ventana \"Importar clientes\": interruptores claros, fecha de pago opcional y bot\u00f3n que se apaga si no marcas nada",
+  "Nueva ventana de cortes: lista con inicial, fecha de pago y d\u00edas vencidos, botones Todos y Ninguno, y contador de marcados",
+  "La ventana de cortes ya no muestra barra horizontal y se ve c\u00f3moda en el celular",
+  "Si un corte falla por mala respuesta del MikroTik, ahora te avisa en vez de deshacerlo en silencio",
+  "Arreglado \"1 d\u00edas\" por \"1 d\u00eda\" en la lista de vencidos"
  ],
  "notes_apk": [
-  "Solo cambia el n\u00famero de versi\u00f3n: el celular sigue igual."
+  "Ventana \"Importar clientes\" redise\u00f1ada: interruptores claros y fecha de pago opcional",
+  "Ventana de cortes redise\u00f1ada: lista con inicial, d\u00edas vencidos, Todos/Ninguno y contador; sin barra horizontal en el celular",
+  "Si un corte falla, ahora te avisa; m\u00e1s intentos al poner velocidades cuando el MikroTik rechaza el l\u00edmite"
  ],
  "program": {
   "v": 52

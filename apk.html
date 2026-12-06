@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=61;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=62;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -552,7 +552,7 @@ function go(){var t=ts[i++];return once(c,t,path,opt).then(function(j){netSet(t.
 if(i<ts.length)return go();var ue=new Error(netMsg(c,ts,e));ue.unreach=true;throw ue})}
 return go()}
 function probe(c){return Promise.all(targets(c).map(function(t){return once(c,t,'/system/resource').then(function(){return {tag:t.tag,ok:true}},function(e){return {tag:t.tag,ok:false,net:!!(e&&e.net),msg:e&&e.net?'':String((e&&e.message)||e)}})}))}
-function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id);return rest(c,u,{method:'PATCH',body:JSON.stringify(body)}).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){return rest(c,u,{method:'PATCH',body:JSON.stringify({'limit-at':'0/0'})}).catch(function(){}).then(function(){return rest(c,u,{method:'PATCH',body:JSON.stringify(body)})}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 50: ya se intento poner limit-at en 0]')})}throw e})}
+function patchLim(c,id,body){var u='/queue/simple/'+encodeURIComponent(id),P=function(b){return rest(c,u,{method:'PATCH',body:JSON.stringify(b)})};return P(body).catch(function(e){var m=String((e&&e.message)||e);if(body['max-limit']&&/limit/i.test(m)){var z=Object.assign({'limit-at':'0/0'},body);return P({'limit-at':'0/0'}).catch(function(){}).then(function(){return P(body)}).catch(function(){return P(z)}).catch(function(e2){throw new Error(String((e2&&e2.message)||e2)+' [Gax 62: ya se intento poner limit-at en 0]')})}throw e})}
 /* ===== sincronizacion (PC <-> celular, via scripts del MikroTik) ===== */
 var GS=(function(){
 var CHUNK=8000,DEAD_TTL=180*86400*1000;
@@ -1078,6 +1078,62 @@ try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyPre
 function startEnter(){if(!P.anim)return;const h=document.documentElement;h.classList.add('enter');setTimeout(()=>h.classList.remove('enter'),3000)}
 if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');document.documentElement.dataset.intro=P.intro}else startEnter();
 </script>
+<style id="gxset">
+/* ===== Ajustes: rediseño (tarjetas, cabecera y pie fijos) ===== */
+#sd{padding:0;width:min(580px,calc(100% - 24px));max-height:88dvh;overflow:hidden;background:var(--bg)}
+#sd[open]{display:flex;flex-direction:column}
+@media (max-width:700px){#sd{width:100%;max-height:92dvh}#sd::before{margin:10px auto 0!important;flex:none}}
+#sd [hidden]{display:none!important}
+#sd .sx-h{display:flex;align-items:center;gap:12px;padding:16px 20px 10px;flex:none}
+#sd .sx-h h2{margin:0;flex:1;font-size:24px;letter-spacing:-.02em}
+#sd .sx-x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;background:var(--s);border:1px solid var(--b);color:var(--m)}
+#sd .sx-b{flex:1;overflow:auto;padding:4px 20px 18px;display:grid;gap:12px;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#sd .cst{margin:0;border-radius:16px;background:var(--s)}
+#sd .acb{margin:0}
+#sd .sx-c{background:var(--s);border:1px solid var(--b);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#sd .sx-t{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+#sd .sx-t>div{flex:1;min-width:0}
+#sd .sx-t .tg{margin-top:4px}
+#sd .sx-t:last-child{margin-bottom:0}
+#sd button:focus:not(:focus-visible){outline:none;box-shadow:none}
+#sd .sx-t i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a);flex:none}
+#sd .sx-t i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sd .sx-t b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+#sd .sx-t small{display:block;color:var(--m);font-size:13px;line-height:1.4;margin-top:2px}
+#sd .sx-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+#sd .sx-g+.sx-g{margin-top:10px}
+#sd .sx-g.r21{grid-template-columns:2fr 1fr}
+#sd .sx-g .w2{grid-column:1/-1}
+#sd .sx-g label{display:block;font-size:12.5px;font-weight:650;color:var(--m);margin:0 0 5px}
+#sd .sx-g input{width:100%;box-sizing:border-box;min-width:0}
+#sd .sx-pw{position:relative}
+#sd .sx-pw input{padding-right:70px}
+#sd .sx-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:5px 10px;font-size:12px;border-radius:8px;background:var(--s2);border:1px solid var(--b);color:var(--m);font-weight:700;min-height:0}
+#sd .sx-btn{width:100%;min-height:46px;margin-top:14px;font-weight:800;border-radius:13px}
+#sd .sx-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#sd .sx-bt .sm{flex:1 1 150px;min-height:42px;font-weight:700;border-radius:11px}
+#sd .sx-v{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:13px;color:var(--m);word-break:break-word}
+#sd .sx-v:empty{display:none}
+#sd details.sx-d{margin-top:12px;border-top:1px solid var(--b);padding-top:10px}
+#sd details.sx-d summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--m);list-style:none;display:flex;align-items:center;gap:6px;min-height:28px}
+#sd details.sx-d summary::-webkit-details-marker{display:none}
+#sd details.sx-d summary::after{content:"\25BE";margin-left:auto;transition:transform .2s}
+#sd details.sx-d[open] summary::after{transform:rotate(180deg)}
+#sd details.sx-d .note{margin:8px 0 0}
+#sd details.sx-d .sx-g{margin-top:12px}
+#sd .sx-b:focus{outline:none}
+#sd .sx-ab:empty{display:none}
+#sd .sx-ab{display:block;margin-top:10px;color:var(--m);font-size:12.5px;line-height:1.5}
+#sd .sx-f{flex:none;display:grid;gap:8px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--b);background:var(--bg)}
+#sd .sx-f .note{margin:0}
+#sd .sx-f .note:empty{display:none}
+#sd .sx-f .foot{margin:0;gap:10px}
+#sd .sx-f .foot button{flex:1;min-height:48px;font-weight:700;border-radius:14px}
+#sd .sx-f .foot .pri{flex:2}
+html.anim #sd[open] .sx-b>*{animation:fup .4s cubic-bezier(.2,.8,.2,1) both}
+html.anim #sd[open] .sx-b>:nth-child(2){animation-delay:.04s}html.anim #sd[open] .sx-b>:nth-child(3){animation-delay:.08s}
+html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open] .sx-b>:nth-child(n+5){animation-delay:.16s}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -1214,30 +1270,31 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="foot"><button type="button" onclick="welEnd()">Saltar</button><button class="pri" type="button" id="wel-n" onclick="welNext()">Siguiente</button></div>
 </dialog>
 <dialog id="sd">
-<h2>Ajustes</h2>
+<div class="sx-h"><h2>Ajustes</h2><button type="button" class="sx-x" aria-label="Cerrar" onclick="$('sd').close()">×</button></div>
+<div class="sx-b" tabindex="-1" autofocus>
 <div class="cst" id="cst"><i></i><span id="cst-t">Revisando…</span><button class="sm" type="button" onclick="$('sd').close();wzOpen()">Volver a conectar</button></div>
-<div class="g">
-<div class="full gsec">Conexión<small>Los datos con los que Gax entra a tu MikroTik. Si no sabes cuáles son, usa «Volver a conectar».</small></div>
-<div><label for="c-host">IP del MikroTik</label><input id="c-host"></div>
-<div><label for="c-port">Puerto web (REST)</label><input id="c-port" type="number"></div>
-<div><label for="c-user">Usuario del MikroTik</label><input id="c-user"></div>
-<div><label for="c-pass">Clave del MikroTik</label><input id="c-pass" type="password"></div>
-<div class="full gsec">Conexión desde lejos<small>Opcional. Para usar Gax con datos móviles fuera de casa: Gax prueba primero tu IP de casa y, si no responde, usa esta dirección. Cambia sola, sin que toques nada.</small></div>
-<div><label for="c-host2">Dirección desde lejos</label><input id="c-host2" placeholder="ej. abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
-<div><label for="c-port2">Puerto desde lejos</label><input id="c-port2" type="number" placeholder="80"></div>
-<p class="full note" style="margin:0">Lo más seguro es entrar por una VPN (WireGuard). Toca el botón y Gax la arma por ti en tu MikroTik y llena esta dirección solo. Si estás lejos y Gax no llega, también te da un comando para pegar en Winbox (que sí entra desde afuera). Si abres el puerto web directo a internet, tu usuario y clave viajan sin cifrar.</p>
-<div class="full"><button class="sm" type="button" onclick="$('sd').close();vpOpen()">Conectar desde lejos (VPN fácil)</button></div>
-<div class="full gsec">Sincronización<small>Para que la PC y el celular vean los mismos clientes.</small></div>
-<div class="full opt" style="grid-template-columns:1fr 44px"><label for="c-sync">Sincronizar clientes con el MikroTik</label><label class="tg"><input id="c-sync" type="checkbox"><span></span></label></div>
-<div class="full gsec">Actualizaciones<small>Gax se actualiza solo desde tu GitHub.</small></div>
-<div class="full"><label for="c-repo">Actualizaciones automáticas (usuario/repositorio de GitHub)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="full upd"><span id="c-ver"></span><span id="c-umsg" class="mu"></span><button class="sm" type="button" onclick="updCheck(true)">Buscar ahora</button></div>
-<div class="full gsec">Copias de seguridad<small>Tus clientes y pagos se guardan en el MikroTik. Para una copia en archivo, usa «Exportar» en el menú.</small></div>
-<div class="full gsec">Acerca de<small id="abt"></small></div>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg></i><div><b>Conexión</b><small>Los datos con los que Gax entra a tu MikroTik. Si no sabes cuáles son, usa «Volver a conectar».</small></div></div>
+<div class="sx-g r21"><div><label for="c-host">IP del MikroTik</label><input id="c-host"></div><div><label for="c-port">Puerto web</label><input id="c-port" type="number"></div></div>
+<div class="sx-g"><div><label for="c-user">Usuario</label><input id="c-user"></div><div><label for="c-pass">Clave</label><div class="sx-pw"><input id="c-pass" type="password"><button type="button" class="sx-eye" onclick="var i=$('c-pass'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'Ocultar':'Ver'">Ver</button></div></div></div>
+</section>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><div><b>Conexión desde lejos</b><small>Opcional. Para usar Gax con datos móviles fuera de casa. Gax prueba primero tu IP de casa y, si no responde, usa esta dirección; cambia sola.</small></div></div>
+<div class="sx-g r21"><div><label for="c-host2">Dirección desde lejos</label><input id="c-host2" placeholder="ej. abc123.sn.mynetname.net" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div><div><label for="c-port2">Puerto</label><input id="c-port2" type="number" placeholder="80"></div></div>
+<button class="pri sx-btn" type="button" onclick="$('sd').close();vpOpen()">Conectar desde lejos (VPN fácil)</button>
+<details class="sx-d"><summary>¿Cómo funciona?</summary><p class="note">Lo más seguro es entrar por una VPN (WireGuard). Toca el botón y Gax la arma por ti en tu MikroTik y llena esta dirección solo. Si estás lejos y Gax no llega, también te da un comando para pegar en Winbox (que sí entra desde afuera). Si abres el puerto web directo a internet, tu usuario y clave viajan sin cifrar.</p></details>
+</section>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></i><div><b>Sincronización</b><small>Para que la PC y el celular vean los mismos clientes.</small></div><label class="tg"><input id="c-sync" type="checkbox" aria-label="Sincronizar clientes con el MikroTik"><span></span></label></div>
+<details class="sx-d" style="margin-top:0;border-top:0;padding-top:0"><summary>¿Cómo funciona?</summary><p class="note">Con esto la PC y el celular comparten los mismos clientes y pagos: la lista se guarda en el MikroTik (scripts que empiezan con «gax-») y se actualiza sola. El usuario del MikroTik necesita permiso write; si da error de permisos, agrégale también policy.</p></details>
+</section>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><div><b>Actualizaciones</b><small>Gax se actualiza solo desde tu GitHub.</small></div></div>
+<div class="sx-g"><div class="w2"><label for="c-repo">Repositorio (usuario/repositorio)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
+<div class="sx-v"><span id="c-ver"></span><span id="c-umsg" class="mu"></span></div>
+<div class="sx-bt"><button class="sm" type="button" onclick="updCheck(true)">Buscar ahora</button></div>
+</section>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></i><div><b>Copias de seguridad</b><small>Tus clientes y pagos se guardan en el MikroTik. Para una copia en archivo, usa «Exportar» en el menú.</small></div></div>
+<small class="sx-ab" id="abt"></small>
+</section>
 </div>
-<p class="note">Con esto la PC y el celular comparten los mismos clientes y pagos: la lista se guarda en el MikroTik (scripts que empiezan con «gax-») y se actualiza sola. El usuario del MikroTik necesita permiso write; si da error de permisos, agrégale también policy.</p>
-<p class="note" id="cmsg"></p>
-<div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar y probar</button></div>
+<div class="sx-f"><p class="note" id="cmsg"></p><div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar y probar</button></div></div>
 </dialog>
 <dialog id="vpd"><h2>VPN</h2>
 <div class="wzs" id="vp1">
@@ -1255,7 +1312,7 @@ if(P.anim&&P.intro!=='none'){document.documentElement.classList.add('intro');doc
 <div class="wzs" id="vp2" hidden><div class="wzsp"></div><p class="wzp" id="vp-s" style="text-align:center">Preparando…</p></div>
 <div class="wzs" id="vp3" hidden>
 <div class="wzok">✓</div><p class="wzp" style="text-align:center"><b>¡VPN lista!</b></p><span id="vp-ok" hidden></span>
-<div class="vpb"><button class="pri big" type="button" onclick="vpFile()">Guardar .conf y abrir WireGuard</button></div>
+<div class="vpb"><button id="vp-go" class="pri big" type="button" onclick="vpFile()">Guardar .conf y abrir WireGuard</button></div>
 <p class="note" id="vp-t" aria-live="polite"></p>
 <ol class="wzn"><li>En WireGuard toca <b>+</b> › <b>Importar desde archivo</b>.</li><li>Activa el interruptor.</li><li>Vuelve y toca <b>Probar VPN</b>.</li></ol>
 <ul class="nw" id="vp-st"></ul>
@@ -1621,7 +1678,9 @@ function pppAll(m){m=m||'both';var want=m==='both'?['secrets','active']:[m];retu
 
 function impSel(){const q=$('imp-q').checked,s=$('imp-s').checked,a=$('imp-a').checked;return{q:q,p:s&&a?'both':s?'secrets':a?'active':'none'}}
 function impPaint(){try{const o=JSON.parse(localStorage.getItem('gax.imp')||'null');if(o){$('imp-q').checked=!!o.q;$('imp-s').checked=!!o.s;$('imp-a').checked=!!o.a}}catch(e){}}
-function importQ(){$('imp-d').value=$('imp-d').value||addMonth(today());impDate();impPaint();$('impd').showModal()}
+function impChk(){$('imp-go').disabled=!($('imp-q').checked||$('imp-s').checked||$('imp-a').checked)}
+function importQ(){$('imp-d').value=$('imp-d').value||addMonth(today());impDate();impPaint();impChk();$('impd').showModal()}
+document.addEventListener('change',function(e){if(e.target&&/^imp-[qsa]$/.test(e.target.id))impChk()});
 function impDate(){$('imp-dr').hidden=!$('imp-d1').checked}
 function impGo(){const sl=impSel(),o={q:sl.q,p:sl.p,date:$('imp-d1').checked?$('imp-d').value:''};
 if(!sl.q&&sl.p==='none'){alert('Marca al menos una opción para importar.');return}
@@ -2620,16 +2679,73 @@ var cf=document.getElementById('cf');if(cf&&cf.open)cf.close();
 snapBefore();clients=clients.filter(function(x){return x.id!==id});if(window.rsForget)rsForget(id);save();render();sfx('del');toast('Quitado de Gax. El MikroTik no se tocó.',6000)};
 BK.unimp={t:'Quitar de Gax',d:'Los quita solo de Gax. No borra nada del MikroTik: ni queues ni usuarios PPP.',cls:'r-cut',ok:function(n){return 'Quitar '+n+' cliente'+(n==1?'':'s')},all:function(c){return true},pre:function(c){return false},flag:function(c){return null}};
 </script>
-<dialog id="impd"><h2>Importar clientes</h2><p class="note">Trae del MikroTik lo que marques y que todavía no está en Gax. Los que ya existen no se duplican.</p>
-<div class="opts"><div class="opt"><label for="imp-q">Queues simples</label><input type="checkbox" id="imp-q" checked></div><div class="opt"><label for="imp-s">PPP · Secrets (usuarios)</label><input type="checkbox" id="imp-s" checked></div><div class="opt"><label for="imp-a">PPP · Active Connections (conectados ahora)</label><input type="checkbox" id="imp-a" checked></div></div>
-<div class="opts"><div class="opt"><label for="imp-d1">Una sola fecha de pago</label><input type="checkbox" id="imp-d1" onchange="impDate()"></div>
-<div class="opt" id="imp-dr" hidden><label for="imp-d">Pagado hasta</label><input type="date" id="imp-d"></div></div>
-<div class="foot"><button onclick="$('impd').close()">Cancelar</button><button class="pri" onclick="impGo()">Buscar clientes</button></div></dialog>
+<style id="gd62">
+/* v62: ventanas "Importar clientes" y "Cortar clientes" rediseñadas */
+#impd,#aa{padding:0;overflow:hidden;max-height:min(90dvh,780px);flex-direction:column;--k:var(--a);width:min(560px,calc(100% - 24px))}
+#aa{--k:var(--c-cut,var(--bd))}
+#impd[open],#aa[open]{display:flex}
+.gd-h{display:flex;gap:14px;align-items:center;padding:22px 24px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--k) 12%,transparent),transparent)}
+.gd-h:focus{outline:none}
+.gd-ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--k) 17%,var(--s));color:var(--k);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 24%,transparent)}
+.gd-ic svg{width:25px;height:25px}
+#impd .gd-h h2,#aa .gd-h h2{margin:0;font-size:21px;letter-spacing:-.02em}
+.gd-d{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--m)}
+.gd-b{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 24px 10px;display:grid;gap:8px;align-content:start}
+.gd-sec{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:8px 2px 0}
+.gd-o{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--b);border-radius:15px;background:var(--s2);cursor:pointer;transition:background .15s,border-color .15s}
+.gd-o:has(input:checked){background:color-mix(in srgb,var(--k) 9%,var(--s));border-color:color-mix(in srgb,var(--k) 34%,transparent)}
+.gd-o[hidden]{display:none}
+.gd-t{flex:1;min-width:0;display:grid;gap:2px}
+.gd-t b{font-size:14.5px;font-weight:700}
+.gd-t small{font-size:12.5px;color:var(--m);line-height:1.35}
+#impd input.gd-sw{-webkit-appearance:none;appearance:none;flex:none;width:46px;height:28px;padding:0;margin:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--m) 38%,var(--s));position:relative;cursor:pointer;transition:background .2s}
+#impd input.gd-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+#impd input.gd-sw:checked{background:var(--k)}
+#impd input.gd-sw:checked::after{transform:translateX(18px)}
+.gd-dt{cursor:default}
+.gd-dt>label{flex:1;font-size:14.5px;font-weight:700}
+#impd .gd-dt input{width:auto;flex:none;min-height:42px;border-radius:12px;background:var(--s)}
+#impd .foot,#aa .foot{margin:0;padding:14px 24px 18px;border-top:1px solid var(--b);background:var(--s);flex-wrap:wrap;align-items:center}
+#impd .foot .pri,#aa .foot .pri{min-width:150px;font-weight:800}
+#aa .foot .pri{background:var(--k);border-color:var(--k);color:var(--s)}
+#impd .foot button[disabled],#aa .foot button[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.aa-bar{display:flex;align-items:center;gap:8px;padding:0 24px 10px}
+.aa-c{margin-right:auto;font-size:13.5px;color:var(--m)}
+.aa-c b{color:var(--t);font-weight:800}
+.aa-bar .sm{border-radius:99px;font-weight:700}
+#aa .aa-l{flex:1 1 auto;min-height:120px;overflow-y:auto;overflow-x:hidden;border-top:1px solid var(--b);padding:8px 12px;display:block}
+.aa-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;border-radius:15px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s}
+.aa-r+.aa-r{margin-top:2px}
+.aa-r:hover{background:var(--s2)}
+.aa-r:has(input:checked){background:color-mix(in srgb,var(--k) 8%,var(--s));border-color:color-mix(in srgb,var(--k) 28%,transparent)}
+.aa-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--k) 14%,var(--s));color:var(--k)}
+.aa-w{min-width:0;display:grid;gap:1px}
+.aa-w .nm{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa-w small{font-size:12.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa-bg{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--wnb);color:var(--wn)}
+.aa-bg.hi{background:var(--bdb);color:var(--bd)}
+#aa input.aa-ck{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:24px;height:24px;padding:0;margin:0;border-radius:8px;border:2px solid var(--b);background:var(--s);cursor:pointer;transition:background .15s,border-color .15s}
+#aa input.aa-ck::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid var(--s);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:0;transition:opacity .12s}
+#aa input.aa-ck:checked{background:var(--k);border-color:var(--k)}
+#aa input.aa-ck:checked::after{opacity:1}
+@media (max-width:700px){#impd,#aa{max-height:92dvh;border-radius:26px 26px 0 0;width:100%}.gd-h{padding:16px 18px 12px}.gd-b{padding:4px 18px 10px}.aa-bar{padding:0 18px 10px}#impd .foot,#aa .foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}#impd .foot button,#aa .foot button{flex:1}}
+@media (max-width:420px){.aa-bv{display:none}.aa-r{gap:10px;padding:10px 8px}}
+</style>
+<dialog id="impd"><div class="gd-h" tabindex="-1" autofocus><i class="gd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></i><div><h2>Importar clientes</h2><p class="gd-d">Trae del MikroTik lo que marques y que todavía no está en Gax. Los que ya existen no se duplican.</p></div></div>
+<div class="gd-b"><div class="gd-sec">Qué traer del MikroTik</div>
+<label class="gd-o" for="imp-q"><span class="gd-t"><b>Queues simples</b><small>Clientes con límite de velocidad</small></span><input type="checkbox" class="gd-sw" id="imp-q" checked></label>
+<label class="gd-o" for="imp-s"><span class="gd-t"><b>PPP · Secrets (usuarios)</b><small>Usuarios PPP guardados en el MikroTik</small></span><input type="checkbox" class="gd-sw" id="imp-s" checked></label>
+<label class="gd-o" for="imp-a"><span class="gd-t"><b>PPP · Active Connections (conectados ahora)</b><small>Los que están en línea en este momento</small></span><input type="checkbox" class="gd-sw" id="imp-a" checked></label>
+<div class="gd-sec">Fecha de pago</div>
+<label class="gd-o" for="imp-d1"><span class="gd-t"><b>Una sola fecha de pago</b><small>Todos los importados quedan con la misma fecha</small></span><input type="checkbox" class="gd-sw" id="imp-d1" onchange="impDate()"></label>
+<div class="gd-o gd-dt" id="imp-dr" hidden><label for="imp-d">Pagado hasta</label><input type="date" id="imp-d"></div></div>
+<div class="foot"><button type="button" onclick="$('impd').close()">Cancelar</button><button class="pri" type="button" id="imp-go" onclick="impGo()">Buscar clientes</button></div></dialog>
 <dialog id="autod"><h2>Cortes automáticos</h2><div class="opts"><div class="opt"><label for="auto-on">Cortar solos a los vencidos</label><input type="checkbox" id="auto-on"></div><div class="opt"><label for="auto-g">Días de gracia</label><input id="auto-g" type="number" min="0" max="30" value="0" inputmode="numeric"></div><div class="opt"><label for="auto-h">No cortar antes de las (hora, 0-23)</label><input id="auto-h" type="number" min="0" max="23" value="0" inputmode="numeric"></div></div>
 <p class="note">Con 0 días se corta al día siguiente del vencimiento; con 3, a los 4 días. Con una hora (por ejemplo 8) no se corta de madrugada. Funciona <b>mientras la app esté abierta</b> (al abrirla y cada minuto). Cuando haya vencidos que cumplan los días de gracia, <b>te muestra la lista y tú confirmas</b> a quién cortar (si dices «Ahora no», te vuelve a preguntar en 1 hora). Solo avisa si la sincronización está al día. Si un corte falla, se reintenta a los 30 minutos. Puedes usar «Deshacer último cambio».</p><p class="note" id="auto-s"></p>
 <div class="foot"><button onclick="$('autod').close()">Cancelar</button><button class="pri" onclick="autoSave()">Guardar</button></div></dialog>
-<dialog id="aa"><h2 id="aa-t">Clientes vencidos</h2><p class="note" id="aa-n"></p>
-<div class="opts" id="aa-l" style="max-height:48vh;overflow:auto"></div>
+<dialog id="aa"><div class="gd-h" tabindex="-1" autofocus><i class="gd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></svg></i><div><h2 id="aa-t">Clientes vencidos</h2><p class="gd-d" id="aa-n"></p></div></div>
+<div class="aa-bar"><span class="aa-c" id="aa-c"></span><button type="button" class="sm" onclick="aaAll(true)">Todos</button><button type="button" class="sm" onclick="aaAll(false)">Ninguno</button></div>
+<div class="aa-l" id="aa-l"></div>
 <div class="foot"><button type="button" onclick="autoAaEnd(false)">Ahora no</button><button class="pri" type="button" id="aa-go" onclick="autoAaEnd(true)">Cortar</button></div></dialog>
 <script>
 (function(){const o=setSyn;setSyn=function(d){window.__syn={ok:!!(d&&d.ok),off:!!(d&&d.off),t:Date.now()};return o.apply(this,arguments)}})();
@@ -2646,10 +2762,11 @@ function openAuto(){const o=autoGet();$('auto-on').checked=o.on;$('auto-g').valu
 async function autoSave(){const on=$('auto-on').checked,g=aClamp($('auto-g').value,0,30),h=$('autod').open?aClamp($('auto-h').value,0,23):autoGet().hour;
 autoPut({on:on,grace:g,hour:h});if($('autod').open)$('autod').close();toast(on?'Cortes automáticos activados ('+g+' día'+(g==1?'':'s')+' de gracia'+(h?', desde las '+h+':00':'')+'). Antes de cortar te voy a preguntar.':'Cortes automáticos desactivados.',5000);if(on)setTimeout(autoRun,400)}
 let _aaRes=null,_aaL=[];
-function autoAaCount(){const n=$('aa-l').querySelectorAll('input:checked').length;$('aa-go').textContent=n?'Cortar '+n+(n==1?' cliente':' clientes'):'Cortar';$('aa-go').disabled=!n}
+function autoAaCount(){const n=$('aa-l').querySelectorAll('input:checked').length,tot=$('aa-l').querySelectorAll('input').length;$('aa-go').textContent=n?'Cortar '+n+(n==1?' cliente':' clientes'):'Cortar';$('aa-go').disabled=!n;$('aa-c').innerHTML='<b>'+n+'</b> de '+tot+' marcados'}
+function aaAll(v){$('aa-l').querySelectorAll('input').forEach(i=>{i.checked=!!v});autoAaCount()}
 function autoAsk(L){return new Promise(res=>{_aaRes=res;_aaL=L;const o=autoGet();$('aa-t').textContent=L.length==1?'Hay 1 cliente para cortar':'Hay '+L.length+' clientes para cortar';
 $('aa-n').textContent='Ya pasaron los '+o.grace+' día'+(o.grace==1?'':'s')+' de gracia. Quita la marca a quien no quieras cortar. Al registrar su pago se reactivan.';
-$('aa-l').innerHTML=L.map(c=>'<div class="opt"><label for="aa-c'+c.id+'">'+esc(c.name)+'<small> · pagó hasta '+fmtDate(c.paid)+' · '+autoDays(c)+' días vencido</small></label><input type="checkbox" id="aa-c'+c.id+'" data-id="'+c.id+'" checked></div>').join('');autoAaCount();$('aa').showModal()})}
+$('aa-l').innerHTML=L.map(c=>{const d=autoDays(c),nm=String(c.name||'?').trim();return '<label class="aa-r" for="aa-c'+c.id+'"><span class="aa-av">'+esc(nm.charAt(0).toUpperCase()||'?')+'</span><span class="aa-w"><span class="nm">'+esc(c.name)+'</span><small>Pagó hasta '+fmtDate(c.paid)+'</small></span><span class="aa-bg'+(d>=15?' hi':'')+'"><span class="aa-bv">Vencido · </span>'+d+(d==1?' día':' días')+'</span><input type="checkbox" class="aa-ck" id="aa-c'+c.id+'" data-id="'+c.id+'" checked></label>'}).join('');autoAaCount();$('aa').showModal();$('aa-l').scrollTop=0})}
 function autoAaEnd(go){const r=_aaRes;_aaRes=null;const ids=go?[...$('aa-l').querySelectorAll('input:checked')].map(i=>+i.dataset.id):null;$('aa').close();if(r)r(ids?_aaL.filter(c=>ids.indexOf(c.id)>=0):null)}
 $('aa').addEventListener('close',()=>{if(_aaRes){const r=_aaRes;_aaRes=null;r(null)}});
 $('aa-l').addEventListener('change',autoAaCount);
@@ -2663,12 +2780,12 @@ await autoCut(sel.filter(c=>!c.cut&&status(c)==='vencido'&&!promOn(c)))}
 finally{autoBusy=false}}
 async function autoCut(L){if(!L.length)return;snapBefore();const u={};L.forEach(c=>{u[c.id]=c.cut;c.cut=true});save();render();
 const undo=ids=>{clients.forEach(k=>{if(ids.has(k.id)){k.cut=u[k.id];autoBad.set(k.id,Date.now())}});save();render()};
-try{const d=await fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(L.map(cutItem))}).then(r=>r.json());
+try{const d=await fetch('api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(L.map(cutItem))}).then(r=>r.json());if(!d||!Array.isArray(d.results))throw 0;
 const okQ=new Set((d.results||[]).filter(x=>x.ok).map(x=>x.queue)),ids=new Set(L.filter(c=>!okQ.has(c.queue)).map(c=>c.id));
 if(ids.size)undo(ids);const done=L.filter(c=>!ids.has(c.id));
 if(done.length){sfx('cut');toast('Se cortó a '+done.slice(0,3).map(c=>c.name).join(', ')+(done.length>3?' y '+(done.length-3)+' más':'')+(ids.size?'. No se pudo cortar a '+ids.size+' (revisa su queue en el MikroTik; se reintenta en 30 min).':'.'),10000)}
 else toast('No se pudo cortar a '+ids.size+' cliente(s). Revisa que tengan su queue en el MikroTik; se reintenta en 30 min.',10000)}
-catch(e){undo(new Set(L.map(c=>c.id)))}}
+catch(e){undo(new Set(L.map(c=>c.id)));toast('No se pudo cortar: revisa la conexión con el MikroTik. Se reintenta en 30 min.',8000)}}
 setTimeout(autoRun,8000);setInterval(autoRun,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRun,3000)});window.addEventListener('online',()=>setTimeout(autoRun,3000));
 
 /* ===== v45: respaldo de la personalizacion (se restaura sola si el almacenamiento de la app se borra) ===== */
@@ -2849,17 +2966,23 @@ const p0=document.createElement('p');p0.className='wzp';p0.textContent='WireGuar
 const u=$('vp-st');u.textContent='';(d.warns||[]).map(w=>'⚠ '+w).forEach(t=>{const l=document.createElement('li');l.textContent=t;u.appendChild(l)});
 $('vp-qr').hidden=true;$('vp-f').hidden=true;$('vp-t').textContent='';$('vp-t').className='note';vpShow(3);if(!$('vpd').open)$('vpd').showModal();
 try{if(typeof cstRefresh==='function')cstRefresh()}catch(e){}
-if(auto&&vpNat())setTimeout(vpFile,400)}
+try{const g=$('vp-go');if(g&&vpEmb())g.textContent='Activar la VPN en Gax'}catch(e){}
+if(auto&&(vpEmb()||vpNat()))setTimeout(vpFile,400)}
 function vpTog(id){const e=$(id),was=e.hidden;$('vp-qr').hidden=true;$('vp-f').hidden=true;e.hidden=!was;if(was)e.scrollIntoView({block:'nearest'})}
 function vpCopy(t,b){if(!t)return;const ok=()=>{if(b){const o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent='¡Copiado!';setTimeout(()=>{b.textContent=o},1500)}};
 const old=()=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;left:-999px;top:0';$('vpd').appendChild(x);x.focus();x.select();try{document.execCommand('copy')&&ok()}catch(e){}x.remove()};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(old);else old()}
 function vpFn(n){return ('gax-'+String(n).replace(/[^A-Za-z0-9_.-]+/g,'-')).slice(0,15).replace(/[-.]+$/,'')+'.conf'}
+function vpEmb(){try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GaxVpn;return P&&typeof P.up==='function'?P:null}catch(e){return null}}
 function vpNat(){try{const N=window.GaxNative;return N&&typeof N.saveFile==='function'?N:null}catch(e){return null}}
 function vpNoFile(pre){const t=$('vp-t');t.className='note bad';
 t.textContent=(pre||'')+'No pude guardar el archivo. Abre «Otras formas»: toca «Copiar todo» y pégalo en WireGuard, o usa el QR desde otro celular.';
 $('vp-qr').hidden=true;const f=$('vp-f');f.hidden=true;const dd=$('vp-f').closest('details');if(dd)dd.open=true}
-async function vpFile(){if(!VP)return;const nm=vpFn(VP.name),t=$('vp-t');t.className='note';const N=vpNat();
+async function vpFile(){if(!VP)return;const nm=vpFn(VP.name),t=$('vp-t');t.className='note';const E=vpEmb();
+if(E){try{t.textContent='Activando la VPN…';const p=await E.prepare();if(!p||!p.granted){t.className='note bad';t.textContent='Android no dio el permiso de VPN. Toca de nuevo y acepta el aviso.';return}
+await E.up({conf:VP.conf,auto:true});t.textContent='✔ VPN activada dentro de Gax. Toca «Probar VPN».';return}
+catch(e){t.className='note bad';t.textContent='No pude activar la VPN integrada ('+String((e&&e.message)||e)+'). Abre «Otras formas».';return}}
+const N=vpNat();
 if(N){let r='';try{r=String(N.saveFile(nm,VP.conf))}catch(e){r=String((e&&e.message)||e)}
 if(r==='OK'){let w=false;try{w=!!N.openWireGuard()}catch(e){}
 t.textContent='✔ Guardado «'+nm+'» en Descargas. '+(w?'':'Abre WireGuard (Play Store). ')+'Bórralo después: es secreto.';return}
@@ -2871,6 +2994,7 @@ try{const b=new Blob([VP.conf],{type:'application/octet-stream'}),u=URL.createOb
 t.textContent='✔ Descargado: «'+nm+'» en Descargas.'}catch(e){vpNoFile()}}
 function vpTest(){const t=$('vp-t');t.className='note';t.textContent='Probando…';
 vpPost('api/vpn/test',{name:VP?VP.name:''}).then(d=>{t.textContent=(d.ok?'✔ ':'✘ ')+d.msg;t.className='note'+(d.ok?'':' bad')}).catch(()=>{t.className='note bad';t.textContent='✘ No se pudo probar.'})}
+setTimeout(function(){try{const E=vpEmb();if(E)E.status().then(function(x){if(x&&x.saved&&x.auto&&x.prepared&&!x.up)E.up({}).catch(function(){})}).catch(function(){})}catch(e){}},2500);
 </script>
 <style id="v55">
 #vpd .vpb{display:flex;flex-wrap:wrap;gap:8px}
