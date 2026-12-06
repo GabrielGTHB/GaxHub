@@ -1,20 +1,12 @@
 {
- "v": 64,
- "win": "240f7e2829ce32958d301ad8184e6dd731aebabc5428d5eec823a2034221e435",
- "apk": "f26b71ef0af46de5c9f78c9ff43e9fbf888b7320381397b3dd9a50e85334159f",
+ "v": 65,
+ "win": "8ad127ba2956b5252ed4fb31a638b019a447c242c9acd921babcc91cdcc5b46c",
+ "apk": "79a0c63b68b56a67f5397e4d0b5b52b64d143f6436a137b6d0a9a35dc1324090",
  "notes": [
-  "Desde lejos: Gax ya no se queda esperando la IP de casa; prueba casa y lejos a la vez y entra por la primera que responde",
-  "Nuevo bot\u00f3n \u00abProbar conexi\u00f3n\u00bb en Ajustes: te dice por d\u00f3nde entra Gax y qu\u00e9 arreglar",
-  "Puedes poner una direcci\u00f3n de respaldo, y la VPN guardada cuenta sola como camino extra",
-  "La PC/laptop tambi\u00e9n acepta \u00abDirecci\u00f3n desde lejos\u00bb (VPN o IP Cloud) con la IP de casa como primera opci\u00f3n",
-  "Ajustes redise\u00f1ados: m\u00e1s claros, con pasos y explicaciones simples",
-  "Men\u00fa \u00abM\u00e1s\u00bb del celular reordenado en fichas grandes, con el estado de la conexi\u00f3n arriba",
-  "Personalizar: los efectos ya no se cortan, ahora se acomodan en varias l\u00edneas"
+  "Puerto web distinto de 80 (por ejemplo 8888): \u00abdesde lejos\u00bb, el respaldo y la VPN ya usan tu puerto solos"
  ],
  "notes_apk": [
-  "Desde lejos: ahora funciona con datos m\u00f3viles sin quedarse esperando la IP de casa",
-  "Nuevo \u00abProbar conexi\u00f3n\u00bb en Ajustes y en el men\u00fa \u00abM\u00e1s\u00bb",
-  "Ajustes y men\u00fa \u00abM\u00e1s\u00bb redise\u00f1ados, m\u00e1s f\u00e1ciles de entender"
+  "Puerto web distinto de 80 (por ejemplo 8888): \u00abdesde lejos\u00bb y la VPN ya usan tu puerto solos"
  ],
  "program": {
   "v": 53

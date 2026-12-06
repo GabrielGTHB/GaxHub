@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=64;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=65;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#eef2f4">
@@ -548,10 +548,11 @@ function targets(c){var a={host:c.host,port:+c.port||80,tag:'casa',id:'casa',ms:
 if(c.solo)return [a];
 seen[(a.host+':'+a.port).toLowerCase()]=1;
 function add(host,port,id,ms){if(!host)return;var k=(host+':'+port).toLowerCase();if(seen[k])return;seen[k]=1;L.push({host:host,port:port,tag:'lejos',id:id,ms:ms})}
-var h=cleanHost(c.host2);add(h.host,h.port||parseInt(c.port2,10)||80,'lejos',20000);
-var h3=cleanHost(c.host3);add(h3.host,h3.port||parseInt(c.port3,10)||80,'resp',15000);
+var dp=(+c.port&&+c.port!==8728&&+c.port!==8729)?+c.port:80;
+var h=cleanHost(c.host2);add(h.host,h.port||parseInt(c.port2,10)||dp,'lejos',20000);
+var h3=cleanHost(c.host3);add(h3.host,h3.port||parseInt(c.port3,10)||dp,'resp',15000);
 /* v64: la VPN guardada siempre cuenta como camino extra, aunque la direccion «desde lejos» sea otra */
-try{var vs=vSaved();for(var q=vs.length-1;q>=0;q--)if(vs[q]&&vs[q].serverIp){add(vs[q].serverIp,80,'vpn',9000);break}}catch(e){}
+try{var vs=vSaved();for(var q=vs.length-1;q>=0;q--)if(vs[q]&&vs[q].serverIp){add(vs[q].serverIp,vs[q].wport||dp,'vpn',9000);break}}catch(e){}
 if(!L.length)return [a];
 a.ms=5000;var all=[a].concat(L);
 if(NET.id){var k2=all.filter(function(t){return t.id===NET.id})[0];if(k2&&k2!==all[0]){all.splice(all.indexOf(k2),1);all.unshift(k2)}}
@@ -719,8 +720,8 @@ return rest(c,'/user/group?name=gax').then(function(g){if(g&&g.length)return 'ga
 return rest(c,'/user?name='+encodeURIComponent(gu)).then(function(u){if(u&&u.length){if(!/^gax/i.test(gu))return Promise.reject({exists:true,message:'Ya existe un usuario «'+gu+'» en tu MikroTik. Elige otro nombre, o vuelve atrás y usa tu usuario y clave de siempre.'});return q('/user/'+encodeURIComponent(u[0]['.id']),'PATCH',{password:gp,group:gn})}return q('/user','PUT',{name:gu,password:gp,group:gn})})}).then(function(){var n=Object.assign({},c,{user:gu,pass:gp});delete n.solo;return rest(n,'/system/resource').then(function(){W('isp.cfg',n);SY.rev=null;return J({ok:true})})}).catch(function(e){return J({ok:false,exists:!!(e&&e.exists),msg:String((e&&e.message)||e)})})},
 'PUT config':function(b){var d=JSON.parse(b||'{}'),c=cfg();
 c.host=String(d.host||c.host).trim();c.port=parseInt(d.port||c.port,10)||80;var pfix=(c.port===8728||c.port===8729);if(pfix)c.port=80;c.user=String(d.user||c.user).trim();if(d.pass||d.setpass)c.pass=String(d.pass||'');if(typeof d.sync==='boolean')c.sync=d.sync;if(typeof d.repo==='string')c.repo=REPO_RE.test(d.repo.trim())?d.repo.trim():'';
-if(typeof d.host2==='string'){var h2=cleanHost(d.host2);c.host2=h2.host;c.port2=h2.port||parseInt(d.port2,10)||80}
-if(typeof d.host3==='string'){var h3=cleanHost(d.host3);c.host3=h3.host;c.port3=h3.port||parseInt(d.port3,10)||80}
+if(typeof d.host2==='string'){var h2=cleanHost(d.host2);c.host2=h2.host;c.port2=h2.port||parseInt(d.port2,10)||c.port||80}
+if(typeof d.host3==='string'){var h3=cleanHost(d.host3);c.host3=h3.host;c.port3=h3.port||parseInt(d.port3,10)||c.port||80}
 if(d.setpass&&!String(c.host2||'').trim()){try{var vv=vSaved(),lv2=vv[vv.length-1];if(lv2&&lv2.serverIp){c.host2=lv2.serverIp;c.port2=80}}catch(x){}}
 W('isp.cfg',c);SY.rev=null;
 if(targets(c).length>1){netReset();return probe(c).then(function(rs){
@@ -1038,7 +1039,7 @@ var rec=pd.rec;if(!rec)return J({ok:false,msg:'Vuelve a tocar «Crear con Winbox
 var sp=String(d.serverPub||'').trim();
 if(sp){if(!vB64(sp))return J({ok:false,msg:'Esa clave pública no parece correcta (son 44 letras y números y termina en =). Cópiala completa de la línea CLAVE-PUBLICA de Winbox.'});rec.serverPub=sp;rec.conf=vConf(rec)}
 var lst=vSaved().filter(function(x){return x.name!==rec.name});lst.push(rec);W('gax.vpn',lst);
-var wport=80;W('isp.cfg',Object.assign({},c,{host2:rec.serverIp,port2:wport}));netReset();W('gax.vpn.pend',null);
+var wport=(+c.port&&+c.port!==8728&&+c.port!==8729)?+c.port:80;rec.wport=wport;var lst0=vSaved().filter(function(x){return x.name!==rec.name});lst0.push(rec);W('gax.vpn',lst0);W('isp.cfg',Object.assign({},c,{host2:rec.serverIp,port2:wport}));netReset();W('gax.vpn.pend',null);
 return J({ok:true,name:rec.name,ip:rec.ip,serverIp:rec.serverIp,endpoint:rec.endpoint,port:rec.port,wport:wport,conf:rec.conf,priv:rec.priv,serverPub:rec.serverPub,steps:['Gax guardó la VPN de «'+rec.name+'»','Gax ya usa '+rec.serverIp+' como dirección desde lejos'],warns:[]})};
 H['GET vpn/list']=function(){return J({list:vSaved()})};
 H['POST vpn/remove']=async function(b){var d={};try{d=JSON.parse(b||'{}')}catch(e){}var name=vName(d.name),c=cfg(),msg='';
