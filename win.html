@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=63;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=64;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -555,6 +555,7 @@ if(u==='api/fail')return a.ui_fail();
 if(u==='api/check'){if(typeof a.check_router!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.check_router(body)}
 if(u==='api/setup')return typeof a.setup_router==='function'?a.setup_router(body):{ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/config')return m==='PUT'?a.put_config(body):a.get_config();
+if(u==='api/diag')return typeof a.diag==='function'?a.diag():{ok:false,online:true,rows:[],msg:'Falta actualizar el programa de Windows (Gax.exe v53).'};
 if(u==='api/prefs')return m==='PUT'?(typeof a.put_prefs==='function'?a.put_prefs(body):{ok:false}):(typeof a.get_prefs==='function'?a.get_prefs():{ok:false});
 var NA={ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/accounts')return typeof a.list_accounts==='function'?a.list_accounts():NA;
@@ -920,10 +921,19 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div class="sx-h"><h2>Ajustes</h2><button type="button" class="sx-x" aria-label="Cerrar" onclick="$('sd').close()">×</button></div>
 <div class="sx-b" tabindex="-1" autofocus>
 <div class="cst" id="cst"><i></i><span><b id="cst-u">…</b><small id="cst-h"></small></span></div>
+<section class="sx-c" id="dg-card"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg></i><div><b>Probar la conexión</b><small>En unos segundos ves si Gax llega a tu MikroTik, por dónde entra y qué arreglar si no llega.</small></div></div>
+<button class="pri sx-btn" id="dg-b" type="button" onclick="dgRun()" style="margin-top:0">Probar conexión</button>
+<ul class="dg" id="dg-l" hidden aria-live="polite"></ul><p class="dg-t" id="dg-t" hidden></p></section>
 <div class="acb"><button class="sm" type="button" onclick="$('sd').close();openAccounts()">Cambiar de cuenta</button><button class="sm out" type="button" onclick="doLogout()">Cerrar sesión</button></div>
-<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg></i><div><b>Conexión</b><small>Los datos con los que Gax entra a tu MikroTik.</small></div></div>
-<div class="sx-g"><div class="w2"><label for="c-host">IP de tu MikroTik</label><input id="c-host" inputmode="decimal" autocomplete="off" placeholder="192.168.88.1"></div>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg></i><div><b>Datos de tu MikroTik</b><small>Con esto Gax entra cuando estás en tu red (la de casa u oficina).</small></div></div>
+<div class="sx-g"><div class="w2"><label for="c-host">IP en casa</label><input id="c-host" inputmode="decimal" autocomplete="off" placeholder="192.168.88.1"></div>
 <div><label for="c-user">Usuario</label><input id="c-user" autocomplete="off" autocapitalize="off"></div><div><label for="c-pass">Clave</label><div class="sx-pw"><input id="c-pass" type="password" autocomplete="off"><button type="button" class="sx-eye" onclick="var i=$('c-pass'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'Ocultar':'Ver'">Ver</button></div></div></div>
+</section>
+<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><div><b>Usar Gax desde lejos</b><small>Para trabajar desde otra red (laptop en la calle, otra oficina). Gax prueba primero la IP de casa y, si no responde, usa la de lejos; cambia solo.</small></div></div>
+<ol class="sx-o"><li><b>VPN fácil</b><span>La opción más segura. Gax la prepara por ti.</span></li><li><b>Dirección de internet</b><span>El nombre IP Cloud o la IP pública de tu MikroTik.</span></li></ol>
+<button class="pri sx-btn" type="button" onclick="$('sd').close();vpOpen()" style="margin-top:12px">Crear VPN fácil (recomendado)</button>
+<div class="sx-g r21" style="margin-top:14px"><div><label for="c-host2">Dirección desde lejos</label><input id="c-host2" placeholder="ej. abc123.sn.mynetname.net o 10.99.0.1" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label for="c-port2">Puerto del API</label><input id="c-port2" type="number" placeholder="8728"></div></div>
+<details class="sx-d"><summary>¿Qué dirección pongo?</summary><p class="note">• <b>Con VPN:</b> instala WireGuard en la laptop, activa el túnel y escribe aquí la IP de la VPN del MikroTik (por ejemplo 10.99.0.1).<br>• <b>Sin VPN:</b> en Winbox abre IP › Cloud, activa «DDNS Enabled» y copia el nombre «xxxx.sn.mynetname.net». Además el servicio «api» (IP › Services) debe aceptar tu conexión; por seguridad no lo abras a todo internet.<br>• Si tu proveedor te da una IP que empieza con 100.64 a 100.127 (CGNAT), desde afuera no se puede entrar: pídele una IP pública.</p></details>
 </section>
 <section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></i><div><b>Sincronización</b><small>Así la PC y el celular ven lo mismo.</small></div><label class="tg"><input id="c-sync" type="checkbox" aria-label="Sincronizar con el MikroTik"><span></span></label></div>
 </section>
@@ -1320,11 +1330,11 @@ $('f-sh').textContent='Cargado «'+x.name+'». '+(x.down>0&&x.up>0?'Revisa y toc
 let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);
-e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
+e('host2').value=c.host2||'';e('port2').value=c.host2?(c.port2||''):'';try{$('dg-l').hidden=true;$('dg-t').hidden=true}catch(x){}e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
 $('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
-fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync();if(d.ok&&(e('host').value.trim()+'|'+e('user').value.trim()).toLowerCase()!==CFGK)setTimeout(()=>location.reload(),900)}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
+fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),host2:e('host2').value.trim(),port2:e('port2').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(e('host2').value.trim()&&d.host2===undefined)m='Guardado, pero la dirección «desde lejos» necesita el programa de Windows actualizado (Gax.exe v53). '+m;if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync();if(d.ok&&(e('host').value.trim()+'|'+e('user').value.trim()).toLowerCase()!==CFGK)setTimeout(()=>location.reload(),900)}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
 /* ===== cuentas ===== */
 function acMsg(t,bad){const m=$('acm');m.textContent=t||'';m.className='note'+(bad?' bad':'')}
@@ -2844,5 +2854,62 @@ fetch('api/support/disable',{method:'POST',headers:{'Content-Type':'application/
 o.className='note'+(d&&d.ok?'':' bad');o.textContent=(d&&d.msg)||(d&&d.ok?'Listo.':'No se pudo quitar el soporte.');
 if(d&&d.ok){$('sp-rb').hidden=true;$('sp-rs').textContent='';$('sp-rw').textContent='';$('sp-r').textContent='Soporte quitado.';b.hidden=true}}).catch(x=>{b.disabled=false;o.className='note bad';o.textContent='No se pudo quitar el soporte: '+((x&&x.message)||'error')})}
 </script>
+<script>
+/* ===== v64: probar conexion + estado en el menu ===== */
+const DG_L={casa:'En casa',lejos:'Desde lejos',resp:'Respaldo',vpn:'VPN'};
+function dgRun(){const l=$('dg-l'),t=$('dg-t'),b=$('dg-b');if(!l)return;b.disabled=true;b.textContent='Probando…';t.hidden=true;l.hidden=false;
+l.innerHTML='<li class="wt"><i></i><span><b>Revisando los caminos…</b><small>Puede tardar hasta 20 segundos si no hay señal.</small></span></li>';
+fetch('api/diag').then(r=>r.json()).then(d=>{const rows=d.rows||[];l.textContent='';
+rows.forEach(r=>{const li=document.createElement('li'),i=document.createElement('i'),w=document.createElement('span'),b1=document.createElement('b'),sm=document.createElement('small');
+li.className=r.ok?'ok':(r.reach?'wn':'bd');b1.textContent=(DG_L[r.id]||r.id)+' · '+r.host+(r.port&&r.port!==80?':'+r.port:'');
+sm.textContent=r.ok?'Responde en '+r.ms+' ms'+(r.ver?' · RouterOS '+r.ver:''):(r.msg?(r.reach?'Llega al MikroTik pero: '+r.msg:r.msg):(r.abort?'No responde (se acabó el tiempo)':'No se pudo abrir la conexión'));
+w.appendChild(b1);w.appendChild(sm);li.appendChild(i);li.appendChild(w);l.appendChild(li)});
+const ok=rows.filter(r=>r.ok),rem=rows.filter(r=>r.id!=='casa');let m,c='';
+if(d.online===false){m='Este equipo no tiene internet. Revisa el Wi‑Fi o el cable y vuelve a probar.';c='bd'}
+else if(ok.length){m='✔ Todo bien: Gax está entrando por «'+(DG_L[ok[0].id]||ok[0].id)+'». Cambia solo entre casa y lejos, no tienes que tocar nada.';c='ok'}
+else if(rows.some(r=>r.reach)){m='Gax sí llega al MikroTik, pero no te deja entrar. Revisa el usuario y la clave en «Datos de tu MikroTik» y pulsa «Guardar».';c='wn'}
+else if(!rem.length){m='Ahora mismo no estás en la red de tu MikroTik y falta una dirección «desde lejos».\nPulsa «Crear VPN fácil» (recomendado), o escribe la dirección de internet de tu MikroTik.';c='wn'}
+else{m='Gax no llega por ningún camino. Prueba en este orden:\n1) Si usas VPN, abre WireGuard y activa el túnel «Gax».\n2) Revisa que la dirección «desde lejos» sea la pública o el nombre IP Cloud de tu MikroTik.\n3) Si tu proveedor te da IP privada (CGNAT), desde afuera no se puede entrar: pídele una IP pública.\n4) Prueba con datos móviles apagando el Wi‑Fi.';c='bd'}
+t.className='dg-t '+c;t.textContent=m;t.hidden=false;try{cstRefresh()}catch(e){}}).catch(()=>{l.hidden=true;t.className='dg-t bd';t.textContent='No se pudo hacer la prueba. Cierra y abre Ajustes e inténtalo otra vez (necesita el programa de Windows v53).';t.hidden=false}).finally(()=>{b.disabled=false;b.textContent='Probar conexión'})}
+</script>
+<style id="v64">
+/* Personalizar: las opciones (Efecto, Estilo...) ya no se cortan: pasan a la siguiente linea */
+#pd .seg{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible;width:100%;justify-self:stretch}
+#pd .seg button,#pd .seg button+button{flex:0 0 auto;min-width:max-content;white-space:nowrap;border:1px solid var(--b);border-radius:999px;padding:7px 14px;background:var(--s);font-size:13px}
+#pd .seg button.on{background:var(--a);color:var(--at);border-color:var(--a)}
+#pd .rg{flex-wrap:wrap;align-items:flex-start}
+#pd .rg>.seg{flex:1 1 100%}
+#pd .rg>.sm{flex:none}
+#pd .tabs{flex-wrap:wrap;border-radius:20px;gap:4px}
+#pd .tabs button{flex:1 1 calc(50% - 4px);font-size:13.5px;line-height:1.2;padding:9px 8px}
+#pd .opt{grid-template-columns:120px minmax(0,1fr)}
+@media (max-width:480px){#pd .opt{grid-template-columns:1fr}}
+/* Ajustes: estado, prueba de conexion y guia */
+#sd .cst{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1px solid var(--b)}
+#sd .cst>span{flex:1;min-width:0;font-weight:700;line-height:1.3}
+#sd .cst>i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--m)}
+#sd .cst.ok>i{background:var(--ok);box-shadow:0 0 0 4px var(--okb)}
+#sd .cst.no>i{background:var(--bd);box-shadow:0 0 0 4px var(--bdb)}
+#sd .cst .sm{flex:none;border-radius:10px}
+#sd ol.sx-o{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:o}
+#sd ol.sx-o li{counter-increment:o;display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--s2)}
+#sd ol.sx-o li::before{content:counter(o);grid-row:1/3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--a);color:var(--at)}
+#sd ol.sx-o li b{font-size:14px}
+#sd ol.sx-o li span{font-size:12.5px;color:var(--m);line-height:1.35}
+#sd ul.dg{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+#sd ul.dg li{display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:14px;background:var(--s2);border:1px solid var(--b)}
+#sd ul.dg li>i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--m)}
+#sd ul.dg li.ok>i{background:var(--ok);box-shadow:0 0 0 4px var(--okb)}
+#sd ul.dg li.bd>i{background:var(--bd);box-shadow:0 0 0 4px var(--bdb)}
+#sd ul.dg li.wn>i{background:var(--wn);box-shadow:0 0 0 4px var(--wnb)}
+#sd ul.dg li.wt>i{border:2px solid var(--b);border-top-color:var(--a);background:none;animation:dgspin .8s linear infinite}
+#sd ul.dg li b{display:block;font-size:14px;overflow-wrap:anywhere}
+#sd ul.dg li small{display:block;color:var(--m);font-size:12.5px;line-height:1.35}
+#sd .dg-t{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-line;background:var(--s2)}
+#sd .dg-t.ok{background:var(--okb);color:var(--ok)}#sd .dg-t.bd{background:var(--bdb);color:var(--bd)}#sd .dg-t.wn{background:var(--wnb);color:var(--wn)}
+#sd .dg[hidden],#sd .dg-t[hidden]{display:none}
+@keyframes dgspin{to{transform:rotate(360deg)}}
+#sd .cst small{display:block;color:var(--m);font-weight:500;font-size:12.5px}
+</style>
 </body>
 </html>

@@ -1,20 +1,22 @@
 {
- "v": 63,
- "win": "daefcccfe6c39c3b00ceec62d89daecbcd8341222dac89d3e9c2cd238fab4965",
- "apk": "93bad0d4e2ee5f5df7cb52932ed5725d81be12568763c3612cbf5711397ff3a6",
+ "v": 64,
+ "win": "240f7e2829ce32958d301ad8184e6dd731aebabc5428d5eec823a2034221e435",
+ "apk": "f26b71ef0af46de5c9f78c9ff43e9fbf888b7320381397b3dd9a50e85334159f",
  "notes": [
-  "Nueva ventana de actualizaciones: m\u00e1s clara, con lo nuevo en lista y barra de avance"
+  "Desde lejos: Gax ya no se queda esperando la IP de casa; prueba casa y lejos a la vez y entra por la primera que responde",
+  "Nuevo bot\u00f3n \u00abProbar conexi\u00f3n\u00bb en Ajustes: te dice por d\u00f3nde entra Gax y qu\u00e9 arreglar",
+  "Puedes poner una direcci\u00f3n de respaldo, y la VPN guardada cuenta sola como camino extra",
+  "La PC/laptop tambi\u00e9n acepta \u00abDirecci\u00f3n desde lejos\u00bb (VPN o IP Cloud) con la IP de casa como primera opci\u00f3n",
+  "Ajustes redise\u00f1ados: m\u00e1s claros, con pasos y explicaciones simples",
+  "Men\u00fa \u00abM\u00e1s\u00bb del celular reordenado en fichas grandes, con el estado de la conexi\u00f3n arriba",
+  "Personalizar: los efectos ya no se cortan, ahora se acomodan en varias l\u00edneas"
  ],
  "notes_apk": [
-  "Arreglado: \u00abVolver a conectar\u00bb ya funciona con la VPN activa y te dice qu\u00e9 IP usar si no llega",
-  "Nueva ventana de actualizaciones: m\u00e1s clara, con lo nuevo en lista y barra de avance",
-  "Ajustes: ahora puedes tener varias cuentas (varios MikroTik) y cambiar entre ellas sin volver a escribir los datos",
-  "Men\u00fa \u00abM\u00e1s\u00bb reordenado en cuatro grupos, y con acceso directo a Cuentas",
-  "VPN: Gax guarda el archivo en Descargas y abre WireGuard; si no se puede, te muestra botones para abrirlo o instalarlo"
+  "Desde lejos: ahora funciona con datos m\u00f3viles sin quedarse esperando la IP de casa",
+  "Nuevo \u00abProbar conexi\u00f3n\u00bb en Ajustes y en el men\u00fa \u00abM\u00e1s\u00bb",
+  "Ajustes y men\u00fa \u00abM\u00e1s\u00bb redise\u00f1ados, m\u00e1s f\u00e1ciles de entender"
  ],
  "program": {
-  "v": 52,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V64/Gax-windows.zip",
-  "sha256": "369b0f1c6eecdf3aeed6f13200d5137053278da8e604314fa9ae301a50853bb3"
+  "v": 53
  }
 }
