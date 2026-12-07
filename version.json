@@ -1,23 +1,22 @@
 {
- "v": 66,
- "win": "88548ce06ae642d574dfdaf56e1f36b8604f1e0edd38435040d1611d9c455b15",
- "apk": "1c9cb90e69ad29c8c56f24040d6054434c52dd217cd9cb4ae2f1e5a96fa0820a",
+ "v": 67,
+ "win": "204285b85cb94243da0416c2311bd20615869807092f4ed9aa15e53ef0c987ca",
+ "apk": "59e8676b5751b85a433d194bb54cd4e8d41c3b66c151cf2e5fb7b4c2c12426cf",
  "notes": [
-  "Cortes que s\u00ed cortan: clientes PPP (se desactiva el secret y se cierra su sesi\u00f3n en Active Connections) y los que no tengan secret",
-  "Tambi\u00e9n corta a quien ten\u00eda burst o la queue desactivada, y comprueba que el MikroTik aplic\u00f3 el corte",
-  "Una sola animaci\u00f3n de entrada y un solo sonido, suaves y livianos; se pueden apagar en Personalizar",
-  "Personalizar m\u00e1s simple: Animaciones, Sonido y Volumen",
-  "La PC ya no abre el navegador (ni para actualizar): Gax baja el programa nuevo y lo muestra en el Explorador",
-  "Para cortar PPP desde la PC hace falta el programa nuevo (Gax.exe v54)"
+  "Nuevo \u00abVolver a cortar\u00bb: repite el corte a los clientes que ya est\u00e1n cortados (si volvieron a tener internet o un corte no se aplic\u00f3)",
+  "Los sonidos vuelven: se oyen al tocar botones, abrir y cerrar ventanas y ordenar la lista, y suenan m\u00e1s fuerte",
+  "Soporte remoto: el t\u00e9cnico prueba la conexi\u00f3n paso a paso y Gax le dice exactamente qu\u00e9 falla (puerto, conexi\u00f3n segura o clave)",
+  "Soporte remoto: ahora prueba solo el puerto cifrado 8729, sin esperar 8 segundos en el puerto 8728",
+  "Soporte remoto: el certificado se crea tambi\u00e9n en MikroTik con otra versi\u00f3n de RouterOS",
+  "La PC abre Gax en su propia ventana de programa, sin Edge ni Chrome (si Windows no puede, usa Edge como respaldo)",
+  "Para el soporte y la ventana propia hace falta el programa nuevo (Gax.exe v55)"
  ],
  "notes_apk": [
-  "Cortes que s\u00ed cortan: clientes PPP (secret y sesi\u00f3n activa), burst y queues desactivadas",
-  "Una sola animaci\u00f3n de entrada y un solo sonido, suaves; se pueden apagar",
-  "Personalizar m\u00e1s simple"
+  "Nuevo \u00abVolver a cortar\u00bb en el men\u00fa: repite el corte a los clientes ya cortados",
+  "Los sonidos vuelven: se oyen al tocar botones, abrir y cerrar ventanas y ordenar la lista",
+  "Mensaje de conexi\u00f3n m\u00e1s claro cuando usas la VPN de tu cliente"
  ],
  "program": {
-  "v": 54,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V66/Gax-windows.zip",
-  "sha256": "e4035e9771bc70a7c3cb3c73487ac5a6cbd8882eaa42f52acfbc87ad7f5c72e7"
+  "v": 55
  }
 }
