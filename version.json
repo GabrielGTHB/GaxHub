@@ -3,7 +3,12 @@
  "win": "88548ce06ae642d574dfdaf56e1f36b8604f1e0edd38435040d1611d9c455b15",
  "apk": "1c9cb90e69ad29c8c56f24040d6054434c52dd217cd9cb4ae2f1e5a96fa0820a",
  "notes": [
-  "Mejoras y correcciones"
+  "Cortes que s\u00ed cortan: clientes PPP (se desactiva el secret y se cierra su sesi\u00f3n en Active Connections) y los que no tengan secret",
+  "Tambi\u00e9n corta a quien ten\u00eda burst o la queue desactivada, y comprueba que el MikroTik aplic\u00f3 el corte",
+  "Una sola animaci\u00f3n de entrada y un solo sonido, suaves y livianos; se pueden apagar en Personalizar",
+  "Personalizar m\u00e1s simple: Animaciones, Sonido y Volumen",
+  "La PC ya no abre el navegador (ni para actualizar): Gax baja el programa nuevo y lo muestra en el Explorador",
+  "Para cortar PPP desde la PC hace falta el programa nuevo (Gax.exe v54)"
  ],
  "notes_apk": [
   "Cortes que s\u00ed cortan: clientes PPP (secret y sesi\u00f3n activa), burst y queues desactivadas",
