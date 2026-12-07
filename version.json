@@ -1,12 +1,14 @@
 {
- "v": 65,
- "win": "8ad127ba2956b5252ed4fb31a638b019a447c242c9acd921babcc91cdcc5b46c",
- "apk": "79a0c63b68b56a67f5397e4d0b5b52b64d143f6436a137b6d0a9a35dc1324090",
+ "v": 66,
+ "win": "88548ce06ae642d574dfdaf56e1f36b8604f1e0edd38435040d1611d9c455b15",
+ "apk": "1c9cb90e69ad29c8c56f24040d6054434c52dd217cd9cb4ae2f1e5a96fa0820a",
  "notes": [
-  "Puerto web distinto de 80 (por ejemplo 8888): \u00abdesde lejos\u00bb, el respaldo y la VPN ya usan tu puerto solos"
+  "Mejoras y correcciones"
  ],
  "notes_apk": [
-  "Puerto web distinto de 80 (por ejemplo 8888): \u00abdesde lejos\u00bb y la VPN ya usan tu puerto solos"
+  "Cortes que s\u00ed cortan: clientes PPP (secret y sesi\u00f3n activa), burst y queues desactivadas",
+  "Una sola animaci\u00f3n de entrada y un solo sonido, suaves; se pueden apagar",
+  "Personalizar m\u00e1s simple"
  ],
  "program": {
   "v": 53

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=65;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=66;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -572,7 +572,8 @@ const NT=[['nieve','#f5f7fb','#ffffff','#edf1f8','#1b2333','#667089','#dbe1ee','
 const TH=['auto','light','nieve','menta','lavanda','sepia','dark','oled','midnight','bosque','atardecer','dracula','oceano','nord','carbon','cereza'],DK=['dark','oled','midnight','bosque','atardecer','dracula','oceano','nord','carbon','cereza'];
 (function(){const L='--ok:#15803d;--okb:#dcf5e4;--wn:#a16207;--wnb:#fdefc6;--bd:#b91c1c;--bdb:#fbe0e0',D='--ok:#6ee7a0;--okb:#11301f;--wn:#fbbf24;--wnb:#33280c;--bd:#fca5a5;--bdb:#3a1818';
 const st=document.createElement('style');st.textContent=NT.map(x=>':root[data-theme="'+x[0]+'"]{color-scheme:'+(x[9]?'dark':'light')+';--bg:'+x[1]+';--s:'+x[2]+';--s2:'+x[3]+';--t:'+x[4]+';--m:'+x[5]+';--b:'+x[6]+';--a:'+x[7]+';--at:'+x[8]+';'+(x[9]?D:L)+'}').join('');document.head.appendChild(st)})();
-const DEFP={wel:false,theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'aurora',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:true,vol:.55,pack:'cristal',btn:null,sort:'nombre',dir:1,astyle:'clasico'};
+const DEFP={wel:false,theme:'auto',accent:'',density:'normal',round:'normal',zoom:1,anim:true,intro:'aurora',name:'Gax',sndIntro:true,sndIntroType:'bienvenida',sndUi:true,hov:false,vol:.35,pack:'sutil',btn:null,sort:'nombre',dir:1,astyle:'suave'};
+try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)DEFP.anim=false}catch(e){}
 let PREFS_FRESH=true;try{PREFS_FRESH=!localStorage.getItem('panelisp.prefs2')}catch(e){}
 let P=Object.assign({},DEFP);
 try{const s=JSON.parse(localStorage.getItem('panelisp.prefs2')||'{}');Object.assign(P,s);if(s.snd===false&&s.sndIntro===undefined){P.sndIntro=P.sndUi=P.hov=false}}catch(e){}
@@ -582,7 +583,8 @@ if(['aurora','ondas','zoom','cortina','persianas','desenfoque','giro','latido','
 if(['clasico', 'suave', 'deslizar', 'zoom', 'rebote', 'cascada', 'giro3d', 'desenfoque', 'elastico', 'neon'].indexOf(P.astyle)<0)P.astyle='clasico';
 if(TH.indexOf(P.theme)<0)P.theme='auto';
 P.zoom=Math.min(1.25,Math.max(.85,+P.zoom||1));P.vol=Math.min(1,Math.max(0,+P.vol));if(isNaN(P.vol))P.vol=.4;
-function fixP(){P.btn=P.btn&&typeof P.btn==='object'?P.btn:{};['pay','back','cut'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(P.btn[k]||''))delete P.btn[k]});if(['cristal','sutil','retro','gota','teclas'].indexOf(P.pack)<0)P.pack='cristal';if(['bienvenida','campanas','ascenso','pulso','arcade','brisa','latido'].indexOf(P.sndIntroType)<0)P.sndIntroType='bienvenida'}fixP();if(P.v!==17){P.hov=true;P.v=17;if(P.intro!=='none')P.intro='aurora';if(P.sndIntroType==='campanas')P.sndIntroType='bienvenida';savePrefs()}
+function fixP(){P.btn=P.btn&&typeof P.btn==='object'?P.btn:{};['pay','back','cut'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(P.btn[k]||''))delete P.btn[k]});if(['cristal','sutil','retro','gota','teclas'].indexOf(P.pack)<0)P.pack='cristal';if(['bienvenida','campanas','ascenso','pulso','arcade','brisa','latido'].indexOf(P.sndIntroType)<0)P.sndIntroType='bienvenida'}fixP();/* v66: una sola animacion de entrada, un solo estilo de animacion y un solo sonido (suave) */
+P.intro='aurora';P.astyle='suave';P.sndIntroType='bienvenida';P.pack='sutil';P.hov=false;if(P.v!==66){P.sndIntro=P.sndUi=!!(P.sndUi&&P.sndIntro);P.vol=Math.min(P.vol,.4);P.v=66;savePrefs()}
 function savePrefs(){try{localStorage.setItem('panelisp.prefs2',JSON.stringify(P))}catch(e){}}
 const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
 const mixc=(c,t)=>'#'+hx(c).map(v=>Math.round(v+(255-v)*t).toString(16).padStart(2,'0')).join('');
@@ -990,19 +992,13 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div class="opt"><label>Densidad</label><div class="seg" data-k="density"><button data-v="compact">Compacta</button><button data-v="normal">Normal</button><button data-v="comfy">Amplia</button></div></div>
 <div class="opt"><label>Esquinas</label><div class="seg" data-k="round"><button data-v="sharp">Rectas</button><button data-v="normal">Normales</button><button data-v="round">Redondas</button></div></div>
 <div class="opt"><label for="p-zoom">Tamaño de letra</label><div class="rg"><input id="p-zoom" type="range" min=".85" max="1.25" step=".05"><output id="p-zoomv"></output></div></div>
-<div class="sec">Animaciones de la app</div>
+<div class="sec">Animación y sonido</div>
 <div class="opt"><label for="p-anim">Animaciones</label><label class="tg"><input id="p-anim" type="checkbox"><span></span></label></div>
-<div class="opt"><label>Estilo</label><div class="rg"><div class="seg" data-k="astyle"><button data-v="clasico">Clásico</button><button data-v="suave">Suave</button><button data-v="deslizar">Deslizar</button><button data-v="zoom">Zoom</button><button data-v="rebote">Rebote</button><button data-v="cascada">Cascada</button><button data-v="giro3d">Giro 3D</button><button data-v="desenfoque">Desenfoque</button><button data-v="elastico">Elástico</button><button data-v="neon">Neón</button></div><button class="sm" id="p-aprev" type="button">Probar</button></div></div>
-<div class="sec">Animación y sonido de entrada</div>
-<div class="opt"><label>Efecto</label><div class="rg"><div class="seg" data-k="intro"><button data-v="aurora">Aurora</button><button data-v="ondas">Ondas</button><button data-v="zoom">Zoom</button><button data-v="cortina">Cortina</button><button data-v="persianas">Persianas</button><button data-v="desenfoque">Desenfoque</button><button data-v="giro">Giro</button><button data-v="latido">Latido</button><button data-v="none">Ninguno</button></div><button class="sm" id="p-prev">Probar</button></div></div>
-<div class="opt"><label for="p-isnd">Sonido de entrada</label><select id="p-isnd"><option value="bienvenida">Bienvenida</option><option value="campanas">Campanas</option><option value="ascenso">Ascenso</option><option value="pulso">Pulso</option><option value="arcade">Arcade</option><option value="brisa">Brisa</option><option value="latido">Latido</option><option value="none">Sin sonido</option></select></div>
-<div class="sec">Sonidos de la app</div>
-<div class="opt"><label for="p-sndu">Interfaz</label><label class="tg"><input id="p-sndu" type="checkbox"><span></span></label></div>
-<div class="opt"><label for="p-hov">Al pasar el mouse</label><label class="tg"><input id="p-hov" type="checkbox"><span></span></label></div>
-<div class="opt"><label for="p-pack">Estilo</label><select id="p-pack"><option value="cristal">Cristal</option><option value="sutil">Sutil</option><option value="retro">Retro</option><option value="gota">Gota</option><option value="teclas">Teclas</option></select></div>
-<div class="opt"><label for="p-vol">Volumen</label><div class="rg"><input id="p-vol" type="range" min="0" max="1" step=".05"><output id="p-volv"></output></div></div>
+<div class="opt"><label for="p-sndu">Sonido</label><label class="tg"><input id="p-sndu" type="checkbox"><span></span></label></div>
+<div class="opt"><label for="p-vol">Volumen</label><div class="rg"><input id="p-vol" type="range" min="0" max=".7" step=".05"><output id="p-volv"></output></div></div>
+<div class="opt"><label>Entrada</label><button class="sm" id="p-prev" type="button">Ver la animación de entrada</button></div>
 </div>
-<p class="note">Los cambios se ven al instante y se guardan solo en este dispositivo. «Probar» muestra la animación con su sonido. El efecto de entrada necesita las animaciones activadas.</p>
+<p class="note">Los cambios se ven al instante y se guardan solo en este dispositivo. Si tu equipo es lento o te molesta el movimiento, apaga las animaciones.</p>
 <div class="foot"><button onclick="resetPrefs()">Restablecer</button><button class="pri" onclick="$('pd').close()">Listo</button></div>
 </dialog>
 
@@ -1402,7 +1398,7 @@ err:t=>{osc('triangle',210,t,.15,V*.9,{to:150});osc('triangle',175,t+.16,.22,V*.
 del:t=>{nz(t,.2,2200,300,V*.7,.9);osc('sine',300,t,.18,V*.6,{to:110})}};
 /* sonidos de entrada */
 const INTRO={
-bienvenida:t=>{const R=[[392,494,587,784],[330,392,494,659],[349,440,523,698]][Math.floor(Math.random()*3)];nz(t,.7,400,2200,.02,.5);R.forEach((f,i)=>{osc('sine',f,t+.12+i*.16,1.1,.07,{at:.04});osc('sine',f*2,t+.12+i*.16,.6,.02,{at:.03})});osc('triangle',R[0]/2,t,1.4,.05,{lp:700,at:.2})},
+bienvenida:t=>{[[523.25,0],[659.25,.2],[783.99,.4]].forEach(function(x){osc('sine',x[0],t+x[1],1.7,.05,{at:.06,lp:2600});osc('sine',x[0]*2,t+x[1],.9,.01,{at:.06})});osc('sine',261.63,t,2.2,.03,{at:.3,lp:600})},
 
 campanas:t=>{[523,659,784,1047,1319].forEach((f,i)=>bell(f,t+.15+i*.13,.9,.1));nz(t,.5,500,3500,.03)},
 ascenso:t=>{nz(t,.9,300,5000,.06,.8);[262,330,392,523].forEach((f,i)=>osc('sawtooth',f,t+.3+i*.01,1.2,.03,{lp:1800,at:.25}));bell(1047,t+.85,.9,.1);bell(1568,t+.95,1,.08)},
@@ -1411,7 +1407,7 @@ arcade:t=>{[392,523,659,784,1047,1319].forEach((f,i)=>osc('square',f,t+i*.07,.14
 brisa:t=>{nz(t,1.1,700,2600,.05,.6);bell(880,t+.55,1,.08);bell(1319,t+.7,1.1,.07)},
 latido:t=>{osc('sine',110,t,.3,.34,{to:45});osc('sine',100,t+.22,.34,.3,{to:40});[392,494,587].forEach(f=>osc('triangle',f,t+.55,1.1,.06,{lp:2000,at:.12}));bell(1175,t+.75,.9,.07)}};
 let lastSfx=0;
-function sfx(n,force){lastSfx=performance.now();if(!(force||(n==='intro'?P.sndIntro:P.sndUi)))return;const a=actxGet();if(!a)return;mg.gain.value=P.vol*1.5;
+function sfx(n,force){lastSfx=performance.now();if(!force&&(n==='tick'||n==='open'||n==='close'||n==='sort'))return;if(!(force||(n==='intro'?P.sndIntro:P.sndUi)))return;const a=actxGet();if(!a)return;mg.gain.value=P.vol*1.5;
 const go=()=>{try{const t=a.currentTime+.015;if(n==='intro')(INTRO[P.sndIntroType]||INTRO.campanas)(t);else if(SFX[n])SFX[n](t)}catch(e){}};
 if(a.state==='running')go();else{const p=a.resume();if(p)p.then(()=>{if(a.state==='running')go()}).catch(()=>{})}}
 /* desbloquear el audio con cualquier toque, tecla o clic */
@@ -1451,25 +1447,20 @@ document.querySelectorAll('#pd .seg').forEach(s=>s.querySelectorAll('button').fo
 document.querySelectorAll('#pd .sw').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===(P.accent||'').toLowerCase()));
 $('p-color').value=P.accent||'#0f766e';
 $('p-zoom').value=P.zoom;$('p-zoomv').textContent=Math.round(P.zoom*100)+'%';
-$('p-anim').checked=P.anim;$('p-sndu').checked=P.sndUi;$('p-name').value=P.name;$('p-hov').checked=P.hov;
-$('p-isnd').value=P.sndIntro?P.sndIntroType:'none';
+$('p-anim').checked=P.anim;$('p-sndu').checked=P.sndUi;$('p-name').value=P.name;
 $('p-vol').value=P.vol;$('p-volv').textContent=Math.round(P.vol*100)+'%';
-$('p-prev').disabled=P.intro==='none'||!P.anim;$('p-aprev').disabled=!P.anim;$('p-theme').value=P.theme;$('p-pack').value=P.pack;syncBtn()}
+$('p-prev').disabled=!P.anim;$('p-theme').value=P.theme;syncBtn()}
 function setPref(k,v){P[k]=v;savePrefs();applyPrefs();syncPrefUI();if(k==='astyle')setTimeout(previewAnim,20)}
 function openPrefs(){syncPrefUI();$('pd').showModal()}
 function resetPrefs(){P=Object.assign({},DEFP);P.btn={};savePrefs();applyPrefs();sortBy=P.sort;sortDir=P.dir;syncPrefUI();syncSortUI();applyName();render();sfx('ok')}
 $('pd').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){setPref(b.parentNode.dataset.k,b.dataset.v);return}const w=e.target.closest('.sw');if(w)setPref('accent',w.dataset.c)});
 $('p-theme').onchange=e=>setPref('theme',e.target.value);
-$('p-pack').onchange=e=>{setPref('pack',e.target.value);sfx('ok',true)};
 $('p-zoom').addEventListener('input',e=>{const z=+e.target.value;$('p-zoomv').textContent=Math.round(z*100)+'%';live(()=>document.documentElement.style.setProperty('--zoom',zoomEff(z)))});
 $('p-zoom').addEventListener('change',e=>{liveStop();dragOff();setPref('zoom',+e.target.value)});
 $('p-vol').addEventListener('input',e=>{P.vol=+e.target.value;$('p-volv').textContent=Math.round(P.vol*100)+'%';if(mg)mg.gain.value=P.vol*1.5});
 $('p-vol').addEventListener('change',()=>{savePrefs();sfx('ok',true)});
-$('p-hov').onchange=e=>{setPref('hov',e.target.checked);if(e.target.checked){unlock();setTimeout(()=>{const a=actxGet();if(a&&a.state==='running'){mg.gain.value=P.vol*1.5;pk().n(784,a.currentTime+.01,.12,V*.6)}},60)}};
 $('p-anim').onchange=e=>setPref('anim',e.target.checked);
-$('p-aprev').onclick=previewAnim;
-$('p-isnd').onchange=e=>{const v=e.target.value;P.sndIntro=v!=='none';if(P.sndIntro)P.sndIntroType=v;savePrefs();syncPrefUI();if(P.sndIntro)sfx('intro',true)};
-$('p-sndu').onchange=e=>{setPref('sndUi',e.target.checked);if(e.target.checked)sfx('ok')};
+$('p-sndu').onchange=e=>{P.sndIntro=e.target.checked;setPref('sndUi',e.target.checked);if(e.target.checked)sfx('ok')};
 $('p-name').oninput=e=>{P.name=e.target.value.slice(0,20);savePrefs();applyName()};
 $('p-prev').onclick=()=>{$('pd').close();setTimeout(()=>playIntro(openPrefs),240)};
 let ARP=[];
@@ -1524,7 +1515,7 @@ function buildName(){const n=appName();$('intro').querySelector('.it').innerHTML
 function applyName(){const n=appName();document.title=n+' · Panel de clientes';$('appname').textContent=n;if($('intro'))buildName()}
 applyName();
 /* ===== saludos y consejos (se muestran en la pantalla de entrada) ===== */
-const TIPS=['Haz clic en el título de una columna para ordenar; otro clic invierte el orden.','En «Orden» eliges por qué ordenar y si va de menor a mayor o al revés.','Registrar pago suma un mes a la fecha, y si el cliente estaba cortado lo reactiva solo.','Cortar deja al cliente en 1k/1k y Reactivar le devuelve su plan.','Cada cliente necesita una simple queue con el mismo nombre que en el panel.','Copia clientes.db y config.json de vez en cuando como respaldo.','Ajustes guarda la conexión con el MikroTik y la prueba al momento.','«Cortar vencidos» suspende a todos los morosos de una sola vez.','Puedes buscar por nombre, IP, teléfono o queue.','En Personalizar cambias colores, tamaño, sonidos y eliges entre 10 estilos de animación.','Ordena por fecha de pago para ver primero a quien vence antes.','«Importar del MikroTik» trae las queues que aún no están en el panel.','Crea un usuario del MikroTik solo para el panel, con permisos api, read y write.','La PC y el celular comparten los clientes por el MikroTik: un pago registrado en uno aparece en el otro en unos segundos.','Registrar pagos y Reactivar a todos son botones separados: tú eliges a quién aplicar cada uno.','Si un pago ya estaba registrado, la app te avisa antes de repetirlo; tú decides si continuar.','Usa Grupos para separar zonas o torres y filtra la lista por grupo.'];
+const TIPS=['Haz clic en el título de una columna para ordenar; otro clic invierte el orden.','En «Orden» eliges por qué ordenar y si va de menor a mayor o al revés.','Registrar pago suma un mes a la fecha, y si el cliente estaba cortado lo reactiva solo.','Cortar deja al cliente en 1k/1k y Reactivar le devuelve su plan.','Cada cliente necesita una simple queue con el mismo nombre que en el panel.','Copia clientes.db y config.json de vez en cuando como respaldo.','Ajustes guarda la conexión con el MikroTik y la prueba al momento.','«Cortar vencidos» suspende a todos los morosos de una sola vez.','Puedes buscar por nombre, IP, teléfono o queue.','En Personalizar cambias colores y tamaño, y puedes apagar las animaciones y el sonido.','Ordena por fecha de pago para ver primero a quien vence antes.','«Importar del MikroTik» trae las queues que aún no están en el panel.','Crea un usuario del MikroTik solo para el panel, con permisos api, read y write.','La PC y el celular comparten los clientes por el MikroTik: un pago registrado en uno aparece en el otro en unos segundos.','Registrar pagos y Reactivar a todos son botones separados: tú eliges a quién aplicar cada uno.','Si un pago ya estaba registrado, la app te avisa antes de repetirlo; tú decides si continuar.','Usa Grupos para separar zonas o torres y filtra la lista por grupo.'];
 function greet(){const h=new Date().getHours();return h<6?'🌙 ¡Buenas noches!':h<12?'☀️ ¡Buenos días!':h<19?'🌤️ ¡Buenas tardes!':'🌙 ¡Buenas noches!'}
 /* ===== sonido al pasar el mouse ===== */
 const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5],HOVSEL='button:not(:disabled),.row,.pill,select,.logo,.sw,.hb,.tg,.bi,.seg button',CAN_HOVER=matchMedia('(hover:hover)').matches;
@@ -1668,7 +1659,7 @@ let PROGN=0;
 function progNote(d,manual){const b=$('c-prog');if(!b)return;if(d&&d.prog_url){b.hidden=false;b.textContent='Descargar programa nuevo'+(d.prog_v?' (v'+d.prog_v+')':'');
 if(manual){if(confirm('Hay un programa nuevo de Gax'+(d.prog_v?' (versión '+d.prog_v+')':'')+'. ¿Abrir la página de descarga?'))openProg()}
 else if(PROGN!==(d.prog_v||1)){PROGN=d.prog_v||1;toast('Hay un programa nuevo de Gax. Descárgalo en Ajustes > «Descargar programa nuevo».',10000)}}else b.hidden=true}
-function openProg(){fetch('api/open_release',{method:'POST'}).then(r=>r.json()).catch(()=>null).then(r=>{if(!r||!r.ok)toast('Abre la página de Releases de tu repositorio en GitHub y baja Gax-windows.zip',9000)})}
+function openProg(){toast('Descargando el programa nuevo…',5000);fetch('api/open_release',{method:'POST'}).then(r=>r.json()).catch(()=>null).then(r=>{if(!r||!r.ok)toast((r&&r.msg)||'No se pudo descargar. Baja Gax-windows.zip desde Releases en tu repositorio de GitHub.',9000);else toast(r.msg||'Listo',9000)})}
 function updCheck(manual){UPDI.last=Date.now();const u=$('c-umsg');if(manual&&u)u.textContent='Buscando...';
 const req=manual?updReq('check',($('c-repo').value||'').trim()):updReq('check');
 return req.then(d=>{if(!d)return;
@@ -2910,6 +2901,29 @@ t.className='dg-t '+c;t.textContent=m;t.hidden=false;try{cstRefresh()}catch(e){}
 #sd .dg[hidden],#sd .dg-t[hidden]{display:none}
 @keyframes dgspin{to{transform:rotate(360deg)}}
 #sd .cst small{display:block;color:var(--m);font-weight:500;font-size:12.5px}
+</style>
+<style id="v66">
+/* ===== v66: una sola animacion de entrada (Aurora suave). Solo opacity/transform: liviana en cualquier PC o celular ===== */
+html.intro[data-intro=aurora] #intro .ic::before{content:"";position:absolute;left:50%;top:50%;width:min(110vmin,760px);height:min(110vmin,760px);margin:calc(min(110vmin,760px)/-2) 0 0 calc(min(110vmin,760px)/-2);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 32%,transparent),transparent 72%);opacity:0;filter:none;will-change:opacity,transform;animation:v66Glow 1.5s ease-out both}
+html[data-intro=aurora] #intro .it,html[data-intro=aurora] #intro .is,html[data-intro=aurora] #intro .ibar,html[data-intro=aurora] #intro .itip{position:relative}
+html[data-intro=aurora] .ring{display:block;animation:v66Ring 1.4s cubic-bezier(.2,.7,.2,1) .35s 1 both}
+html[data-intro=aurora] .ring.r2{display:none}
+html[data-intro=aurora] .ilogo{animation:v66Logo .8s cubic-bezier(.2,.9,.25,1) both}
+html[data-intro=aurora] .it span{display:inline-block;animation:v66Let .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + var(--i)*60ms)}
+html[data-intro=aurora] #intro.out{animation:v66Out .5s ease forwards}
+@keyframes v66Glow{0%{opacity:0;transform:scale(.7)}45%{opacity:1}100%{opacity:.55;transform:scale(1.08)}}
+@keyframes v66Ring{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes v66Logo{from{opacity:0;transform:scale(.86) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v66Let{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes v66Out{to{opacity:0}}
+/* ventanas: entran y salen con suavidad */
+html.anim dialog[open]{animation:v66Dlg .26s cubic-bezier(.2,.8,.2,1) both}
+html.anim dialog[open]::backdrop{animation:v66Bd .26s ease both}
+html.anim dialog[open].closing{animation:v66DlgOut .17s ease both}
+@keyframes v66Dlg{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@keyframes v66Bd{from{opacity:0}}
+@keyframes v66DlgOut{to{opacity:0;transform:translateY(6px) scale(.99)}}
+@media (prefers-reduced-motion:reduce){html #intro,html #intro *,html dialog[open],html dialog[open]::backdrop{animation-duration:.01ms!important;animation-delay:0s!important}}
 </style>
 </body>
 </html>
