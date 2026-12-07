@@ -16,6 +16,8 @@
   "Personalizar m\u00e1s simple"
  ],
  "program": {
-  "v": 54
+  "v": 54,
+  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V66/Gax-windows.zip",
+  "sha256": "e4035e9771bc70a7c3cb3c73487ac5a6cbd8882eaa42f52acfbc87ad7f5c72e7"
  }
 }
