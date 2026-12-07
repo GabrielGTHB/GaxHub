@@ -1,15 +1,11 @@
 {
- "v": 67,
- "win": "204285b85cb94243da0416c2311bd20615869807092f4ed9aa15e53ef0c987ca",
- "apk": "59e8676b5751b85a433d194bb54cd4e8d41c3b66c151cf2e5fb7b4c2c12426cf",
+ "v": 68,
+ "win": "1394f578ea26a6957de6d9ff12be437bbb8959a79b8d75620add9e4a0381b58b",
+ "apk": "9f777882a217d4ff08e7186ccc83d332024b1211708587d3f0d581c123452ac1",
  "notes": [
-  "Nuevo \u00abVolver a cortar\u00bb: repite el corte a los clientes que ya est\u00e1n cortados (si volvieron a tener internet o un corte no se aplic\u00f3)",
-  "Los sonidos vuelven: se oyen al tocar botones, abrir y cerrar ventanas y ordenar la lista, y suenan m\u00e1s fuerte",
-  "Soporte remoto: el t\u00e9cnico prueba la conexi\u00f3n paso a paso y Gax le dice exactamente qu\u00e9 falla (puerto, conexi\u00f3n segura o clave)",
-  "Soporte remoto: ahora prueba solo el puerto cifrado 8729, sin esperar 8 segundos en el puerto 8728",
-  "Soporte remoto: el certificado se crea tambi\u00e9n en MikroTik con otra versi\u00f3n de RouterOS",
-  "La PC abre Gax en su propia ventana de programa, sin Edge ni Chrome (si Windows no puede, usa Edge como respaldo)",
-  "Para el soporte y la ventana propia hace falta el programa nuevo (Gax.exe v55)"
+  "Programa nuevo (Gax.exe v56): \u00abEditar conexi\u00f3n\u00bb y los dem\u00e1s ajustes funcionan tambi\u00e9n en la ventana propia de Windows",
+  "Arreglado: \u00abEditar conexi\u00f3n\u00bb ya no dice \u00abLos ajustes solo se cambian desde la PC\u00bb por error; si algo falla, muestra el detalle",
+  "En Ajustes ahora se ve la versi\u00f3n de la pantalla y la del programa, para saber si necesitas bajar el programa nuevo"
  ],
  "notes_apk": [
   "Nuevo \u00abVolver a cortar\u00bb en el men\u00fa: repite el corte a los clientes ya cortados",
@@ -17,8 +13,6 @@
   "Mensaje de conexi\u00f3n m\u00e1s claro cuando usas la VPN de tu cliente"
  ],
  "program": {
-  "v": 55,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V67/Gax-windows.zip",
-  "sha256": "bd8ba71db729391d8592c2477f5901cd712cc7122906f5c2698761b0cee0dc7d"
+  "v": 56
  }
 }

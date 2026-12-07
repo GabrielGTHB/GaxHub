@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=67;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=68;window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -515,15 +515,30 @@ html.anim .row:hover,html.anim .st:hover{box-shadow:none}
 (function(){
 var raw=window.fetch?window.fetch.bind(window):null;
 var ready=new Promise(function(res){
-if(window.pywebview&&window.pywebview.api)res();
+if(window.__gaxApi||(window.pywebview&&window.pywebview.api))res();
 else window.addEventListener('pywebviewready',function(){res()});
 });
 function wrap(v){return {ok:true,json:function(){return Promise.resolve(v)}}}
+function NEEDEXE(v){return 'Esta función necesita el programa de Windows (Gax.exe) versión '+v+' o más nueva. La pantalla ya está en v'+window.GAX_V+', pero el programa es otro archivo y no se actualiza solo: descarga Gax-windows.zip desde GitHub > Releases.'}
+var RPCN=['get_clients','put_clients','apply_limits','router_queues','router_arp','router_push','router_delete','router_usage','open_data','change_data_dir','open_release','router_ppp','router_pppoe','router_ppp_profiles','router_ppp_add','vpn_setup','vpn_remove','vpn_test','vpn_save','support_enable','support_disable','support_check','support_status','sync_clients','update_start','update_status','apply_update','check_update','ui_ready','ui_fail','check_router','setup_router','get_config','put_config','diag','get_prefs','put_prefs','list_accounts','switch_account','forget_account','logout'];
+var OWN=null;
+function gaxBridge(){
+if(window.__gaxApi)return window.__gaxApi;
+var pa=window.pywebview&&window.pywebview.api;
+if(pa&&typeof pa.get_config==='function')return pa;
+if(OWN)return OWN;
+var k='';try{k=new URLSearchParams(location.search).get('k')||''}catch(e){}
+if(!k||!raw)return pa||{};
+OWN={};
+RPCN.forEach(function(n){OWN[n]=function(){var args=[].slice.call(arguments);
+return raw('/__rpc/'+n,{method:'POST',headers:{'X-Gax-Token':k,'Content-Type':'application/json'},body:JSON.stringify(args)})
+.then(function(r){return r.json().then(function(j){if(!r.ok){if(r.status===404)return {ok:false,msg:NEEDEXE(55)};throw new Error((j&&j.error)||'error')}return j})})}});
+return OWN}
 window.fetch=function(u,o){
 if(typeof u!=='string'||u.indexOf('api/')!==0)return raw?raw(u,o):Promise.reject(new Error('sin red'));
 var m=((o&&o.method)||'GET').toUpperCase(),body=o&&o.body?JSON.parse(o.body):null;
 return ready.then(function(){
-var a=window.pywebview.api;
+var a=gaxBridge();
 if(u==='api/clients')return m==='PUT'?a.put_clients(body):a.get_clients();
 if(u==='api/apply')return a.apply_limits(body);
 if(u==='api/router/queues')return a.router_queues();
@@ -538,13 +553,13 @@ if(u==='api/router/ppp'){if(typeof a.router_ppp==='function')return a.router_ppp
 if(u==='api/router/ppp_profiles'){if(typeof a.router_ppp_profiles!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.router_ppp_profiles()}
 if(u==='api/router/ppp_add'){if(typeof a.router_ppp_add!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.router_ppp_add(body)}
 if(u==='api/router/pppoe'){if(!a.router_pppoe)throw new Error('actualiza el programa de Windows (Gax.exe v11)');return a.router_pppoe()}
-if(u==='api/vpn/setup')return typeof a.vpn_setup==='function'?a.vpn_setup(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
+if(u==='api/vpn/setup')return typeof a.vpn_setup==='function'?a.vpn_setup(body):{ok:false,msg:NEEDEXE(51)};
 if(u==='api/vpn/remove')return typeof a.vpn_remove==='function'?a.vpn_remove(body):{ok:true,msg:''};
-if(u==='api/vpn/test')return typeof a.vpn_test==='function'?a.vpn_test(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
-if(u==='api/vpn/save')return typeof a.vpn_save==='function'?a.vpn_save(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v51).'};
-if(u==='api/support/enable')return typeof a.support_enable==='function'?a.support_enable(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v52).'};
-if(u==='api/support/disable')return typeof a.support_disable==='function'?a.support_disable():{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v52).'};
-if(u==='api/support/check')return typeof a.support_check==='function'?a.support_check(body):(typeof a.check_router==='function'?a.check_router(body):{ok:false,msg:'Falta actualizar el programa de Windows (Gax.exe v55).'});
+if(u==='api/vpn/test')return typeof a.vpn_test==='function'?a.vpn_test(body):{ok:false,msg:NEEDEXE(51)};
+if(u==='api/vpn/save')return typeof a.vpn_save==='function'?a.vpn_save(body):{ok:false,msg:NEEDEXE(51)};
+if(u==='api/support/enable')return typeof a.support_enable==='function'?a.support_enable(body):{ok:false,msg:NEEDEXE(52)};
+if(u==='api/support/disable')return typeof a.support_disable==='function'?a.support_disable():{ok:false,msg:NEEDEXE(52)};
+if(u==='api/support/check')return typeof a.support_check==='function'?a.support_check(body):(typeof a.check_router==='function'?a.check_router(body):{ok:false,msg:NEEDEXE(55)});
 if(u==='api/support/status')return typeof a.support_status==='function'?a.support_status():{ok:true,on:false};
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
@@ -556,7 +571,7 @@ if(u==='api/fail')return a.ui_fail();
 if(u==='api/check'){if(typeof a.check_router!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v42)');return a.check_router(body)}
 if(u==='api/setup')return typeof a.setup_router==='function'?a.setup_router(body):{ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/config')return m==='PUT'?a.put_config(body):a.get_config();
-if(u==='api/diag')return typeof a.diag==='function'?a.diag():{ok:false,online:true,rows:[],msg:'Falta actualizar el programa de Windows (Gax.exe v53).'};
+if(u==='api/diag')return typeof a.diag==='function'?a.diag():{ok:false,online:true,rows:[],msg:NEEDEXE(53)};
 if(u==='api/prefs')return m==='PUT'?(typeof a.put_prefs==='function'?a.put_prefs(body):{ok:false}):(typeof a.get_prefs==='function'?a.get_prefs():{ok:false});
 var NA={ok:false,msg:'Falta actualizar el programa de Windows.'};
 if(u==='api/accounts')return typeof a.list_accounts==='function'?a.list_accounts():NA;
@@ -1329,9 +1344,9 @@ $('f-sh').textContent='Cargado «'+x.name+'». '+(x.down>0&&x.up>0?'Revisa y toc
 let CFGK='';
 function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{
 const e=k=>$('c-'+k);
-e('host2').value=c.host2||'';e('port2').value=c.host2?(c.port2||''):'';try{$('dg-l').hidden=true;$('dg-t').hidden=true}catch(x){}e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V;$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
+e('host2').value=c.host2||'';e('port2').value=c.host2?(c.port2||''):'';try{$('dg-l').hidden=true;$('dg-t').hidden=true}catch(x){}e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V+(c.native_v?' · Programa v'+c.native_v:'');$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
-$('cmsg').textContent='';$('sd').showModal()}).catch(()=>alert('Los ajustes solo se cambian desde la PC'))}
+$('cmsg').textContent='';$('sd').showModal()}).catch(x=>{const m=String(x&&x.message||'').trim();alert('No se pudieron abrir los ajustes.'+(m?'\n\nDetalle: '+m:'')+'\n\nSi el problema sigue, cierra Gax y vuelve a abrirlo. Si usas la PC, baja el programa nuevo (Gax.exe v56 o más) desde GitHub > Releases.')})}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
 fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),host2:e('host2').value.trim(),port2:e('port2').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(e('host2').value.trim()&&d.host2===undefined)m='Guardado, pero la dirección «desde lejos» necesita el programa de Windows actualizado (Gax.exe v53). '+m;if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync();if(d.ok&&(e('host').value.trim()+'|'+e('user').value.trim()).toLowerCase()!==CFGK)setTimeout(()=>location.reload(),900)}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
