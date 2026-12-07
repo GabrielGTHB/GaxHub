@@ -17,6 +17,8 @@
   "Mensaje de conexi\u00f3n m\u00e1s claro cuando usas la VPN de tu cliente"
  ],
  "program": {
-  "v": 55
+  "v": 55,
+  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V67/Gax-windows.zip",
+  "sha256": "bd8ba71db729391d8592c2477f5901cd712cc7122906f5c2698761b0cee0dc7d"
  }
 }
