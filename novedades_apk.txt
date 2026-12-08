@@ -1,4 +1,0 @@
-Novedades: ahora puedes ver este registro cuando quieras (Ajustes › Actualizaciones o menú «Más»)
-Ajustes más corto: cada bloque se abre y se cierra con un toque, con las mismas opciones
-Menú «Más» más pequeño y ordenado, con todas las funciones de antes
-Pantalla principal más limpia: tarjetas y orden más resumidos

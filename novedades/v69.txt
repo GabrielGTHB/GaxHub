@@ -1,8 +1,0 @@
-Novedades: ahora puedes ver este registro cuando quieras (Ajustes › Actualizaciones › Ver novedades, o menú «Más»)
-Ajustes más corto: cada bloque se abre y se cierra con un clic, con las mismas opciones
-Pantalla principal más limpia: las tarjetas de arriba son más bajitas
-Programa nuevo (Gax.exe v69): «Editar conexión» y los demás ajustes funcionan también en la ventana propia de Windows
-Arreglado: «Editar conexión» ya no dice «Los ajustes solo se cambian desde la PC» por error; si algo falla, muestra el detalle
-En Ajustes ahora se ve la versión de la pantalla y la del programa, para saber si necesitas bajar el programa nuevo
-Soporte remoto: Gax vuelve a revisar el MikroTik del cliente al activar y avisa si falta el certificado o la regla del firewall (antes fallaba en silencio)
-Soporte remoto: los comandos a mano ahora abren primero el firewall y al final muestran qué quedó bien o qué falta
