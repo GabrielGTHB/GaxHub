@@ -532,7 +532,7 @@ if(!k||!raw)return pa||{};
 OWN={};
 RPCN.forEach(function(n){OWN[n]=function(){var args=[].slice.call(arguments);
 return raw('/__rpc/'+n,{method:'POST',headers:{'X-Gax-Token':k,'Content-Type':'application/json'},body:JSON.stringify(args)})
-.then(function(r){return r.json().then(function(j){if(!r.ok){if(r.status===404)return {ok:false,msg:NEEDEXE(55)};throw new Error((j&&j.error)||'error')}return j})})}});
+.then(function(r){return r.json().then(function(j){if(!r.ok){if(r.status===404)return {ok:false,msg:NEEDEXE(68)};throw new Error((j&&j.error)||'error')}return j})})}});
 return OWN}
 window.fetch=function(u,o){
 if(typeof u!=='string'||u.indexOf('api/')!==0)return raw?raw(u,o):Promise.reject(new Error('sin red'));
@@ -559,7 +559,7 @@ if(u==='api/vpn/test')return typeof a.vpn_test==='function'?a.vpn_test(body):{ok
 if(u==='api/vpn/save')return typeof a.vpn_save==='function'?a.vpn_save(body):{ok:false,msg:NEEDEXE(51)};
 if(u==='api/support/enable')return typeof a.support_enable==='function'?a.support_enable(body):{ok:false,msg:NEEDEXE(52)};
 if(u==='api/support/disable')return typeof a.support_disable==='function'?a.support_disable():{ok:false,msg:NEEDEXE(52)};
-if(u==='api/support/check')return typeof a.support_check==='function'?a.support_check(body):(typeof a.check_router==='function'?a.check_router(body):{ok:false,msg:NEEDEXE(55)});
+if(u==='api/support/check')return typeof a.support_check==='function'?a.support_check(body):(typeof a.check_router==='function'?a.check_router(body):{ok:false,msg:NEEDEXE(68)});
 if(u==='api/support/status')return typeof a.support_status==='function'?a.support_status():{ok:true,on:false};
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
@@ -1346,7 +1346,7 @@ function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()
 const e=k=>$('c-'+k);
 e('host2').value=c.host2||'';e('port2').value=c.host2?(c.port2||''):'';try{$('dg-l').hidden=true;$('dg-t').hidden=true}catch(x){}e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V+(c.native_v?' · Programa v'+c.native_v:'');$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
-$('cmsg').textContent='';$('sd').showModal()}).catch(x=>{const m=String(x&&x.message||'').trim();alert('No se pudieron abrir los ajustes.'+(m?'\n\nDetalle: '+m:'')+'\n\nSi el problema sigue, cierra Gax y vuelve a abrirlo. Si usas la PC, baja el programa nuevo (Gax.exe v56 o más) desde GitHub > Releases.')})}
+$('cmsg').textContent='';$('sd').showModal()}).catch(x=>{const m=String(x&&x.message||'').trim();alert('No se pudieron abrir los ajustes.'+(m?'\n\nDetalle: '+m:'')+'\n\nSi el problema sigue, cierra Gax y vuelve a abrirlo. Si usas la PC, baja el programa nuevo (Gax.exe v68 o más) desde GitHub > Releases.')})}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
 fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),host2:e('host2').value.trim(),port2:e('port2').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(e('host2').value.trim()&&d.host2===undefined)m='Guardado, pero la dirección «desde lejos» necesita el programa de Windows actualizado (Gax.exe v53). '+m;if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync();if(d.ok&&(e('host').value.trim()+'|'+e('user').value.trim()).toLowerCase()!==CFGK)setTimeout(()=>location.reload(),900)}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}

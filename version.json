@@ -1,9 +1,9 @@
 {
  "v": 68,
- "win": "1394f578ea26a6957de6d9ff12be437bbb8959a79b8d75620add9e4a0381b58b",
+ "win": "e6a4331b1ad345ed32d55b56df3eb1c1d3a8f5471f98c58ba4ad9899ac490f39",
  "apk": "9f777882a217d4ff08e7186ccc83d332024b1211708587d3f0d581c123452ac1",
  "notes": [
-  "Programa nuevo (Gax.exe v56): \u00abEditar conexi\u00f3n\u00bb y los dem\u00e1s ajustes funcionan tambi\u00e9n en la ventana propia de Windows",
+  "Programa nuevo (Gax.exe v68): \u00abEditar conexi\u00f3n\u00bb y los dem\u00e1s ajustes funcionan tambi\u00e9n en la ventana propia de Windows",
   "Arreglado: \u00abEditar conexi\u00f3n\u00bb ya no dice \u00abLos ajustes solo se cambian desde la PC\u00bb por error; si algo falla, muestra el detalle",
   "En Ajustes ahora se ve la versi\u00f3n de la pantalla y la del programa, para saber si necesitas bajar el programa nuevo"
  ],
@@ -13,8 +13,6 @@
   "Mensaje de conexi\u00f3n m\u00e1s claro cuando usas la VPN de tu cliente"
  ],
  "program": {
-  "v": 56,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V68/Gax-windows.zip",
-  "sha256": "60ad4e56d592bb686f398e11d4f857469c5336c4315b72a85cec6de7a9d7b60d"
+  "v": 68
  }
 }
