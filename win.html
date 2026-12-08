@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=68;window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=70;window.GAX_NOTES=["Nuevo «Soltar y limpiar el MikroTik»: Gax deja de controlar a los clientes y saca de Winbox lo que puso (comentarios [GAX], cortes y queues repetidas de PPPoE); las velocidades se quedan", "Arreglado: Gax ya no crea una queue [GAX] repetida para un cliente PPPoE que ya tiene su queue <pppoe-nombre>", "Programa nuevo (Gax.exe v70): trae la limpieza del MikroTik; sin él la pantalla avisa que hay que actualizar el programa"];window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -520,7 +520,7 @@ else window.addEventListener('pywebviewready',function(){res()});
 });
 function wrap(v){return {ok:true,json:function(){return Promise.resolve(v)}}}
 function NEEDEXE(v){return 'Esta función necesita el programa de Windows (Gax.exe) versión '+v+' o más nueva. La pantalla ya está en v'+window.GAX_V+', pero el programa es otro archivo y no se actualiza solo: descarga Gax-windows.zip desde GitHub > Releases.'}
-var RPCN=['get_clients','put_clients','apply_limits','router_queues','router_arp','router_push','router_delete','router_usage','open_data','change_data_dir','open_release','router_ppp','router_pppoe','router_ppp_profiles','router_ppp_add','vpn_setup','vpn_remove','vpn_test','vpn_save','support_enable','support_disable','support_check','support_status','sync_clients','update_start','update_status','apply_update','check_update','ui_ready','ui_fail','check_router','setup_router','get_config','put_config','diag','get_prefs','put_prefs','list_accounts','switch_account','forget_account','logout'];
+var RPCN=['get_clients','put_clients','apply_limits','router_queues','router_arp','router_push','router_delete','router_clean','router_usage','open_data','change_data_dir','open_release','router_ppp','router_pppoe','router_ppp_profiles','router_ppp_add','vpn_setup','vpn_remove','vpn_test','vpn_save','support_enable','support_disable','support_check','support_status','sync_clients','update_start','update_status','apply_update','check_update','ui_ready','ui_fail','check_router','setup_router','get_config','put_config','diag','get_prefs','put_prefs','list_accounts','switch_account','forget_account','logout'];
 var OWN=null;
 function gaxBridge(){
 if(window.__gaxApi)return window.__gaxApi;
@@ -532,7 +532,7 @@ if(!k||!raw)return pa||{};
 OWN={};
 RPCN.forEach(function(n){OWN[n]=function(){var args=[].slice.call(arguments);
 return raw('/__rpc/'+n,{method:'POST',headers:{'X-Gax-Token':k,'Content-Type':'application/json'},body:JSON.stringify(args)})
-.then(function(r){return r.json().then(function(j){if(!r.ok){if(r.status===404)return {ok:false,msg:NEEDEXE(68)};throw new Error((j&&j.error)||'error')}return j})})}});
+.then(function(r){return r.json().then(function(j){if(!r.ok){if(r.status===404)return {ok:false,msg:NEEDEXE(69)};throw new Error((j&&j.error)||'error')}return j})})}});
 return OWN}
 window.fetch=function(u,o){
 if(typeof u!=='string'||u.indexOf('api/')!==0)return raw?raw(u,o):Promise.reject(new Error('sin red'));
@@ -545,6 +545,7 @@ if(u==='api/router/queues')return a.router_queues();
 if(u==='api/router/arp')return a.router_arp();
 if(u==='api/router/push')return a.router_push(body);
 if(u==='api/router/delete'){if(!a.router_delete)throw new Error('actualiza el programa de Windows (Gax.exe v14)');return a.router_delete(body)}
+if(u==='api/router/clean'){if(typeof a.router_clean!=='function')throw new Error('actualiza el programa de Windows (Gax.exe v70)');return a.router_clean(body)}
 if(u==='api/router/usage')return a.router_usage();
 if(u==='api/open_data')return typeof a.open_data==='function'?a.open_data():{ok:false};
 if(u==='api/change_data')return typeof a.change_data_dir==='function'?a.change_data_dir():{ok:false,msg:'Esta función necesita el programa de Windows actualizado (Gax.exe v14).'};
@@ -559,7 +560,7 @@ if(u==='api/vpn/test')return typeof a.vpn_test==='function'?a.vpn_test(body):{ok
 if(u==='api/vpn/save')return typeof a.vpn_save==='function'?a.vpn_save(body):{ok:false,msg:NEEDEXE(51)};
 if(u==='api/support/enable')return typeof a.support_enable==='function'?a.support_enable(body):{ok:false,msg:NEEDEXE(52)};
 if(u==='api/support/disable')return typeof a.support_disable==='function'?a.support_disable():{ok:false,msg:NEEDEXE(52)};
-if(u==='api/support/check')return typeof a.support_check==='function'?a.support_check(body):(typeof a.check_router==='function'?a.check_router(body):{ok:false,msg:NEEDEXE(68)});
+if(u==='api/support/check')return typeof a.support_check==='function'?a.support_check(body):(typeof a.check_router==='function'?a.check_router(body):{ok:false,msg:NEEDEXE(69)});
 if(u==='api/support/status')return typeof a.support_status==='function'?a.support_status():{ok:true,on:false};
 if(u==='api/sync')return a.sync_clients();
 if(u==='api/update/start')return typeof a.update_start==='function'?a.update_start():{ok:false};
@@ -782,7 +783,7 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 </div>
 
 <div id="sp" class="sp" hidden role="dialog" aria-label="Ordenar"></div>
-<dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los usuarios PPP que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button><button onclick="$('mkd').close();bulk('unimp')"><b>Quitar clientes de Gax</b><span>Los quita solo de Gax. No borra nada del MikroTik ni del PPP.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
+<dialog id="mkd"><h2>MikroTik</h2><div class="pick"><button onclick="$('mkd').close();importQ()"><b>Importar clientes</b><span>Trae las queues y los usuarios PPP que todavía no están en Gax.</span></button><button onclick="$('mkd').close();sendAllRouter()"><b>Enviar clientes</b><span>Crea las queues que falten y escribe el comentario de cada una.</span></button><button onclick="$('mkd').close();bulk('unimp')"><b>Quitar clientes de Gax</b><span>Los quita solo de Gax. No borra nada del MikroTik ni del PPP.</span></button><button onclick="$('mkd').close();releaseAll()"><b>Soltar todos los clientes</b><span>Gax deja de controlarlos y puedes reconectarlos con «Importar». No toca el MikroTik.</span></button><button onclick="$('mkd').close();releaseClean()"><b>Soltar y limpiar el MikroTik</b><span>Gax deja de controlarlos y saca de Winbox lo que puso: comentarios [GAX], cortes y queues repetidas de PPPoE.</span></button></div><div class="foot"><button onclick="$('mkd').close()">Cancelar</button></div></dialog>
 <style id="gd62">
 /* v62: ventanas "Importar clientes" y "Cortar clientes" rediseñadas */
 #impd,#aa{padding:0;overflow:hidden;max-height:min(90dvh,780px);flex-direction:column;--k:var(--a);width:min(560px,calc(100% - 24px))}
@@ -855,7 +856,7 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
 <button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<div id="mmx" hidden><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(spOpen)">Soporte remoto</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
+<div id="mmx" hidden><button onclick="mmGo(nvOpen)">Novedades</button><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(spOpen)">Soporte remoto</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -939,30 +940,30 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div class="sx-h"><h2>Ajustes</h2><button type="button" class="sx-x" aria-label="Cerrar" onclick="$('sd').close()">×</button></div>
 <div class="sx-b" tabindex="-1" autofocus>
 <div class="cst" id="cst"><i></i><span><b id="cst-u">…</b><small id="cst-h"></small></span></div>
-<section class="sx-c" id="dg-card"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg></i><div><b>Probar la conexión</b><small>En unos segundos ves si Gax llega a tu MikroTik, por dónde entra y qué arreglar si no llega.</small></div></div>
+<section class="sx-c" id="dg-card"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg></i><div><b>Probar la conexión</b><small>Mira si Gax llega a tu MikroTik y qué arreglar.</small></div></div>
 <button class="pri sx-btn" id="dg-b" type="button" onclick="dgRun()" style="margin-top:0">Probar conexión</button>
 <ul class="dg" id="dg-l" hidden aria-live="polite"></ul><p class="dg-t" id="dg-t" hidden></p></section>
 <div class="acb"><button class="sm" type="button" onclick="$('sd').close();openAccounts()">Cambiar de cuenta</button><button class="sm out" type="button" onclick="doLogout()">Cerrar sesión</button></div>
-<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg></i><div><b>Datos de tu MikroTik</b><small>Con esto Gax entra cuando estás en tu red (la de casa u oficina).</small></div></div>
+<details class="sx-c sx-acc" id="sx-dat"><summary><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg></i><div><b>Datos de tu MikroTik</b><small>IP, usuario y clave (cuando estás en tu red).</small></div></div></summary>
 <div class="sx-g"><div class="w2"><label for="c-host">IP en casa</label><input id="c-host" inputmode="decimal" autocomplete="off" placeholder="192.168.88.1"></div>
 <div><label for="c-user">Usuario</label><input id="c-user" autocomplete="off" autocapitalize="off"></div><div><label for="c-pass">Clave</label><div class="sx-pw"><input id="c-pass" type="password" autocomplete="off"><button type="button" class="sx-eye" onclick="var i=$('c-pass'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'Ocultar':'Ver'">Ver</button></div></div></div>
-</section>
-<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><div><b>Usar Gax desde lejos</b><small>Para trabajar desde otra red (laptop en la calle, otra oficina). Gax prueba primero la IP de casa y, si no responde, usa la de lejos; cambia solo.</small></div></div>
-<ol class="sx-o"><li><b>VPN fácil</b><span>La opción más segura. Gax la prepara por ti.</span></li><li><b>Dirección de internet</b><span>El nombre IP Cloud o la IP pública de tu MikroTik.</span></li></ol>
+</details>
+<details class="sx-c sx-acc"><summary><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><div><b>Usar Gax desde lejos</b><small>Para otra red u oficina. Gax cambia solo entre casa y lejos.</small></div></div></summary>
+<p class="note" style="margin:0">Orden: VPN fácil y dirección de internet.</p>
 <button class="pri sx-btn" type="button" onclick="$('sd').close();vpOpen()" style="margin-top:12px">Crear VPN fácil (recomendado)</button>
 <div class="sx-g r21" style="margin-top:14px"><div><label for="c-host2">Dirección desde lejos</label><input id="c-host2" placeholder="ej. abc123.sn.mynetname.net o 10.99.0.1" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label for="c-port2">Puerto del API</label><input id="c-port2" type="number" placeholder="8728"></div></div>
 <details class="sx-d"><summary>¿Qué dirección pongo?</summary><p class="note">• <b>Con VPN:</b> instala WireGuard en la laptop, activa el túnel y escribe aquí la IP de la VPN del MikroTik (por ejemplo 10.99.0.1).<br>• <b>Sin VPN:</b> en Winbox abre IP › Cloud, activa «DDNS Enabled» y copia el nombre «xxxx.sn.mynetname.net». Además el servicio «api» (IP › Services) debe aceptar tu conexión; por seguridad no lo abras a todo internet.<br>• Si tu proveedor te da una IP que empieza con 100.64 a 100.127 (CGNAT), desde afuera no se puede entrar: pídele una IP pública.</p></details>
-</section>
+</details>
 <section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></i><div><b>Sincronización</b><small>Así la PC y el celular ven lo mismo.</small></div><label class="tg"><input id="c-sync" type="checkbox" aria-label="Sincronizar con el MikroTik"><span></span></label></div>
 </section>
-<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><div><b>Actualizaciones</b><small>Busca versiones nuevas de Gax.</small></div></div>
+<details class="sx-c sx-acc"><summary><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><div><b>Actualizaciones</b><small>Busca versiones nuevas de Gax.</small></div></div></summary>
 <div class="sx-v"><span id="c-ver"></span><span id="c-umsg" class="mu"></span></div>
-<div class="sx-bt"><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button><button class="sm" type="button" id="c-prog" hidden onclick="openProg()">Descargar programa nuevo</button></div>
-</section>
-<section class="sx-c"><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><div><b>Datos</b><small>La carpeta donde Gax guarda tus clientes y pagos.</small></div></div>
+<div class="sx-bt"><button class="sm" type="button" onclick="updCheck(true)">Buscar actualización</button><button class="sm" type="button" onclick="nvOpen()">Ver novedades</button><button class="sm" type="button" id="c-prog" hidden onclick="openProg()">Descargar programa nuevo</button></div>
+</details>
+<details class="sx-c sx-acc"><summary><div class="sx-t"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><div><b>Datos</b><small>Carpeta de tus clientes y pagos.</small></div></div></summary>
 <div class="sx-v"><span class="mu" id="c-dir" style="word-break:break-all"></span></div>
 <div class="sx-bt"><button class="sm" type="button" onclick="fetch('api/open_data',{method:'POST'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)toast('Esta función necesita el programa de Windows actualizado (Gax.exe v13)',6000)}).catch(()=>{})">Abrir carpeta de datos</button><button class="sm" type="button" id="c-dirb" onclick="changeData()">Cambiar carpeta de datos</button></div>
-</section>
+</details>
 <section class="sx-c"><details class="sx-d" style="margin-top:0;border-top:0;padding-top:0"><summary>Avanzado</summary><div class="sx-g"><div><label for="c-port">Puerto del API</label><input id="c-port" type="number"></div><div class="w2"><label for="c-repo">Actualizaciones (usuario/repositorio de GitHub)</label><input id="c-repo" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div></details></section>
 </div>
 <div class="sx-f"><p class="note" id="cmsg"></p><div class="foot"><button onclick="$('sd').close()">Cerrar</button><button class="pri" onclick="saveCfg()">Guardar</button></div></div>
@@ -1346,7 +1347,7 @@ function openCfg(){fetch('api/config').then(r=>{if(!r.ok)throw 0;return r.json()
 const e=k=>$('c-'+k);
 e('host2').value=c.host2||'';e('port2').value=c.host2?(c.port2||''):'';try{$('dg-l').hidden=true;$('dg-t').hidden=true}catch(x){}e('host').value=c.host;CFGK=(c.host+'|'+c.user).toLowerCase();e('port').value=c.port;e('user').value=c.user;e('sync').checked=c.sync!==false;e('repo').value=c.repo||'';$('c-ver').textContent='Versión '+window.GAX_V+(c.native_v?' · Programa v'+c.native_v:'');$('c-umsg').textContent='';$('c-dir').textContent=c.data_dir?'Datos en: '+c.data_dir:'';$('c-dirb').hidden=c.portable===false;
 e('pass').value='';e('pass').placeholder=c.has_pass?'Guardada. Vacío para no cambiar':'';
-$('cmsg').textContent='';$('sd').showModal()}).catch(x=>{const m=String(x&&x.message||'').trim();alert('No se pudieron abrir los ajustes.'+(m?'\n\nDetalle: '+m:'')+'\n\nSi el problema sigue, cierra Gax y vuelve a abrirlo. Si usas la PC, baja el programa nuevo (Gax.exe v68 o más) desde GitHub > Releases.')})}
+$('cmsg').textContent='';try{$('sx-dat').open=!c.host}catch(x){}$('sd').showModal()}).catch(x=>{const m=String(x&&x.message||'').trim();alert('No se pudieron abrir los ajustes.'+(m?'\n\nDetalle: '+m:'')+'\n\nSi el problema sigue, cierra Gax y vuelve a abrirlo. Si usas la PC, baja el programa nuevo (Gax.exe v69 o más) desde GitHub > Releases.')})}
 function saveCfg(){const e=k=>$('c-'+k);$('cmsg').textContent='Probando conexión...';
 fetch('api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:e('host').value.trim(),port:e('port').value.trim(),host2:e('host2').value.trim(),port2:e('port2').value.trim(),user:e('user').value.trim(),pass:e('pass').value,sync:e('sync').checked,repo:e('repo').value.trim()})}).then(r=>r.json()).then(d=>{let m=d.msg||'';if(e('host2').value.trim()&&d.host2===undefined)m='Guardado, pero la dirección «desde lejos» necesita el programa de Windows actualizado (Gax.exe v53). '+m;if(/unexpectedly closed/i.test(m)&&!/Revisa:/.test(m))m+=' → El MikroTik cerró la conexión. Revisa: el puerto debe ser el del API (8728, no 80/443); en IP > Services el servicio «api» debe estar activo y su «Available From» incluir la IP de esta PC; y el usuario debe tener permiso api.';$('cmsg').textContent=m;if(d.port)$('c-port').value=d.port;pollSync();if(d.ok&&(e('host').value.trim()+'|'+e('user').value.trim()).toLowerCase()!==CFGK)setTimeout(()=>location.reload(),900)}).catch(()=>{$('cmsg').textContent='No se pudo guardar'})}
 function firstRun(){fetch('api/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&!c.configured){if(P.wel)wzOpen();else welOpen()}}).catch(()=>{})}
@@ -1609,6 +1610,7 @@ catch(e){if(show)toast('MikroTik: no se pudo borrar la queue ('+String(e&&e.mess
 finally{dbusy=false}}
 window.rsDel=function(q,id){if(RS)delete RS[id];delete window.RN[id];store();if(DP.indexOf(q)<0)DP.push(q);dstore();dflush(true)};
 window.rsForget=function(id){if(RS)delete RS[id];delete window.RN[id];store()};
+window.rsReleaseAll=function(){RS={};window.RN={};DP=[];clearTimeout(T);store();dstore()};
 setInterval(()=>{if(DP.length&&!document.hidden)dflush(false)},60000);
 window.rsRebase=function(oldL,newL){if(!RS)RS={};const o={};oldL.forEach(c=>{o[c.id]=JSON.stringify(Object.assign({},c,{ts:0}))});
 newL.forEach(c=>{if(o[c.id]!==JSON.stringify(Object.assign({},c,{ts:0})))RS[c.id]=rsig(c)});store()};
@@ -2814,19 +2816,24 @@ const m=ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m||m.slice(
 const pw=spPass(),A=ip+'/32';SPW={host:'',pass:pw};
 $('sp-code').value='GAX-S1-'+spB64({i:ip,p:pw});$('sp-back').value='';$('sp-h').value='';
 $('sp-cmd').value=[':do {/user remove [find name=gax-soporte]} on-error={}','/user add name=gax-soporte group=full password='+pw+' comment=gax-soporte',
+':do {/ip firewall filter remove [find comment=gax-soporte]} on-error={}',
+':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}',
 '/ip service set api-ssl address='+A+' disabled=no',
 ':do {/ip service set api-ssl certificate=none} on-error={}',
 ':do {/certificate remove [find name=gax-ssl]} on-error={}',
 ':do {/certificate remove [find name=gax-ca]} on-error={}',
 '/certificate add name=gax-ca common-name=gax-ca days-valid=3650 key-usage=key-cert-sign,crl-sign',
 '/certificate sign gax-ca',
-':delay 8s',
+':delay 10s',
 '/certificate add name=gax-ssl common-name=gax-ssl days-valid=3650 key-usage=digital-signature,key-encipherment,tls-server',
 '/certificate sign gax-ssl ca=gax-ca',
-':delay 8s',
-':do {/ip service set api-ssl certificate=gax-ssl} on-error={:put "AVISO: no se pudo asignar el certificado gax-ssl"}',
-':do {/ip firewall filter remove [find comment=gax-soporte]} on-error={}',
-':do {/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte place-before=0} on-error={/ip firewall filter add chain=input action=accept protocol=tcp dst-port=8729 src-address='+A+' comment=gax-soporte}'].join('\n');
+':delay 10s',
+'/ip service set api-ssl certificate=gax-ssl',
+':put "---- REVISA ----"',
+'/certificate print where name~"gax"',
+'/ip service print where name=api-ssl',
+'/ip firewall filter print where comment=gax-soporte',
+':put "Debe verse: gax-ssl con K y T, api-ssl con certificate=gax-ssl y la regla gax-soporte. Si falta algo, pega ese comando otra vez."'].join('\n');
 $('sp-rm').value=['/user remove [find name=gax-soporte]','/ip firewall filter remove [find comment=gax-soporte]','/ip service set api-ssl disabled=yes',':do {/ip service set api-ssl certificate=none} on-error={}',':do {/certificate remove [find name=gax-ssl]} on-error={}',':do {/certificate remove [find name=gax-ca]} on-error={}'].join('\n');
 $('sp-m').textContent='';$('sp-m').className='note';spShow(2)}
 function spGo(){if(!SPW)return;const t=$('sp-m'),bk=$('sp-back').value.trim();let h='';
@@ -2942,6 +2949,63 @@ html.anim dialog[open].closing{animation:v66DlgOut .17s ease both}
 @keyframes v66Bd{from{opacity:0}}
 @keyframes v66DlgOut{to{opacity:0;transform:translateY(6px) scale(.99)}}
 @media (prefers-reduced-motion:reduce){html #intro,html #intro *,html dialog[open],html dialog[open]::backdrop{animation-duration:.01ms!important;animation-delay:0s!important}}
+
+/* v69: pantalla mas simple (mismas funciones, todo mas resumido) */
+.gx-k .ks{display:none}.gx-k.de .ks{display:block}
+.gx-k{padding:11px 14px 11px 18px;gap:0}.gx-k .kv{font-size:24px}.gx-k .kl{font-size:12.5px}
+.gx-sum{gap:8px}
+@media (max-width:340px){#sd details.sx-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
+#sd details.sx-acc>summary::-webkit-details-marker{display:none}
+#sd details.sx-acc>summary .sx-t{margin:0;flex:1;min-width:0}
+#sd details.sx-acc>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--m);border-bottom:2px solid var(--m);transform:rotate(45deg);transition:transform .2s;flex:none;margin:-3px 4px 0 0}
+#sd details.sx-acc[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+#sd details.sx-acc[open]>summary{margin-bottom:14px}
+#sd .sx-c{padding:13px 15px}
+#sd .sx-t small{font-size:12.5px}
+#sd .sx-bt{display:flex;gap:8px;flex-wrap:wrap}
+#nvd .nw{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:min(44vh,340px);overflow:auto}
+#nvd .nw li{position:relative;padding:10px 14px 10px 44px;font-size:14px;line-height:1.45;border:1px solid var(--b);border-radius:14px;background:var(--s2)}
+#nvd .nw li::before{content:"✓";position:absolute;left:13px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:var(--okb);color:var(--ok)}
+#nvd details{margin-top:12px}#nvd summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--m)}
+#nvd details .nw li{opacity:.85}#nvd details .nw li::before{background:var(--s);color:var(--m);border:1px solid var(--b)}
 </style>
+<dialog id="nvd"><div class="gd-h" tabindex="-1" autofocus><i class="gd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></i><div><h2>Novedades</h2><p class="ver"><b id="nvd-v"></b></p></div></div>
+<div class="gd-b"><div class="gd-sec">Lo nuevo de esta versión</div><ul class="nw" id="nvd-n"></ul>
+<details id="nvd-od" hidden></details></div>
+<div class="foot"><button class="pri" type="button" onclick="$('nvd').close()">Cerrar</button></div></dialog>
+<script>
+function relBackup(){try{var b=new Blob([JSON.stringify({fecha:today(),clientes:clients,pagos:(typeof HIST!=='undefined'?HIST:{})},null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='gax-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){}}
+window.releaseAll=async function(){if(!clients.length){alert('No hay clientes en Gax.');return}
+var n=clients.length,cut=clients.filter(function(c){return c.cut}).length;
+if(!await ask('Soltar a todos los clientes','Gax deja de controlar a los '+n+(n==1?' cliente':' clientes')+': se quitan todos de Gax y en el MikroTik no se cambia ni se borra nada (queues, PPP y comentarios se quedan como están). Se apagan los cortes automáticos y se cancelan los borrados pendientes de queues. Se descarga una copia de seguridad y puedes usar «Deshacer último». Después los traes de nuevo con «Importar clientes».'+(cut?' Ojo: '+cut+(cut==1?' está cortado':' están cortados')+' (1k/1k en el MikroTik); si quieres que recuperen su velocidad, usa antes «Reactivar cortados».':'')+' Con la sincronización activa, la otra pantalla también quedará sin clientes.','Sí, soltar todos',true))return;
+relBackup();snapBefore();
+try{var o=autoGet();autoPut({on:false,grace:o.grace,hour:o.hour})}catch(e){}
+if(window.rsReleaseAll)rsReleaseAll();
+clients=[];save();render();
+toast('Listo: Gax ya no controla a ningún cliente. Usa «Importar clientes» para reconectarlos.',9000)};
+window.releaseClean=async function(){if(!clients.length){alert('No hay clientes en Gax.');return}
+var n=clients.length,cut=clients.filter(function(c){return c.cut}).length;
+if(!await ask('Soltar y limpiar el MikroTik','Gax deja de controlar a los '+n+(n==1?' cliente':' clientes')+' y saca del MikroTik lo que puso: quita el comentario [GAX] de cada queue (lo que tú hayas escrito se queda), borra las queues de corte «gax-corte-…» y borra la queue [GAX] repetida de los clientes PPPoE (la dinámica <pppoe-…> no se toca, sigue limitando).'+(cut?' Los '+cut+(cut==1?' cortado recupera':' cortados recuperan')+' su plan.':'')+' La velocidad de las demás queues se queda como está. Se descarga una copia de seguridad y puedes usar «Deshacer último». Después los traes de nuevo con «Importar clientes». Con la sincronización activa, la otra pantalla también quedará sin clientes.','Sí, soltar y limpiar',true))return;
+var items=clients.map(function(c){return {id:c.id,queue:String(c.queue||c.name||'').trim(),ip:c.ip||'',limit:(c.up>0&&c.down>0)?c.up+'M/'+c.down+'M':'',cut:!!c.cut}});
+toast('Limpiando el MikroTik…',60000);
+var d;try{var r=await fetch('api/router/clean',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(items)});d=await r.json()}catch(e){d={error:String(e&&e.message||e)}}
+if(!d||!d.results){toast('No se pudo limpiar',1);showCmd('Soltar y limpiar el MikroTik','ERROR: '+((d&&d.error)||'sin respuesta')+'\n\nNo se soltó ningún cliente. Corrige eso y vuelve a intentar.');return}
+var bad=d.results.filter(function(x){return !x.ok}),ok=d.results.filter(function(x){return x.ok&&x.action&&x.action!=='nada que limpiar'});
+var txt='Limpiados: '+ok.length+'\nSin nada que limpiar: '+(d.results.length-ok.length-bad.length)+(ok.length?'\n\n'+ok.map(function(x){return x.queue+' -> '+x.action}).join('\n'):'')+(bad.length?'\n\nNo se pudieron limpiar ('+bad.length+'):\n'+bad.map(function(x){return x.queue+' -> '+x.error}).join('\n'):'');
+if(bad.length&&!await ask('Hubo errores','No se pudieron limpiar '+bad.length+' de '+d.results.length+' clientes (el detalle está en la ventana anterior). ¿Soltar a todos igual? Lo que falló se quedaría en Winbox.','Soltar igual',true)){showCmd('Soltar y limpiar el MikroTik',txt+'\n\nNo se soltó ningún cliente; puedes volver a intentar.');return}
+relBackup();snapBefore();
+try{var o=autoGet();autoPut({on:false,grace:o.grace,hour:o.hour})}catch(e){}
+if(window.rsReleaseAll)rsReleaseAll();
+clients=[];save();render();
+showCmd('Soltar y limpiar el MikroTik',txt);
+toast('Listo: Gax ya no controla a ningún cliente y limpió el MikroTik. Usa «Importar clientes» para reconectarlos.',9000)};
+function nvOpen(){var fill=function(id,a){var u=$(id);u.innerHTML='';(a||[]).forEach(function(t){var li=document.createElement('li');li.textContent=t;u.appendChild(li)})};
+$('nvd-v').textContent='Versión '+window.GAX_V;
+fill('nvd-n',window.GAX_NOTES&&window.GAX_NOTES.length?window.GAX_NOTES:['Mejoras y correcciones.']);
+$('nvd-od').hidden=true;
+var sd=$('sd');if(sd&&sd.open)sd.close();$('nvd').showModal()}
+(function(){try{var k='gax.nv.seen',v=String(window.GAX_V);if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);
+afterIntro(function(){setTimeout(function(){if(!document.querySelector('dialog[open]'))nvOpen()},1800)})}}catch(e){}})();
+</script>
 </body>
 </html>

@@ -1,20 +1,17 @@
 {
- "v": 68,
- "win": "e6a4331b1ad345ed32d55b56df3eb1c1d3a8f5471f98c58ba4ad9899ac490f39",
- "apk": "9f777882a217d4ff08e7186ccc83d332024b1211708587d3f0d581c123452ac1",
+ "v": 70,
+ "win": "8ab85c48d821cc060bac773df7edde81be731419cd1db96a3b1ae9081a592123",
+ "apk": "777fc6eeca6294ed6aad30cd5e3e07c8562640402a6f2cad86a7264ea731c2aa",
  "notes": [
-  "Programa nuevo (Gax.exe v68): \u00abEditar conexi\u00f3n\u00bb y los dem\u00e1s ajustes funcionan tambi\u00e9n en la ventana propia de Windows",
-  "Arreglado: \u00abEditar conexi\u00f3n\u00bb ya no dice \u00abLos ajustes solo se cambian desde la PC\u00bb por error; si algo falla, muestra el detalle",
-  "En Ajustes ahora se ve la versi\u00f3n de la pantalla y la del programa, para saber si necesitas bajar el programa nuevo"
+  "Nuevo \u00abSoltar y limpiar el MikroTik\u00bb: Gax deja de controlar a los clientes y saca de Winbox lo que puso (comentarios [GAX], cortes y queues repetidas de PPPoE); las velocidades se quedan",
+  "Arreglado: Gax ya no crea una queue [GAX] repetida para un cliente PPPoE que ya tiene su queue <pppoe-nombre>",
+  "Programa nuevo (Gax.exe v70): trae la limpieza del MikroTik; sin \u00e9l la pantalla avisa que hay que actualizar el programa"
  ],
  "notes_apk": [
-  "Nuevo \u00abVolver a cortar\u00bb en el men\u00fa: repite el corte a los clientes ya cortados",
-  "Los sonidos vuelven: se oyen al tocar botones, abrir y cerrar ventanas y ordenar la lista",
-  "Mensaje de conexi\u00f3n m\u00e1s claro cuando usas la VPN de tu cliente"
+  "Nuevo \u00abSoltar y limpiar el MikroTik\u00bb: Gax deja de controlar a los clientes y saca de Winbox lo que puso (comentarios [GAX], cortes y queues repetidas de PPPoE); las velocidades se quedan",
+  "Arreglado: Gax ya no crea una queue [GAX] repetida para un cliente PPPoE que ya tiene su queue <pppoe-nombre>"
  ],
  "program": {
-  "v": 68,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V68/Gax-windows.zip",
-  "sha256": "dcb78c736d31c41c2820dd60c1e1b911bd264971107e5aa65154064f2227edce"
+  "v": 70
  }
 }
