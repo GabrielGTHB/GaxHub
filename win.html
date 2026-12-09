@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function(){var si=window.setInterval;window.setInterval=function(f,t){var a=[].slice.call(arguments,2);return si(function(){if(!document.hidden)f.apply(this,a)},t)}})();</script>
-<script>window.GAX_V=73;window.GAX_NOTES=["«Nuevo cliente» rediseñado en 3 pasos (Datos, Servicio, Pago) con DNI, número, dirección y «¿De qué caja sale?»; velocidades y fechas rápidas con un toque", "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, número, dirección, IP o caja; sin importar tildes)", "Nuevo apartado «Mensajería» (opcional): recordatorios por WhatsApp con la API de Meta, con explicación paso a paso de cómo activarla", "Nuevo «Tutorial» guiado (se muestra una vez y lo ves cuando quieras en «Más»)", "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"];window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=74;window.GAX_NOTES=["«Nuevo cliente» rediseñado en 3 pasos (Datos, Servicio, Pago) con DNI, número, dirección y «¿De qué caja sale?»; velocidades y fechas rápidas con un toque", "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, número, dirección, IP o caja; sin importar tildes)", "Nuevo apartado «Mensajería» (opcional): recordatorios por WhatsApp con la API de Meta, con explicación paso a paso de cómo activarla", "Nuevo «Tutorial» guiado (se muestra una vez y lo ves cuando quieras en «Más»)", "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"];window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -1107,7 +1107,7 @@ function fmtR(b){return b>=1e6?(b/1e6).toFixed(1)+' Mbps':(b/1e3).toFixed(0)+' k
 function useHtml(k){const u=USE[k];if(!u)return '<span class="mu">'+(useErr?'Sin conexión':'Cargando…')+'</span>';
 return `<div>${fmtR(u.rd)} <small>↓</small> ${fmtR(u.ru)} <small>↑</small></div><div class="mu" title="Total desde que se reinició el contador">${fmtB(u.bd)} <small>↓</small> ${fmtB(u.bu)} <small>↑</small></div>`}
 function paintUse(){document.querySelectorAll('#rows .use').forEach(el=>{const h=useHtml(el.dataset.q);if(el._h!==h){el._h=h;el.innerHTML=h}})}
-function pollUse(){if(document.hidden||useBusy)return;useBusy=true;
+function pollUse(){if(document.hidden||useBusy||document.querySelector('dialog[open]'))return;useBusy=true;
 fetch('api/router/usage').then(r=>r.json()).then(d=>{if(d.error){useErr=d.error;USE={}}else{USE=d.usage;useErr=''}$('usehd').title=useErr||'Velocidad actual y total desde que se reinició el contador de la queue';paintUse();if((sortBy==='uso'||sortBy==='ahora')&&!document.querySelector('#rows .row:hover')&&!document.querySelector('dialog[open]'))render(true)}).catch(()=>{}).then(()=>{useBusy=false})}
 const useTot=c=>{const u=USE[(c.queue||'').toLowerCase()];return u?u.bd+u.bu:-1};
 const useNow=c=>{const u=USE[(c.queue||'').toLowerCase()];return u?u.rd+u.ru:-1};
@@ -1150,11 +1150,12 @@ e.hidden=false;e.innerHTML='<span>'+(list.length?'Mostrando '+list.length+' de '
 function gxAll(){filt='todos';grp='*';revealNext=true;render()}
 function renderSoon(){clearTimeout(_rt);_rt=setTimeout(()=>render(true),140)}
 function bdSoon(){clearTimeout(_bt);_bt=setTimeout(bdRender,140)}
-function paintRows(list,mx){clearTimeout(_prT);_pr=null;const el=$('rows'),F=22;
-if(list.length<=F+10){el.innerHTML=list.map((c,i)=>row(c,mx,i)).join('');return}
-el.innerHTML=list.slice(0,F).map((c,i)=>row(c,mx,i)).join('');_pr={list:list,mx:mx,i:F};_prT=setTimeout(nextRows,30)}
-function nextRows(){clearTimeout(_prT);const p=_pr;if(!p)return;const e=Math.min(p.list.length,p.i+30);let h='';for(let k=p.i;k<e;k++)h+=row(p.list[k],p.mx,k);
-$('rows').insertAdjacentHTML('beforeend',h);p.i=e;if(e>=p.list.length)_pr=null;else _prT=setTimeout(nextRows,24)}
+let _rsig='';function paintRows(list,mx){clearTimeout(_prT);_pr=null;const el=$('rows'),F=22;
+const H=list.map((c,i)=>row(c,mx,i)),sig=H.length+'|'+H.join('');if(sig===_rsig&&el.firstElementChild)return;_rsig=sig;
+if(H.length<=F+10){el.innerHTML=H.join('');return}
+el.innerHTML=H.slice(0,F).join('');_pr={H:H,i:F};_prT=setTimeout(nextRows,30)}
+function nextRows(){clearTimeout(_prT);const p=_pr;if(!p)return;const e=Math.min(p.H.length,p.i+30);let h='';for(let k=p.i;k<e;k++)h+=p.H[k];
+$('rows').insertAdjacentHTML('beforeend',h);p.i=e;if(e>=p.H.length)_pr=null;else _prT=setTimeout(nextRows,24)}
 function flushRows(){while(_pr)nextRows()}
 function snap(){const m={};document.querySelectorAll('#rows .row').forEach((r,i)=>{if(i<24)m[r.dataset.id]={y:r.getBoundingClientRect().top,sig:r.dataset.sig}});return m}
 function setNum(el,to,fmt,delay){clearTimeout(el._tm);cancelAnimationFrame(el._raf);const from=el._v||0;el._v=to;
@@ -1176,7 +1177,7 @@ function reveal(){if(rio)rio.disconnect();return;if(!P.anim||!('IntersectionObse
 rio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.remove('pre');rio.unobserve(en.target)}}),{rootMargin:'0px 0px -4% 0px'});
 [...$('rows').children].forEach((r,i)=>{if(i>=14){r.classList.add('pre');rio.observe(r)}});
 setTimeout(()=>document.querySelectorAll('.row.pre').forEach(r=>r.classList.remove('pre')),3500)}
-const money=v=>v.toLocaleString('es');
+const _mf=new Intl.NumberFormat('es');const money=v=>_mf.format(v);
 function render(quiet){
 fillGsel();$('gsel').hidden=!GR().length;const prev=(firstRender||quiet)?{}:snap(),dl=firstRender?150:0;
 const t=$('q').value.toLowerCase(),n={activo:0,vencido:0,cortado:0};let debt=0,soon=0;
@@ -1190,7 +1191,7 @@ $('pills').innerHTML=[['todos','Todos',S.length],['activo','Activos',n.activo],[
 const Q=sQ($('q').value),hit=c=>sHit(Q,cParts(c),cX(c),c),found=Q.t.length?clients.filter(hit):null;
 const list=clients.filter(c=>inGrp(c)&&fOk(c)&&(!found||hit(c))).sort(cmp);
 shint(found,list);
-const mx=Math.max(1,...clients.map(c=>+c.down||0));
+let mx=1;for(let i=0;i<clients.length;i++){const d=+clients[i].down||0;if(d>mx)mx=d}
 paintRows(list,mx);
 gxEmpty(list.length);
 {const T=$('tot'),sum=list.reduce((s,c)=>s+(+c.price||0),0);T.hidden=!list.length;T.innerHTML=`<span>Pago total · ${list.length} cliente${list.length===1?'':'s'}${list.length!==clients.filter(c=>!c.hid).length?' (filtrado)':''}</span><b>$${money(sum)}</b>`}

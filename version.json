@@ -1,22 +1,20 @@
 {
- "v": 73,
- "win": "853730d0a977ee445002ff25402318e6f98b5ded6c997f163fa8776c477ab3b1",
- "apk": "7306ea568bbc19d6f2bc144f5c8d5854dbffc81ddad261622673562f0cf225c3",
+ "v": 74,
+ "win": "917a5d312e1082c304208eca1a68237a8b9d5c2ef1fd6e2cb91a04fc59f5aecf",
+ "apk": "0d75fa973c9b263bb5c294f21d2e12e975e58202786e7e1d5771207318c65a10",
  "notes": [
-  "Los 3 puntitos ahora tambi\u00e9n se ven dentro de \u00abRed (ARP)\u00bb, arriba a la derecha",
-  "Men\u00fa \u00abM\u00e1s opciones\u00bb nuevo: ordenado por secciones (Cobros y cortes, Clientes, Conexi\u00f3n, La app) y lo delicado en \u00abAvanzado\u00bb",
-  "\u00abNuevo cliente\u00bb separado en 4 pesta\u00f1as cortas: Datos, Servicio, Red y Pago; si falta algo te lleva a la pesta\u00f1a correcta",
-  "Tutorial redise\u00f1ado: resalta cada bot\u00f3n, con iconos, barra de avance y 8 pasos claros",
-  "Animaciones nuevas y m\u00e1s suaves en men\u00fas, ventanas y pesta\u00f1as",
-  "Menos lag al salir: al ir a segundo plano se detienen los temporizadores, el sonido y las animaciones"
+  "Lista de clientes hasta 7 veces m\u00e1s r\u00e1pida al actualizarse: si nada cambi\u00f3, ya no se vuelve a dibujar",
+  "Los montos se formatean m\u00e1s r\u00e1pido (antes era lo que m\u00e1s tardaba al mostrar la lista)",
+  "La b\u00fasqueda responde casi el doble de r\u00e1pido con muchos clientes",
+  "Menos carga al MikroTik y al celular: no se pide la velocidad en vivo mientras tienes una ventana abierta",
+  "Se mantiene el menos lag al salir de la versi\u00f3n anterior"
  ],
  "notes_apk": [
-  "Los 3 puntitos ahora tambi\u00e9n se ven dentro de \u00abRed (ARP)\u00bb, arriba a la derecha",
-  "Men\u00fa \u00abM\u00e1s opciones\u00bb nuevo: ordenado por secciones (Cobros y cortes, Clientes, Conexi\u00f3n, La app) y lo delicado en \u00abAvanzado\u00bb",
-  "\u00abNuevo cliente\u00bb separado en 4 pesta\u00f1as cortas: Datos, Servicio, Red y Pago; si falta algo te lleva a la pesta\u00f1a correcta",
-  "Tutorial redise\u00f1ado: resalta cada bot\u00f3n, con iconos, barra de avance y 8 pasos claros",
-  "Animaciones nuevas y m\u00e1s suaves en men\u00fas, ventanas y pesta\u00f1as",
-  "Menos lag al salir: al ir a segundo plano se detienen los temporizadores, el sonido y las animaciones"
+  "Lista de clientes hasta 7 veces m\u00e1s r\u00e1pida al actualizarse: si nada cambi\u00f3, ya no se vuelve a dibujar",
+  "Los montos se formatean m\u00e1s r\u00e1pido (antes era lo que m\u00e1s tardaba al mostrar la lista)",
+  "La b\u00fasqueda responde casi el doble de r\u00e1pido con muchos clientes",
+  "Menos carga al MikroTik y al celular: no se pide la velocidad en vivo mientras tienes una ventana abierta",
+  "Se mantiene el menos lag al salir de la versi\u00f3n anterior"
  ],
  "program": {
   "v": 70,
