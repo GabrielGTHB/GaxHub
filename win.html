@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.GAX_V=71;window.GAX_NOTES=["Temas resumidos a Auto, Claro, Oscuro, OLED y Noche, con selector nuevo de tarjetas (los temas que tenías se pasan al más parecido)", "Cambiar el nombre de la app es más fácil: haz clic en el título de arriba, escribe y guarda", "Conexión inicial más simple: una sola pantalla de bienvenida y solo IP, usuario y clave (lo demás en «Opciones avanzadas»)", "Animaciones y ventanas más ligeras"];window.addEventListener('error',function(){window.__gerr=true})</script>
+<script>window.GAX_V=72;window.GAX_NOTES=["«Nuevo cliente» rediseñado en 3 pasos (Datos, Servicio, Pago) con DNI, número, dirección y «¿De qué caja sale?»; velocidades y fechas rápidas con un toque", "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, número, dirección, IP o caja; sin importar tildes)", "Nuevo apartado «Mensajería» (opcional): recordatorios por WhatsApp con la API de Meta, con explicación paso a paso de cómo activarla", "Nuevo «Tutorial» guiado (se muestra una vez y lo ves cuando quieras en «Más»)", "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"];window.addEventListener('error',function(){window.__gerr=true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gax · Panel de clientes</title>
 <link rel="icon" href="static/icon.svg"><meta name="theme-color" content="#0f766e">
@@ -768,7 +768,7 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <button class="gx-k bd" data-f="cortado" aria-pressed="false" onclick="gxF('cortado')"><span class="kl">Cortados</span><b class="kv" id="k-c">0</b><span class="ks">sin servicio</span></button>
 <button class="gx-k de" data-f="deuda" aria-pressed="false" onclick="gxF('deuda')"><span class="kl">Deuda</span><b class="kv pr" id="k-d">$0</b><span class="ks" id="k-ds">Todos al día</span></button>
 </section>
-<label class="gx-search" id="gxfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre, IP o teléfono" oninput="renderSoon()" autocomplete="off" enterkeyhint="search" aria-label="Buscar cliente"></label>
+<label class="gx-search" id="gxfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre, DNI, número, dirección o caja" oninput="renderSoon()" autocomplete="off" enterkeyhint="search" aria-label="Buscar cliente"></label>
 <div id="shint" class="shint" hidden role="status"></div>
 <div class="gx-bar"><div class="pills" id="pills" role="group" aria-label="Filtrar clientes"></div>
 <div class="gx-opts"><select id="gsel" onchange="setGrp(this.value)" aria-label="Grupo"></select>
@@ -857,7 +857,7 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div id="mm" class="menu" hidden>
 <button onclick="mmGo(()=>bulk('pay'))">Registrar pagos</button><button onclick="mmGo(openCut)">Cortar o reactivar</button><button onclick="mmGo(openGrp)">Grupos de clientes</button><button onclick="mmGo(openCfg)">Ajustes</button>
 <button class="mm-more" id="mmb" onclick="mmMore()" aria-expanded="false">Más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-<div id="mmx" hidden><button onclick="mmGo(nvOpen)">Novedades</button><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(spOpen)">Soporte remoto</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
+<div id="mmx" hidden><button onclick="mmGo(msgOpen)">Mensajería (WhatsApp)</button><button onclick="mmGo(tourStart)">Tutorial</button><button onclick="mmGo(nvOpen)">Novedades</button><button onclick="mmGo(()=>$('mkd').showModal())">MikroTik</button><button onclick="mmGo(vpOpen)">VPN</button><button onclick="mmGo(spOpen)">Soporte remoto</button><button onclick="mmGo(openOneDate)">Fecha de pago única</button><button onclick="mmGo(exportClients)">Exportar a Excel</button><button onclick="mmGo(undoLast)">Deshacer último cambio</button><button onclick="mmGo(openPrefs)">Personalizar</button></div>
 </div>
 <nav class="gx-bn" id="gxbn" aria-label="Navegación">
 <button class="on" onclick="gxGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .6 3.5 2.3 3.5 5"/></svg><span>Clientes</span></button>
@@ -890,18 +890,30 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <p class="fd-lead" id="fd-lead"></p>
 <div class="seg" id="f-seg" role="group" aria-label="Cómo agregar al cliente"><button type="button" data-v="n" class="on" onclick="srcMode('n')">Nuevo</button><button type="button" data-v="p" onclick="srcMode('p')">PPP</button></div>
 <div id="f-src" hidden><div id="f-sbox" hidden><input id="f-sq" placeholder="Buscar usuario PPP…" autocomplete="off" oninput="srcPaint()"><div id="f-sl" class="pps" hidden role="listbox" aria-label="Usuarios PPP del MikroTik"></div></div><small class="fh" id="f-sh"></small></div>
+<div class="fsec">Datos del cliente</div>
 <div class="g">
-<div class="full"><label for="f-name">Nombre del cliente</label><input id="f-name" autocomplete="off" placeholder="Ej. Juan Pérez" aria-describedby="e-name"><small class="fe" id="e-name"></small></div>
+<div class="full"><label for="f-name">Nombre completo</label><input id="f-name" autocomplete="off" autocapitalize="words" placeholder="Ej. Juan Pérez" aria-describedby="e-name"><small class="fe" id="e-name"></small></div>
+<div><label for="f-dni">DNI <em class="fopt">opcional</em></label><input id="f-dni" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="12345678" aria-describedby="e-dni"><small class="fe" id="e-dni"></small></div>
+<div><label for="f-phone">Número <em class="fopt">opcional</em></label><input id="f-phone" inputmode="tel" autocomplete="off" placeholder="999 123 456" aria-describedby="e-phone"><small class="fe" id="e-phone"></small></div>
+<div class="full"><label for="f-addr">Dirección <em class="fopt">opcional</em></label><input id="f-addr" autocomplete="off" autocapitalize="sentences" placeholder="Calle, número, referencia"></div>
+</div>
+<div class="fsec">Servicio</div>
+<div class="g">
 <div><label for="f-down">Bajada (Mbps)</label><input id="f-down" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-down"><small class="fe" id="e-down"></small></div>
 <div><label for="f-up">Subida (Mbps)</label><input id="f-up" type="number" min="0" step="any" inputmode="decimal" aria-describedby="e-up"><small class="fe" id="e-up"></small></div>
+<div class="full fchips" role="group" aria-label="Velocidades rápidas"><span>Rápido:</span><button type="button" onclick="fdSpd(5)">5</button><button type="button" onclick="fdSpd(10)">10</button><button type="button" onclick="fdSpd(20)">20</button><button type="button" onclick="fdSpd(30)">30</button><button type="button" onclick="fdSpd(50)">50</button><button type="button" onclick="fdSpd(100)">100</button><span>Mbps</span></div>
 <div><label for="f-price">Precio mensual</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="e-price"><small class="fe" id="e-price"></small></div>
-<div><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date" aria-describedby="e-paid"><small class="fe" id="e-paid"></small></div>
+<div><label for="f-caja">¿De qué caja sale?</label><input id="f-caja" list="f-cajas" autocomplete="off" placeholder="Ej. Caja 3"><datalist id="f-cajas"></datalist></div>
 <div class="full"><label for="f-ip">IP del cliente <em class="fopt">opcional</em></label><input id="f-ip" placeholder="172.25.6.10" inputmode="decimal" autocomplete="off" aria-describedby="e-ip"><small class="fe" id="e-ip"></small></div>
 </div>
-<details id="fd-more">
-<summary><span>Más opciones <em>teléfono, grupo y nombre de la queue</em></span></summary>
+<div class="fsec">Pago</div>
 <div class="g">
-<div class="full"><label for="f-phone">Teléfono</label><input id="f-phone" inputmode="tel" autocomplete="off"></div>
+<div class="full"><label for="f-paid">Pagado hasta</label><input id="f-paid" type="date" aria-describedby="e-paid"><small class="fe" id="e-paid"></small></div>
+<div class="full fchips" role="group" aria-label="Fechas rápidas"><button type="button" onclick="fdPaid(0)">Hoy</button><button type="button" onclick="fdPaid(1)">En 1 mes</button><button type="button" onclick="fdPaid(2)">En 2 meses</button></div>
+</div>
+<details id="fd-more">
+<summary><span>Más datos <em>grupo y nombre de la queue</em></span></summary>
+<div class="g">
 <div class="full"><label for="f-group">Grupo</label><select id="f-group" style="width:100%" onchange="grpNew()"></select><input id="f-gnew" hidden placeholder="Nombre del nuevo grupo" maxlength="30" style="margin-top:6px"></div>
 <div class="full"><label for="f-queue">Nombre de la queue en MikroTik</label><input id="f-queue" autocomplete="off" placeholder="Si lo dejas vacío usa el nombre del cliente" aria-describedby="e-queue"><small class="fe" id="e-queue"></small></div>
 </div>
@@ -929,6 +941,29 @@ html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open]
 <div class="wzf"><label for="wz-an">Nombre del programa</label><input id="wz-an" maxlength="20" autocomplete="off"><small>Es el nombre que verás arriba. Lo puedes cambiar después en Personalizar.</small></div>
 <p class="note bad" id="wz-e5"></p>
 <div class="foot"><button type="button" onclick="wzShow(1)">Atrás</button><button class="pri" type="button" onclick="wzCreate()">Crear y conectar</button></div></div>
+</dialog>
+<dialog id="msg"><h2>Mensajería</h2>
+<div class="msg-b">
+<p class="note" style="margin:0 0 10px">Opcional. Envía recordatorios de pago por WhatsApp con la API oficial de Meta. Si no la activas, Gax funciona igual que siempre.</p>
+<details class="sx-d"><summary>¿Cómo funciona?</summary><div class="note msg-h">
+<b>1.</b> Entra a <b>developers.facebook.com</b>, crea una app de tipo «Business» y agrégale el producto <b>WhatsApp</b>.<br>
+<b>2.</b> En «Configuración de la API» agrega tu número (o usa el de prueba) y copia el <b>ID del número de teléfono</b>.<br>
+<b>3.</b> En WhatsApp Manager crea una <b>plantilla</b> (categoría «Utilidad», idioma Español) como: «Hola {{1}}, tu internet de {{2}} vence el {{3}}». Meta la revisa y la aprueba.<br>
+<b>4.</b> Crea un <b>token permanente</b>: en Business Settings › Usuarios del sistema › genera un token con el permiso whatsapp_business_messaging.<br>
+<b>5.</b> Pega aquí el token, el ID y el nombre exacto de la plantilla, y toca «Enviar prueba».<br><br>
+<b>Variables:</b> {{1}} nombre del cliente, {{2}} monto, {{3}} fecha de vencimiento. Pon cuántas usa tu plantilla.<br>
+<b>Ojo:</b> para escribirle primero a un cliente Meta solo permite plantillas aprobadas, y cobra por cada conversación según tu país. El token se guarda solo en este dispositivo, no se sincroniza.
+</div></details>
+<div class="wzf"><label for="m-on">Activar mensajería</label><label class="tg"><input id="m-on" type="checkbox"><span></span></label></div>
+<div class="wzf"><label for="m-tok">Token de acceso</label><input id="m-tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div class="wzf"><label for="m-pid">ID del número de teléfono</label><input id="m-pid" inputmode="numeric" autocomplete="off" placeholder="Ej. 109876543210987"></div>
+<div class="wzf"><label for="m-tpl">Nombre de la plantilla</label><input id="m-tpl" autocomplete="off" autocapitalize="off" placeholder="recordatorio_pago"></div>
+<div class="wzf"><label for="m-nv">Variables de la plantilla</label><select id="m-nv" style="width:100%"><option value="0">Ninguna</option><option value="1">1 (nombre)</option><option value="2">2 (nombre, monto)</option><option value="3" selected>3 (nombre, monto, fecha)</option></select></div>
+<div class="wzf"><label for="m-lang">Idioma y prefijo del país</label><div style="display:flex;gap:8px"><input id="m-lang" value="es" maxlength="6" style="width:35%" autocomplete="off" aria-label="Idioma de la plantilla"><input id="m-cc" value="51" maxlength="4" inputmode="numeric" style="width:30%" autocomplete="off" aria-label="Prefijo del país"></div><small>Idioma: es, es_MX… Prefijo: 51 es Perú.</small></div>
+<div class="wzf"><label for="m-test">Número para la prueba</label><input id="m-test" inputmode="tel" autocomplete="off" placeholder="999 123 456"></div>
+<p class="note" id="m-st" role="status" style="min-height:1.2em"></p>
+</div>
+<div class="foot"><button type="button" onclick="$('msg').close()">Cerrar</button><button type="button" onclick="msgTest()">Enviar prueba</button><button class="pri" type="button" onclick="msgSave()">Guardar</button></div>
 </dialog>
 <dialog id="rn"><h2>Nombre de la app</h2>
 <input id="rn-i" maxlength="20" placeholder="Gax" autocomplete="off" enterkeyhint="done" style="width:100%">
@@ -1106,7 +1141,7 @@ let _rt=0,_bt=0,_pr=null,_prT=0;
 const sN=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const sQ=raw=>{const n=sN(raw);return{n:n,t:n?n.split(' '):[]}};
 const sDg=s=>String(s==null?'':s).replace(/\D/g,'');
-const cParts=c=>[c.name,c.phone,c.queue,c.ip,c.group],cX=c=>[sDg(c.phone)];
+const cParts=c=>[c.name,c.phone,c.queue,c.ip,c.group,c.dni,c.addr,c.caja],cX=c=>[sDg(c.phone)];
 const HC=new WeakMap();
 function sHit(Q,parts,extra,key){if(!Q.t.length)return true;const sg=parts.join('\u0001');let h;
 if(key){const o=HC.get(key);if(o&&o.s===sg)h=o.h;else{h=sN(parts.join(' '))+' '+(extra||[]).join(' ');HC.set(key,{s:sg,h:h})}}else h=sN(parts.join(' '))+' '+(extra||[]).join(' ');
@@ -1267,7 +1302,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#mm')&&!e.target.clo
 function del(id){const c=get(id);if(!c)return;const q=String(c.queue||'').trim(),shared=!!q&&clients.some(x=>x.id!==id&&String(x.queue||'').trim()===q);
 const m='¿Borrar a '+c.name+'?'+(q?(shared?'\n\nOtro cliente usa la misma queue «'+q+'», por eso en el MikroTik NO se borra.':'\n\nTambién se borrará su queue «'+q+'» en el MikroTik (Winbox).'):'');
 if(!confirm(m))return;clients=clients.filter(x=>x.id!==id);save();render();if(q&&!shared&&window.rsDel)rsDel(q,id)}
-const FK=['name','phone','ip','queue','down','up','price','paid'];
+const FK=['name','phone','ip','queue','down','up','price','paid','dni','addr','caja'];
 function openForm(id){editId=id||null;const c=id?get(id):{name:'',phone:'',ip:'',queue:'',down:'',up:'',price:'',paid:addMonth(today())};
 $('ft').textContent=id?'Editar cliente':'Nuevo cliente';$('f-seg').hidden=!!id;if(id)$('f-src').hidden=true;else{srcReset()}
 FK.forEach(k=>$('f-'+k).value=(k==='down'||k==='up')?(c[k]||''):(c[k]==null?'':c[k]));
@@ -1561,7 +1596,7 @@ fetch('api/sync').then(r=>r.json()).then(d=>{setSyn(d);
 if(d&&d.clients&&d.v!==synV&&n0===putN&&!document.querySelector('dialog[open]')){synV=d.v;
 if(JSON.stringify(d.clients.map(noTs))!==JSON.stringify(clients.map(noTs))){if(window.rsRebase)rsRebase(clients,d.clients);clients=d.clients;render()}}})
 .catch(()=>setSyn({ok:false,msg:'sin respuesta'})).finally(()=>{synBusy=false})}
-setTimeout(pollSync,700);setInterval(pollSync,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollSync()});
+setTimeout(pollSync,700);setInterval(pollSync,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pollSync,1500)});
 /* ===== v11: flechas arriba/abajo, efecto de pulsacion, menu ===== */
 (function(){const up=$('nUp'),dn=$('nDn');let raf=0;
 const smooth=()=>P.anim?'smooth':'auto';
@@ -1693,7 +1728,7 @@ const m=d.state==='ready'?(d.msg||('Versión '+d.v+' lista. Se aplica al reabrir
 if(u)u.textContent=m;if(d.state==='ready')toast(m,9000);else if(manual)toast(m,6000);return d}).catch(()=>{if(u)u.textContent='';if(manual)toast('No se pudo buscar actualizaciones')})}
 /* al abrir Gax (cuando termina la entrada) se busca; despues, cada 4 h o al volver a la app */
 afterIntro(()=>setTimeout(()=>updCheck(false),800));setInterval(()=>{if(!document.hidden)updCheck(false)},4*3600*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-UPDI.last>3600*1000)updCheck(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-UPDI.last>3600*1000)setTimeout(()=>updCheck(false),6000)});
 /* avisa que la pantalla abrio bien (si no, la actualizacion se descarta sola) */
 setTimeout(()=>{if(!window.__gerr)fetch('api/ready').catch(()=>{});else fetch('api/fail').then(r=>r.json()).then(d=>{if(d&&d.reload)location.replace('app.html')}).catch(()=>{})},1200);
 </script>
@@ -2131,7 +2166,7 @@ var hl=l.length?'<div class="cf-hl">'+rows+'</div>'+(l.length>5?'<button type="b
 return '<div class="cf-h"><span class="av" style="--h:'+hue(c.name)+'">'+esc(ini(c.name))+'</span><div style="min-width:0"><h2 id="cf-n" class="nm">'+esc(c.name)+'</h2><div class="cf-sub">'+sub+'</div></div></div>'
 +(note?'<div class="cf-note'+(note.bad?' bad':'')+'" role="status">'+esc(note.t)+'</div>':'')
 +'<div class="cf-st '+(c.hid?'activo':S.k)+'"><i class="dot"></i><div><b>'+(c.hid?'Oculto':LB[S.k])+'</b><span>'+(c.hid?'No se cobra, no vence y no se corta':esc(cfLine(c,S)))+'</span></div></div>'
-+'<div class="cf-info"><div><span>Plan</span><b>'+plan+'</b></div><div><span>Vence</span><b>'+fmtDate(c.paid)+'</b></div></div>'
++'<div class="cf-info"><div><span>Plan</span><b>'+plan+'</b></div><div><span>Vence</span><b>'+fmtDate(c.paid)+'</b></div></div>'+cfDet(c)
 +'<div class="cf-acts">'+acts+'</div>'
 +'<div class="cf-sum"><div><span>Total pagado</span><b class="pr">'+mon$(tot)+'</b><small>'+(l.length?l.length+' pago'+(l.length>1?'s':''):'Sin pagos aún')+'</small></div><div'+(d<0&&pr?' class="debt"':'')+'><span>Deuda actual</span><b class="pr">'+debtV+'</b><small>'+esc(debtS)+'</small></div></div>'
 +'<h3 class="cf-h3">Pagos</h3>'+hl
@@ -2253,7 +2288,9 @@ if(!(+g('down')>0))add('down','Escribe la bajada en Mbps, un número mayor que 0
 if(!(+g('up')>0))add('up','Escribe la subida en Mbps, un número mayor que 0.');
 if(!g('paid'))add('paid','Elige hasta qué día tiene pagado.');
 if(g('price')!==''&&!(+g('price')>=0))add('price','Escribe solo el número, por ejemplo 80.');
-var ip=g('ip');
+var ip=g('ip');var dn=g('dni'),ph=g('phone');
+if(dn&&!/^[A-Za-z0-9]{6,12}$/.test(dn))add('dni','Solo letras y números, de 6 a 12 caracteres.');
+if(ph&&!/^[0-9+()\-\s]{6,20}$/.test(ph))add('phone','Escribe solo números, por ejemplo 999 123 456.');
 if(ip&&!(/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(ip)&&ip.split('/')[0].split('.').every(function(n){return +n<=255})))add('ip','Escríbela con números y puntos, por ejemplo 172.25.6.10.');
 if(er.length){er.forEach(function(x){$('e-'+x[0]).textContent=x[1];$('f-'+x[0]).setAttribute('aria-invalid','true')});
 if(er.some(function(x){return x[0]==='price'}))$('fd-more').open=true;
@@ -2262,6 +2299,7 @@ sfx('err');$('f-'+er[0][0]).focus();return}
 var qv=g('queue').toLowerCase();
 if(clients.some(function(x){return x.id!==editId&&(x.queue||'').toLowerCase()===qv})){
 if(!await ask('Esa queue ya la usa otro cliente','«'+g('queue')+'» ya está en otro cliente. Si guardas igual, al cortar o activar a uno también se cortará o activará al otro.','Guardar igual'))return}
+if(dn&&clients.some(function(x){return x.id!==editId&&String(x.dni||'').toLowerCase()===dn.toLowerCase()})){if(!await ask('Ese DNI ya existe','Otro cliente ya tiene el DNI '+dn+'. ¿Guardar igual?','Guardar igual'))return}
 var oc=window.confirm;window.confirm=function(){return true};try{window.saveForm()}finally{window.confirm=oc}}
 $('fd').addEventListener('input',function(e){var t=e.target;if(t.id&&t.id.indexOf('f-')===0){t.removeAttribute('aria-invalid');var m=$('e-'+t.id.slice(2));if(m)m.textContent=''}});
 $('fd').addEventListener('close',function(){if($('cf').open)cfRender(true)});
@@ -2390,7 +2428,7 @@ $('aa-l').innerHTML=L.map(c=>{const d=autoDays(c),nm=String(c.name||'?').trim();
 function autoAaEnd(go){const r=_aaRes;_aaRes=null;const ids=go?[...$('aa-l').querySelectorAll('input:checked')].map(i=>+i.dataset.id):null;$('aa').close();if(r)r(ids?_aaL.filter(c=>ids.indexOf(c.id)>=0):null)}
 $('aa').addEventListener('close',()=>{if(_aaRes){const r=_aaRes;_aaRes=null;r(null)}});
 $('aa-l').addEventListener('change',autoAaCount);
-async function autoRun(){const o=autoGet();if(!o.on||autoBusy||!clients.length||new Date().getHours()<o.hour||document.querySelector('dialog[open]'))return;
+async function autoRun(){const o=autoGet();if(document.hidden||!o.on||autoBusy||!clients.length||new Date().getHours()<o.hour||document.querySelector('dialog[open]'))return;
 const s=window.__syn;if(!s||(!s.off&&!(s.ok&&Date.now()-s.t<180000))){if(typeof pollSync==='function')pollSync();return}
 const L=autoList(o.grace);if(!L.length)return;
 autoBusy=true;
@@ -3032,7 +3070,84 @@ button,a,summary,.th-c,#appname{touch-action:manipulation}
 .wz-adv{margin:2px 0 6px}.wz-adv>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--m);padding:6px 0}
 .wz-adv .wzf{margin-top:8px}
 #wel .wl h2{font-size:22px}
-dialog[open]{will-change:transform,opacity}
+</style>
+
+<script id="v72js">
+/* v72: campos de cliente, busqueda, mensajeria, tutorial y rendimiento */
+const _nz=x=>String(x==null?'':x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function fdHay(c,t){const h=_nz([c.name,c.phone,c.queue,c.ip,c.dni,c.addr,c.caja,c.group].join(' ')),d=String(c.phone||'').replace(/\D/g,'');return _nz(t).split(/\s+/).filter(Boolean).every(w=>h.includes(w)||(d&&/^\d+$/.test(w)&&d.includes(w)))}
+function fdSpd(n){$('f-down').value=n;$('f-up').value=n;['down','up'].forEach(k=>{$('f-'+k).removeAttribute('aria-invalid');$('e-'+k).textContent=''})}
+function fdPaid(m){const d=m===0?today():m===1?addMonth(today()):addMonth(addMonth(today()));$('f-paid').value=d;$('f-paid').removeAttribute('aria-invalid');$('e-paid').textContent=''}
+function fdCajas(){const L=$('f-cajas');if(!L)return;const u={};clients.forEach(c=>{const k=String(c.caja||'').trim();if(k)u[k]=1});L.innerHTML=Object.keys(u).sort().map(k=>'<option value="'+esc(k)+'">').join('')}
+(function(){const o=window.openForm;window.openForm=function(id){fdCajas();o(id)}})();
+function cfDet(c){const r=[];if(c.dni)r.push(['DNI',esc(c.dni)]);if(c.phone)r.push(['Número','<a href="tel:'+esc(String(c.phone).replace(/[^0-9+]/g,''))+'">'+esc(c.phone)+'</a>']);if(c.addr)r.push(['Dirección',esc(c.addr)]);if(c.caja)r.push(['Caja',esc(c.caja)]);
+const mc=msgCfg(),wa=(mc.on&&c.phone)?'<button type="button" class="cf-s" onclick="msgSend('+c.id+')"><span>Enviar recordatorio por WhatsApp</span></button>':'';
+return (r.length?'<div class="cf-det">'+r.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>':'')+wa}
+/* ---- Mensajeria (WhatsApp Cloud API de Meta) ---- */
+function msgCfg(){try{return JSON.parse(localStorage.getItem('gax.msg')||'{}')||{}}catch(e){return{}}}
+function msgOpen(){const c=msgCfg();$('m-on').checked=!!c.on;$('m-tok').value=c.tok||'';$('m-pid').value=c.pid||'';$('m-tpl').value=c.tpl||'';$('m-nv').value=String(c.nv==null?3:c.nv);$('m-lang').value=c.lang||'es';$('m-cc').value=c.cc||'51';$('m-st').textContent='';$('msg').showModal()}
+function msgSave(){const c={on:$('m-on').checked,tok:$('m-tok').value.trim(),pid:$('m-pid').value.trim(),tpl:$('m-tpl').value.trim(),nv:+$('m-nv').value||0,lang:$('m-lang').value.trim()||'es',cc:$('m-cc').value.replace(/\D/g,'')||'51'};
+if(c.on&&(!c.tok||!c.pid||!c.tpl)){$('m-st').textContent='Para activarla faltan el token, el ID del número y el nombre de la plantilla.';return}
+try{localStorage.setItem('gax.msg',JSON.stringify(c))}catch(e){$('m-st').textContent='No se pudo guardar en este dispositivo.';return}
+$('m-st').textContent=c.on?'Guardado. Ahora verás «Enviar recordatorio» en la ficha de cada cliente con número.':'Guardado. La mensajería está desactivada.';try{sfx('ok')}catch(e){}}
+function msgPhone(n,cc){let d=String(n||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length<=9)d=cc+d.replace(/^0+/,'');return d}
+async function msgPost(to,vals,c){const body={messaging_product:'whatsapp',to:to,type:'template',template:{name:c.tpl,language:{code:c.lang||'es'}}};
+if(c.nv>0)body.template.components=[{type:'body',parameters:vals.slice(0,c.nv).map(t=>({type:'text',text:String(t)}))}];
+let r;try{r=await fetch('https://graph.facebook.com/v21.0/'+encodeURIComponent(c.pid)+'/messages',{method:'POST',headers:{'Authorization':'Bearer '+c.tok,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('No se pudo conectar con Meta. Revisa tu internet.')}
+const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('Meta respondió con error '+r.status));return j}
+async function msgTest(){msgSave();const c=msgCfg();if(!c.tok||!c.pid||!c.tpl){$('m-st').textContent='Llena el token, el ID del número y la plantilla.';return}
+const n=$('m-test').value;if(String(n).replace(/\D/g,'').length<6){$('m-st').textContent='Escribe el número para la prueba.';return}
+$('m-st').textContent='Enviando prueba…';try{await msgPost(msgPhone(n,c.cc||'51'),['Cliente de prueba','$'+money(50),fmtDate(today())],c);$('m-st').textContent='Listo: Meta aceptó el mensaje. Revisa el WhatsApp de ese número.'}catch(e){$('m-st').textContent='No se envió: '+e.message}}
+async function msgSend(id){const c=msgCfg(),k=get(id);if(!k)return;if(!c.on||!c.tok||!c.pid||!c.tpl){msgOpen();return}
+const to=msgPhone(k.phone,c.cc||'51');if(!await ask('Enviar recordatorio','Se enviará la plantilla «'+c.tpl+'» a +'+to+' ('+k.name+').','Enviar'))return;
+try{await msgPost(to,[k.name,'$'+money(+k.price||0),fmtDate(k.paid)],c);try{sfx('ok')}catch(e){}alert('Recordatorio enviado a '+k.name+'.')}catch(e){alert('No se envió: '+e.message)}}
+/* ---- Tutorial ---- */
+const TOUR=[
+['Bienvenido','Te muestro lo básico en 6 toques. Puedes salir cuando quieras.',''],
+['Tu resumen','Aquí ves cuántos clientes están al día, por vencer, vencidos o cortados, y cuánto falta por cobrar. Toca una tarjeta para filtrar.','.gx-k,#k-a'],
+['Buscar','Escribe nombre, DNI, número, dirección, IP o caja y la lista se filtra al instante.','#gxfind,#q'],
+['Agregar clientes','Toca el botón + para registrar un cliente: datos personales, velocidad, precio, caja y fecha de pago.','.gx-plus,.btns .pri'],
+['Cobrar y cortar','Toca un cliente para ver su ficha: cobrar, cortar o activar, promesa de pago e historial.','#rows .row'],
+['Más opciones','Aquí están los cortes automáticos, importar del MikroTik, resumen del mes, Excel, VPN, mensajería y este tutorial.','.gx-bn button:last-child,.btns .more'],
+['Listo','Si algo no sale, entra a Ajustes › Probar conexión. Puedes volver a ver este tutorial desde «Más».','']];
+let _ti=0;
+function tourVis(sel){if(!sel)return null;const l=document.querySelectorAll(sel);for(let i=0;i<l.length;i++){const r=l[i].getBoundingClientRect();if(r.width>0&&r.height>0)return l[i]}return null}
+function tourEnd(){const t=$('tour');if(t)t.remove();document.querySelectorAll('.tour-hl').forEach(e=>e.classList.remove('tour-hl'))}
+function tourShow(n){_ti=Math.max(0,Math.min(TOUR.length-1,n));const s=TOUR[_ti];document.querySelectorAll('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));
+let t=$('tour');if(!t){t=document.createElement('div');t.id='tour';t.setAttribute('role','dialog');t.setAttribute('aria-label','Tutorial');document.body.appendChild(t)}
+const el=tourVis(s[2]);if(el){el.classList.add('tour-hl');try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+const last=_ti===TOUR.length-1;
+t.innerHTML='<div class="tour-c"><b>'+s[0]+'</b><p>'+s[1]+'</p><div class="tour-f"><span>'+(_ti+1)+' / '+TOUR.length+'</span><div>'+(_ti?'<button type="button" onclick="tourShow('+(_ti-1)+')">Atrás</button>':'<button type="button" onclick="tourEnd()">Salir</button>')+'<button type="button" class="pri" onclick="'+(last?'tourEnd()':'tourShow('+(_ti+1)+')')+'">'+(last?'Terminar':'Siguiente')+'</button></div></div></div>'}
+function tourStart(){try{localStorage.setItem('gax.tour','1')}catch(e){}document.querySelectorAll('dialog[open]').forEach(d=>d.close());try{window.scrollTo(0,0)}catch(e){}tourShow(0)}
+setTimeout(()=>{try{if(!localStorage.getItem('gax.tour')&&P.wel&&!document.querySelector('dialog[open]')&&!document.hidden)tourStart()}catch(e){}},9000);
+/* ---- Rendimiento: pausar todo al ir a segundo plano ---- */
+document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('bg',document.hidden)});
+</script>
+<style id="v72">
+/* v72: formulario, ficha, tutorial y menos peso al ir a segundo plano */
+.fsec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin:16px 2px 8px}
+.fsec:first-of-type{margin-top:6px}
+.fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fchips span{font-size:12.5px;color:var(--m);font-weight:600}
+.fchips button{border:1px solid var(--b);background:var(--s2);color:var(--t);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
+.fchips button:active{background:var(--a);color:var(--at);border-color:var(--a)}
+.cf-det{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.cf-det>div{min-width:0;padding:9px 14px;border-radius:14px;background:var(--s2)}
+.cf-det span{display:block;color:var(--m);font-size:12.5px;font-weight:600}
+.cf-det b{display:block;font-size:14.5px;overflow-wrap:anywhere}.cf-det a{color:inherit;text-decoration:none}
+.msg-h{line-height:1.55;margin:8px 0 0}
+#msg .wzf{margin-top:10px}
+#tour{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;padding:0 12px calc(78px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.tour-c{pointer-events:auto;width:min(420px,100%);background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:18px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:v71In .22s cubic-bezier(.2,.8,.2,1)}
+.tour-c b{font-size:16px;font-weight:800}.tour-c p{margin:6px 0 10px;font-size:14px;line-height:1.45;color:var(--m)}
+.tour-f{display:flex;align-items:center;justify-content:space-between;gap:10px}.tour-f span{font-size:12.5px;color:var(--m);font-weight:700}
+.tour-f div{display:flex;gap:8px}
+.tour-hl{position:relative;z-index:2;outline:3px solid var(--a)!important;outline-offset:3px;border-radius:12px;animation:v72p 1.4s ease-in-out infinite}
+@keyframes v72p{50%{outline-color:transparent}}
+@keyframes v71In{from{opacity:0;transform:translateY(-6px)}}
+header,.gx-bn,.mm-back{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header{background:var(--bg)!important}.gx-bn{background:var(--s)!important}
+html.bg *,html.bg *::before,html.bg *::after{animation-play-state:paused!important}
 </style>
 </body>
 </html>

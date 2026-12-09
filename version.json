@@ -1,19 +1,20 @@
 {
- "v": 71,
- "win": "ce393d721a762f239427253265154b5aa4e7b7c055533fe5944d50a6f90b60fa",
- "apk": "9a7d715c22b802ed3f3165513aeab0914c2d72282a3de95cee7b8845de43e6eb",
+ "v": 72,
+ "win": "74e8894016a39c03a416011763ffdce9595c169359add9d393156bc5d259af48",
+ "apk": "e0823907440c2e0a5353ce4aedf7efadd89fd99a4034633e451ff9ebed3384b6",
  "notes": [
-  "Temas resumidos a Auto, Claro, Oscuro, OLED y Noche, con selector nuevo de tarjetas (los temas que ten\u00edas se pasan al m\u00e1s parecido)",
-  "Cambiar el nombre de la app es m\u00e1s f\u00e1cil: haz clic en el t\u00edtulo de arriba, escribe y guarda",
-  "Conexi\u00f3n inicial m\u00e1s simple: una sola pantalla de bienvenida y solo IP, usuario y clave (lo dem\u00e1s en \u00abOpciones avanzadas\u00bb)",
-  "Animaciones y ventanas m\u00e1s ligeras"
+  "\u00abNuevo cliente\u00bb redise\u00f1ado en 3 pasos (Datos, Servicio, Pago) con DNI, n\u00famero, direcci\u00f3n y \u00ab\u00bfDe qu\u00e9 caja sale?\u00bb; velocidades y fechas r\u00e1pidas con un toque",
+  "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, n\u00famero, direcci\u00f3n, IP o caja; sin importar tildes)",
+  "Nuevo apartado \u00abMensajer\u00eda\u00bb (opcional): recordatorios por WhatsApp con la API de Meta, con explicaci\u00f3n paso a paso de c\u00f3mo activarla",
+  "Nuevo \u00abTutorial\u00bb guiado (se muestra una vez y lo ves cuando quieras en \u00abM\u00e1s\u00bb)",
+  "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"
  ],
  "notes_apk": [
-  "Men\u00fa \u00abM\u00e1s\u00bb m\u00e1s corto: 9 opciones a la vista y el resto en \u00abM\u00e1s opciones\u00bb, con todas las funciones de antes",
-  "Temas resumidos a Auto, Claro, Oscuro, OLED y Noche, con selector nuevo de tarjetas (los temas que ten\u00edas se pasan al m\u00e1s parecido)",
-  "Cambiar el nombre de la app es m\u00e1s f\u00e1cil: toca el t\u00edtulo de arriba, escribe y guarda",
-  "Conexi\u00f3n inicial m\u00e1s simple: una sola pantalla de bienvenida y solo IP, usuario y clave (lo dem\u00e1s en \u00abOpciones avanzadas\u00bb)",
-  "Animaciones m\u00e1s suaves y r\u00e1pidas en men\u00fas y ventanas"
+  "\u00abNuevo cliente\u00bb redise\u00f1ado en 3 pasos (Datos, Servicio, Pago) con DNI, n\u00famero, direcci\u00f3n y \u00ab\u00bfDe qu\u00e9 caja sale?\u00bb; velocidades y fechas r\u00e1pidas con un toque",
+  "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, n\u00famero, direcci\u00f3n, IP o caja; sin importar tildes)",
+  "Nuevo apartado \u00abMensajer\u00eda\u00bb (opcional): recordatorios por WhatsApp con la API de Meta, con explicaci\u00f3n paso a paso de c\u00f3mo activarla",
+  "Nuevo \u00abTutorial\u00bb guiado (se muestra una vez y lo ves cuando quieras en \u00abM\u00e1s\u00bb)",
+  "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"
  ],
  "program": {
   "v": 70,
