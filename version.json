@@ -1,12 +1,12 @@
 {
- "v": 70,
- "win": "8ab85c48d821cc060bac773df7edde81be731419cd1db96a3b1ae9081a592123",
+ "v": 71,
+ "win": "ce393d721a762f239427253265154b5aa4e7b7c055533fe5944d50a6f90b60fa",
  "apk": "9a7d715c22b802ed3f3165513aeab0914c2d72282a3de95cee7b8845de43e6eb",
- "v_apk": 71,
  "notes": [
-  "Nuevo \u00abSoltar y limpiar el MikroTik\u00bb: Gax deja de controlar a los clientes y saca de Winbox lo que puso (comentarios [GAX], cortes y queues repetidas de PPPoE); las velocidades se quedan",
-  "Arreglado: Gax ya no crea una queue [GAX] repetida para un cliente PPPoE que ya tiene su queue <pppoe-nombre>",
-  "Programa nuevo (Gax.exe v70): trae la limpieza del MikroTik; sin \u00e9l la pantalla avisa que hay que actualizar el programa"
+  "Temas resumidos a Auto, Claro, Oscuro, OLED y Noche, con selector nuevo de tarjetas (los temas que ten\u00edas se pasan al m\u00e1s parecido)",
+  "Cambiar el nombre de la app es m\u00e1s f\u00e1cil: haz clic en el t\u00edtulo de arriba, escribe y guarda",
+  "Conexi\u00f3n inicial m\u00e1s simple: una sola pantalla de bienvenida y solo IP, usuario y clave (lo dem\u00e1s en \u00abOpciones avanzadas\u00bb)",
+  "Animaciones y ventanas m\u00e1s ligeras"
  ],
  "notes_apk": [
   "Men\u00fa \u00abM\u00e1s\u00bb m\u00e1s corto: 9 opciones a la vista y el resto en \u00abM\u00e1s opciones\u00bb, con todas las funciones de antes",
