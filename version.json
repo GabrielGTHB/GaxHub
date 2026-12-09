@@ -1,20 +1,22 @@
 {
- "v": 72,
- "win": "74e8894016a39c03a416011763ffdce9595c169359add9d393156bc5d259af48",
- "apk": "e0823907440c2e0a5353ce4aedf7efadd89fd99a4034633e451ff9ebed3384b6",
+ "v": 73,
+ "win": "853730d0a977ee445002ff25402318e6f98b5ded6c997f163fa8776c477ab3b1",
+ "apk": "7306ea568bbc19d6f2bc144f5c8d5854dbffc81ddad261622673562f0cf225c3",
  "notes": [
-  "\u00abNuevo cliente\u00bb redise\u00f1ado en 3 pasos (Datos, Servicio, Pago) con DNI, n\u00famero, direcci\u00f3n y \u00ab\u00bfDe qu\u00e9 caja sale?\u00bb; velocidades y fechas r\u00e1pidas con un toque",
-  "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, n\u00famero, direcci\u00f3n, IP o caja; sin importar tildes)",
-  "Nuevo apartado \u00abMensajer\u00eda\u00bb (opcional): recordatorios por WhatsApp con la API de Meta, con explicaci\u00f3n paso a paso de c\u00f3mo activarla",
-  "Nuevo \u00abTutorial\u00bb guiado (se muestra una vez y lo ves cuando quieras en \u00abM\u00e1s\u00bb)",
-  "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"
+  "Los 3 puntitos ahora tambi\u00e9n se ven dentro de \u00abRed (ARP)\u00bb, arriba a la derecha",
+  "Men\u00fa \u00abM\u00e1s opciones\u00bb nuevo: ordenado por secciones (Cobros y cortes, Clientes, Conexi\u00f3n, La app) y lo delicado en \u00abAvanzado\u00bb",
+  "\u00abNuevo cliente\u00bb separado en 4 pesta\u00f1as cortas: Datos, Servicio, Red y Pago; si falta algo te lleva a la pesta\u00f1a correcta",
+  "Tutorial redise\u00f1ado: resalta cada bot\u00f3n, con iconos, barra de avance y 8 pasos claros",
+  "Animaciones nuevas y m\u00e1s suaves en men\u00fas, ventanas y pesta\u00f1as",
+  "Menos lag al salir: al ir a segundo plano se detienen los temporizadores, el sonido y las animaciones"
  ],
  "notes_apk": [
-  "\u00abNuevo cliente\u00bb redise\u00f1ado en 3 pasos (Datos, Servicio, Pago) con DNI, n\u00famero, direcci\u00f3n y \u00ab\u00bfDe qu\u00e9 caja sale?\u00bb; velocidades y fechas r\u00e1pidas con un toque",
-  "Los datos nuevos se ven en la ficha del cliente y se pueden buscar (nombre, DNI, n\u00famero, direcci\u00f3n, IP o caja; sin importar tildes)",
-  "Nuevo apartado \u00abMensajer\u00eda\u00bb (opcional): recordatorios por WhatsApp con la API de Meta, con explicaci\u00f3n paso a paso de c\u00f3mo activarla",
-  "Nuevo \u00abTutorial\u00bb guiado (se muestra una vez y lo ves cuando quieras en \u00abM\u00e1s\u00bb)",
-  "Menos lag al cerrar o pasar a segundo plano: se pausan las animaciones y se evita trabajo pesado al volver"
+  "Los 3 puntitos ahora tambi\u00e9n se ven dentro de \u00abRed (ARP)\u00bb, arriba a la derecha",
+  "Men\u00fa \u00abM\u00e1s opciones\u00bb nuevo: ordenado por secciones (Cobros y cortes, Clientes, Conexi\u00f3n, La app) y lo delicado en \u00abAvanzado\u00bb",
+  "\u00abNuevo cliente\u00bb separado en 4 pesta\u00f1as cortas: Datos, Servicio, Red y Pago; si falta algo te lleva a la pesta\u00f1a correcta",
+  "Tutorial redise\u00f1ado: resalta cada bot\u00f3n, con iconos, barra de avance y 8 pasos claros",
+  "Animaciones nuevas y m\u00e1s suaves en men\u00fas, ventanas y pesta\u00f1as",
+  "Menos lag al salir: al ir a segundo plano se detienen los temporizadores, el sonido y las animaciones"
  ],
  "program": {
   "v": 70,
