@@ -742,6 +742,13 @@ html.anim #sd[open] .sx-b>*{animation:fup .4s cubic-bezier(.2,.8,.2,1) both}
 html.anim #sd[open] .sx-b>:nth-child(2){animation-delay:.04s}html.anim #sd[open] .sx-b>:nth-child(3){animation-delay:.08s}
 html.anim #sd[open] .sx-b>:nth-child(4){animation-delay:.12s}html.anim #sd[open] .sx-b>:nth-child(n+5){animation-delay:.16s}
 </style>
+<style>/* v75 · animaciones mas fluidas */
+#intro .ilogo,#intro .it span,#intro .ih,#intro.out{will-change:transform,opacity}
+@keyframes zoomIn{from{opacity:0;transform:scale(3.2)}}
+html.anim dialog[open],html.anim .menu:not([hidden]),html.anim .sp:not([hidden]){backface-visibility:hidden;transform-origin:50% 40%}
+html.anim dialog.closing{animation-timing-function:cubic-bezier(.4,0,1,1)}
+html.anim dialog[open]::backdrop{animation-duration:.22s}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -1549,18 +1556,20 @@ const introHTML=$('intro').outerHTML;
 let introActive=document.documentElement.classList.contains('intro'),introQ=[];
 function afterIntro(f){if(introActive)introQ.push(f);else f()}
 function runIntro(done,boot){const h=document.documentElement,el=$('intro');let over=false,played=false,tm,waiting=false;
-const MIN=1500;
+const MIN=950;
+/* v75: la entrada corre 1,6 veces mas rapido con cualquier estilo (misma animacion, menos espera) */
+const fast=()=>{try{el.getAnimations({subtree:true}).forEach(x=>{if(x.playbackRate===1)x.playbackRate=1.6})}catch(e){}};fast();
 const a=P.sndIntro?actxGet():null;buildName();
 const play=()=>{if(played||over||!P.sndIntro)return;played=true;sfx('intro')};
-const end=()=>{if(over)return;over=true;clearTimeout(tm);el.classList.remove('wait');el.classList.add('out');
+const end=()=>{if(over)return;over=true;clearTimeout(tm);el.classList.remove('wait');el.classList.add('out');fast();
 if(boot){introActive=false;startEnter();introQ.splice(0).forEach(f=>f())}
-setTimeout(()=>{el.remove();h.classList.remove('intro');if(done)done()},560)};
+setTimeout(()=>{el.remove();h.classList.remove('intro');if(done)done()},380)};
 const sched=ms=>{clearTimeout(tm);tm=setTimeout(end,ms)};
 const pl=()=>{if(a&&a.state==='running'){play();return true}return false};
 if(a&&!pl()){
 /* audio bloqueado por el sistema: se intenta de nuevo y, si hace falta, la entrada espera un toque para sonar */
-a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(1300)}}).catch(()=>{});
-const g=()=>{if(over||played)return;a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(1300)}}).catch(()=>{})};
+a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(800)}}).catch(()=>{});
+const g=()=>{if(over||played)return;a.resume().then(()=>{if(pl()&&waiting){waiting=false;el.classList.remove('wait');sched(800)}}).catch(()=>{})};
 ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,g,{capture:true,passive:true}));
 tm=setTimeout(end,MIN)}
 else tm=setTimeout(end,MIN)}
@@ -1585,7 +1594,7 @@ if(!t||t.closest('#intro'))return;if(e.relatedTarget&&t.contains(e.relatedTarget
 document.addEventListener('mouseout',e=>{if(hovT&&!(e.relatedTarget&&hovT.contains(e.relatedTarget))&&e.target.closest&&e.target.closest(HOVSEL)===hovT)hovT=null});
 syncSortUI();
 if(introActive)runIntro(null,true);
-fetch('api/clients').then(r=>r.json()).then(d=>{clients=d;if(window.rsInit)rsInit();const was=introActive;render();afterIntro(()=>{if(was)setTimeout(firstRun,600);else firstRun()})}).catch(()=>alert('No se pudo cargar: sin conexión con el servidor'));
+fetch('api/clients').then(r=>r.json()).then(d=>{clients=d;if(window.rsInit)rsInit();const was=introActive;render();afterIntro(()=>{if(was)setTimeout(firstRun,300);else firstRun()})}).catch(()=>alert('No se pudo cargar: sin conexión con el servidor'));
 paintHide();setTimeout(pollUse,300);setInterval(pollUse,5000);
 let synBusy=false,synV=null;
 const noTs=c=>{const o=Object.assign({},c);delete o.ts;return o};
