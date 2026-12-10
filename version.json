@@ -1,20 +1,17 @@
 {
- "v": 75,
- "win": "575116fd59ac34a18e367214dcf14fc9ef43fc190c2480fb5dd9c75041d87907",
- "apk": "eef654057cb2513166f0c98a7bf6bd5ef6559bee3a97c2760fbb58387ae96848",
+ "v": 76,
+ "win": "e5e99c4b27e4fa3bb4bdd29c8026d1a06d02d9def886e40136cf3902a33f4242",
+ "apk": "03464e25800ae61f65bf020f5aa223dd9f137eef0180212187f53e422a0d0051",
  "notes": [
-  "La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag",
-  "En Windows el programa tambi\u00e9n cierra al instante al tocar la X (necesita bajar el programa nuevo desde \u00abDescargar programa nuevo\u00bb)",
+  "En Windows Gax se cierra al instante al tocar la X",
   "El programa y la pantalla ahora tienen siempre la misma versi\u00f3n",
   "Gax es 100% programa propio: ya no usa Edge ni Chrome",
   "Entrada m\u00e1s r\u00e1pida y animaciones m\u00e1s fluidas"
  ],
  "notes_apk": [
-  "La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag"
+  "Misma versi\u00f3n que el programa de PC (v76): el celular no cambia"
  ],
  "program": {
-  "v": 75,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V75/Gax-windows.zip",
-  "sha256": "27338e013a3bdac697e565ff9039f7c9cbb84143daf074ca10a1ce9f5c3b30e3"
+  "v": 76
  }
 }
