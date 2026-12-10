@@ -1,24 +1,15 @@
 {
- "v": 74,
- "win": "917a5d312e1082c304208eca1a68237a8b9d5c2ef1fd6e2cb91a04fc59f5aecf",
- "apk": "0d75fa973c9b263bb5c294f21d2e12e975e58202786e7e1d5771207318c65a10",
+ "v": 75,
+ "win": "f5b3adb786f0f7ebc311be56729a3bff0e9aa2d578802dadc66d44fab5e22519",
+ "apk": "eef654057cb2513166f0c98a7bf6bd5ef6559bee3a97c2760fbb58387ae96848",
  "notes": [
-  "Lista de clientes hasta 7 veces m\u00e1s r\u00e1pida al actualizarse: si nada cambi\u00f3, ya no se vuelve a dibujar",
-  "Los montos se formatean m\u00e1s r\u00e1pido (antes era lo que m\u00e1s tardaba al mostrar la lista)",
-  "La b\u00fasqueda responde casi el doble de r\u00e1pido con muchos clientes",
-  "Menos carga al MikroTik y al celular: no se pide la velocidad en vivo mientras tienes una ventana abierta",
-  "Se mantiene el menos lag al salir de la versi\u00f3n anterior"
+  "La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag",
+  "En Windows el programa tambi\u00e9n cierra al instante al tocar la X (necesita bajar el programa nuevo desde \u00abDescargar programa nuevo\u00bb)"
  ],
  "notes_apk": [
-  "Lista de clientes hasta 7 veces m\u00e1s r\u00e1pida al actualizarse: si nada cambi\u00f3, ya no se vuelve a dibujar",
-  "Los montos se formatean m\u00e1s r\u00e1pido (antes era lo que m\u00e1s tardaba al mostrar la lista)",
-  "La b\u00fasqueda responde casi el doble de r\u00e1pido con muchos clientes",
-  "Menos carga al MikroTik y al celular: no se pide la velocidad en vivo mientras tienes una ventana abierta",
-  "Se mantiene el menos lag al salir de la versi\u00f3n anterior"
+  "La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag"
  ],
  "program": {
-  "v": 70,
-  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V74/Gax-windows.zip",
-  "sha256": "643b53de384c41d015f1cd3a4dc6da09dd3d35dc2eef3c116eae8a9cba90d6e5"
+  "v": 71
  }
 }
