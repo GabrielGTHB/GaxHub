@@ -1,2 +1,0 @@
-librouteros
-pywebview>=5.3
