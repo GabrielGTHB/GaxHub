@@ -1,0 +1,2 @@
+La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag
+En Windows el programa también cierra al instante al tocar la X (necesita bajar el programa nuevo desde «Descargar programa nuevo»)

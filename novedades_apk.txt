@@ -1,0 +1,1 @@
+La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag
