@@ -12,6 +12,8 @@
   "Misma versi\u00f3n que el programa de PC (v76): el celular no cambia"
  ],
  "program": {
-  "v": 76
+  "v": 76,
+  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V76/Gax-windows.zip",
+  "sha256": "093367056211de89c59b5d2e1266bffee64a69d3016fe5c44f7f0e3299e6b786"
  }
 }
