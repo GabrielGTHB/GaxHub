@@ -10,6 +10,8 @@
   "La app se cierra al instante: al salir se cierra del todo, sin esperar ni quedarse con lag"
  ],
  "program": {
-  "v": 71
+  "v": 71,
+  "zip": "https://github.com/GabrielGTHB/GaxHub/releases/download/V75/Gax-windows.zip",
+  "sha256": "35f1369257eabad78a4bf31c858230750ed3a4e592b2472f276789466ace2af0"
  }
 }
